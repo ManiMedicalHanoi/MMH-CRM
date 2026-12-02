@@ -4039,7 +4039,7 @@ function buildNav(){
     if(t.grp!==lastGrp){ h+='<div class="grp">'+t.grp+'</div>'; lastGrp=t.grp; }
     h+='<button class="nvi" data-t="'+t.id+'" onclick="go(\''+t.id+'\')"><span class="ic">'+t.ic+'</span><span class="lb">'+t.lb+'</span></button>';
   });
-  h+='<div style="flex:1"></div><div style="padding:10px;font-size:10.5px;color:var(--mute);line-height:1.5">MMH CRM v39.2<br>'+
+  h+='<div style="flex:1"></div><div style="padding:10px;font-size:10.5px;color:var(--mute);line-height:1.5">MMH CRM v39.3<br>'+
      (isMgmt()?'<a href="'+DRIVE_FOLDER+'" target="_blank">📁 Folder ảnh Drive</a>':"")+'</div>';
   $("side").innerHTML=h;
   /* ⭐ v4.5 — thanh dưới trượt ngang, đủ mọi mục, bỏ nút "Thêm" */
@@ -21027,7 +21027,7 @@ window.QS2={ open:qsOpen };
 </script>
 
 <!-- ⭐ v30.3 — THÔNG BÁO CẬP NHẬT (chép từ Report Hub): dữ liệu updates/notes.js · tự hiện 7 ngày · nút "Có gì mới" trên thanh trên cùng -->
-<script src="updates/notes.js?v=39.2"></script>
+<script src="updates/notes.js?v=39.3"></script>
 <style id="upd-css">
 #upd,#upd-zoom{--t-pri:var(--blue);--t-pri2:var(--blue-d);--t-ink:var(--navy);--t-soft:var(--pale);--t-line:var(--lb2);--t-bg:#F6F8FA;--mmh-blue:var(--blue);--mmh-navy:var(--navy)}
 
@@ -26199,7 +26199,8 @@ window.renderKPI=renderKPI=function(){
   var body=pics.map(function(p){
     var sw=0, sp=0;
     var rr=(p.rows||[]).map(function(r){
-      var t=ix.reduce(function(a,i){ return a+n((r.t||[])[i]); },0), has=ix.some(function(i){ var v=(r.a||[])[i]; return v!=null&&v!==""; }), a=ix.reduce(function(a,i){ return a+n((r.a||[])[i]); },0);
+      /* v39.3 — cộng theo đúng cách cộng của file KPI: Lũy kế (doanh số F) = số tháng cuối · Trung bình (KBI) = trung bình · còn lại = tổng */
+      var ag=window.k8AggOf?k8AggOf(r):"SUM", t=window.k8AggV?k8AggV(r.t,ix,ag):ix.reduce(function(a,i){ return a+n((r.t||[])[i]); },0), has=ix.some(function(i){ var v=(r.a||[])[i]; return v!=null&&v!==""; }), a=window.k8AggV?k8AggV(r.a,ix,ag):ix.reduce(function(a,i){ return a+n((r.a||[])[i]); },0);
       var tSet=ix.every(function(i){ var v=(r.t||[])[i]; return v!==""&&v!=null; });
       var p2=t?a/t:(tSet&&t===0?1:null); if(!has && t) p2=null;
       var pk=kCap(p2,r.code);                                           /* v37.8: % ghi nhận (Quá trình tối đa 130%) */
@@ -34502,6 +34503,73 @@ window.calSummary=calSummary=function(items){
   });
   return _cs.call(this,items);
 };
+})();
+</script>
+<script id="v393-js">
+/* ═════════════════════════════════════════════════════════════════════════════════════════
+   ⭐ v39.3 (02/12/2026) — KPI trên app = ĐÚNG số file MMH KPI FY68 (người dùng yêu cầu: "app CRM hiển thị real time và đúng KPI như backend KPI chung")
+   ① Trang KPI & Mục tiêu + thẻ doanh số (Tổng quan, Đơn hàng): trước đây kỳ Quý / Lũy kế FY CỘNG mọi tháng ⇒ doanh số NPP (mã F, LŨY KẾ từ
+      tháng 9) bị cộng chồng (vd. Viet Ha F2-01 FY 6% thay vì ~23%). Nay theo cách cộng của từng mã (cột Agg file KPI): Lũy kế = số tháng cuối
+      của kỳ · Trung bình (KBI L3) = trung bình các tháng có số · Cộng dồn = tổng (k8AggOf / k8AggV; k8Sum đổi theo chỉ tiêu đang vẽ).
+   ② Backend (mmh-backend 02/12/2026): tab KPI của CRM dùng trọng số + cách cộng của file KPI (5. Member KPI Monthly) + thêm dòng KBI (L3) / L2
+      ⇒ điểm tổng từng PIC trên app = điểm ở file KPI.
+   ③ Gần thời gian thực: đang mở trang KPI ⇒ đọc lại số mỗi 2 phút (và khi quay lại tab, số cũ > 90 giây); dòng "Số liệu lúc hh:mm".
+   ═════════════════════════════════════════════════════════════════════════════════════════ */
+(function(){
+  function aggOf(r){ var s=String((r&&r.agg)||"").toLowerCase(); return /lũy|luy|cumul|last/.test(s)?"LAST":/trung|aver|avg/.test(s)?"AVG":"SUM"; }
+  function has(v){ return v!=null&&v!==""&&!(typeof v==="number"&&isNaN(v)); }
+  function aggV(arr,ix,ag){
+    arr=arr||[];
+    if(ag==="LAST"){ for(var k=ix.length-1;k>=0;k--){ var v=arr[ix[k]]; if(has(v)) return n(v); } return 0; }
+    if(ag==="AVG"){ var s=0,c=0; ix.forEach(function(i){ if(has(arr[i])){ s+=n(arr[i]); c++; } }); return c?s/c:0; }
+    return ix.reduce(function(a,i){ return a+n(arr[i]); },0);
+  }
+  window.k8AggOf=aggOf; window.k8AggV=aggV;
+  /* k8Card / k8PicTable: chuỗi 12 tháng đã gộp PIC (tháng chưa có số = 0) ⇒ k8Sum theo cách cộng của chỉ tiêu đang vẽ (CUR) */
+  var CUR=null, _sum=window.k8Sum;
+  if(typeof _sum==="function") window.k8Sum=k8Sum=function(arr,idx){
+    if(CUR==="LAST"){ for(var k=idx.length-1;k>=0;k--){ var v=n(arr[idx[k]]); if(v) return v; } return 0; }
+    if(CUR==="AVG"){ var s=0,c=0; idx.forEach(function(i){ var v=n(arr[i]); if(v){ s+=v; c++; } }); return c?s/c:0; }
+    return _sum.apply(this,arguments);
+  };
+  var _card=window.k8Card;
+  if(typeof _card==="function") window.k8Card=k8Card=function(list){
+    var o=CUR; CUR=list&&list[0]&&list[0].r?aggOf(list[0].r):"SUM";
+    try{ return _card.apply(this,arguments); } finally{ CUR=o; }
+  };
+  /* bảng theo sales: mỗi ô gọi k8Series(L) rồi k8Sum ⇒ k8Series đặt CUR theo chỉ tiêu của ô */
+  var _pt=window.k8PicTable, _ser=window.k8Series;
+  if(typeof _pt==="function" && typeof _ser==="function") window.k8PicTable=k8PicTable=function(){
+    var o=CUR;
+    window.k8Series=k8Series=function(L){ CUR=L&&L[0]&&L[0].r?aggOf(L[0].r):"SUM"; return _ser.apply(this,arguments); };
+    try{ return _pt.apply(this,arguments); } finally{ window.k8Series=k8Series=_ser; CUR=o; }
+  };
+  /* ③ số KPI gần thời gian thực khi đang mở trang KPI */
+  var _ens=window.k8Ensure;
+  if(typeof _ens==="function") window.k8Ensure=k8Ensure=function(){
+    return _ens.apply(this,arguments).then(function(k){ if(k&&!k._at) k._at=Date.now(); return k; });
+  };
+  var busy=false;
+  function fresh(){
+    if(busy||S.tab!=="kpi"||document.hidden||!S.kpi||Date.now()-(S.kpi._at||0)<90000) return;
+    var old=S.kpi; busy=true;
+    k8Ensure(true).then(function(k){ busy=false; if(k&&k!==old&&S.tab==="kpi"){ try{ renderKPI(); }catch(_){ } } else if(k) k._at=Date.now(); },function(){ busy=false; });
+  }
+  setInterval(fresh,120000);
+  document.addEventListener("visibilitychange",function(){ if(!document.hidden) setTimeout(fresh,800); });
+  var _rk=window.renderKPI;
+  if(typeof _rk==="function") window.renderKPI=renderKPI=function(){
+    var r=_rk.apply(this,arguments);
+    try{
+      var h=document.querySelector("#k3 .ph p");
+      if(h&&S.kpi&&S.kpi._at&&!h.querySelector(".v393-at")){
+        var d=new Date(S.kpi._at), hh=("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);
+        h.insertAdjacentHTML("beforeend",'<span class="v393-at" style="margin-left:8px;color:var(--mute);font-size:11.5px">· '+esc(TX("Số liệu lúc ","Data at ")+hh)+'</span>');
+      }
+      setTimeout(fresh,1500);
+    }catch(_){}
+    return r;
+  };
 })();
 </script>
 </body>
