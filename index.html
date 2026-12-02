@@ -4039,7 +4039,7 @@ function buildNav(){
     if(t.grp!==lastGrp){ h+='<div class="grp">'+t.grp+'</div>'; lastGrp=t.grp; }
     h+='<button class="nvi" data-t="'+t.id+'" onclick="go(\''+t.id+'\')"><span class="ic">'+t.ic+'</span><span class="lb">'+t.lb+'</span></button>';
   });
-  h+='<div style="flex:1"></div><div style="padding:10px;font-size:10.5px;color:var(--mute);line-height:1.5">MMH CRM v39.3<br>'+
+  h+='<div style="flex:1"></div><div style="padding:10px;font-size:10.5px;color:var(--mute);line-height:1.5">MMH CRM v39.4<br>'+
      (isMgmt()?'<a href="'+DRIVE_FOLDER+'" target="_blank">📁 Folder ảnh Drive</a>':"")+'</div>';
   $("side").innerHTML=h;
   /* ⭐ v4.5 — thanh dưới trượt ngang, đủ mọi mục, bỏ nút "Thêm" */
@@ -21027,7 +21027,7 @@ window.QS2={ open:qsOpen };
 </script>
 
 <!-- ⭐ v30.3 — THÔNG BÁO CẬP NHẬT (chép từ Report Hub): dữ liệu updates/notes.js · tự hiện 7 ngày · nút "Có gì mới" trên thanh trên cùng -->
-<script src="updates/notes.js?v=39.3"></script>
+<script src="updates/notes.js?v=39.4"></script>
 <style id="upd-css">
 #upd,#upd-zoom{--t-pri:var(--blue);--t-pri2:var(--blue-d);--t-ink:var(--navy);--t-soft:var(--pale);--t-line:var(--lb2);--t-bg:#F6F8FA;--mmh-blue:var(--blue);--mmh-navy:var(--navy)}
 
@@ -34569,6 +34569,62 @@ window.calSummary=calSummary=function(items){
       setTimeout(fresh,1500);
     }catch(_){}
     return r;
+  };
+})();
+</script>
+<script id="v394-js">
+/* v39.4 (02/12/2026, Yong — Thailand Dental) ─────────────────────────────────────────────
+   ① Other tasks nhóm Thái: số No của sheet OTHERS TASK = thứ tự dòng ⇒ dòng thêm / bớt phía trên làm số lệch, lệnh lưu trỏ sang task KHÁC
+      (Yong sửa key "Q1 Quarterly KPI report" ⇒ backend hiểu là đổi tên một key cố định khác ⇒ "Not saved: Other tasks only use the fixed…").
+      Mỗi lệnh sửa / xoá / thêm đầu việc gửi kèm TÊN task lúc đọc từ Sheet (expect / expectPic / parentName) ⇒ backend atFindX_ tìm đúng dòng,
+      không thấy ⇒ "changed — reload", không ghi nhầm. Bản tên lấy từ dữ liệu Sheet (SNAP), không lấy bản đã sửa trên máy.
+   ② KPI C2-01 Dental Thái trên app đếm đúng luật tab TARGET & KPI: case Approved + Account type có Clinic / DSO / University / Hospital. */
+(function(){
+  function own(){ try{ return isTH() && ownTasks(); }catch(_){ return false; } }
+  var SNAP={ ref:null, m:{} };
+  function snap(){
+    var o=S.other; if(!o || o===SNAP.ref) return; SNAP.ref=o; SNAP.m={};
+    (o.keys||[]).forEach(function(k){
+      if(k.no!=null && !/^t/.test(String(k.no))) SNAP.m[String(k.no)]={ n:String(k.keyTask||""), p:String(k.pic||"") };
+      (k.subs||[]).forEach(function(x){ if(x.no!=null && !/^t/.test(String(x.no))) SNAP.m[String(x.no)]={ n:String(x.subTask||x.name||""), p:String(x.pic||"") }; });
+    });
+  }
+  window.V394={ snap:snap, S:SNAP };
+  var _lo=window.loadOther;
+  if(typeof _lo==="function") window.loadOther=loadOther=function(){ var r=_lo.apply(this,arguments); try{ snap(); }catch(_){} if(r&&r.then) r.then(function(){ try{ snap(); }catch(_){} },function(){}); return r; };
+  ["calQuick","formOtherKey","formOtherSub","calOverdue"].forEach(function(fn){
+    var f=window[fn]; if(typeof f!=="function") return;
+    window[fn]=function(){ try{ snap(); }catch(_){} return f.apply(this,arguments); };
+    try{ if(fn==="calQuick") calQuick=window[fn]; if(fn==="calOverdue") calOverdue=window[fn]; }catch(_){}
+  });
+  var ACT={ updateKey:1, updateSub:1, updateProgress:1, updateStatus:1, deleteKey:1, deleteSub:1 };
+  var _hp=window.hubPost;
+  window.hubPost=hubPost=function(body){
+    if(!own() || !body) return _hp.apply(this,arguments);
+    try{
+      snap();
+      if(ACT[body.action] && body.no!=null && !body.expect){ var e=SNAP.m[String(body.no)]; if(e && e.n){ body.expect=e.n; body.expectPic=e.p; } }
+      if(body.action==="addSub" && body.parentNo!=null && !body.parentName){ var k=SNAP.m[String(body.parentNo)]; if(k && k.n) body.parentName=k.n; }
+    }catch(_){}
+    var r=_hp.apply(this,arguments);
+    if(r && r.then) r.then(function(){
+      try{ var e=SNAP.m[String(body.no)]; if(!e) return;
+        if(body.action==="updateKey" && body.keyTask) e.n=String(body.keyTask);
+        if(body.action==="updateSub" && body.name) e.n=String(body.name); }catch(_){}
+    },function(){});
+    return r;
+  };
+  /* ② */
+  var _na=window.naApprovedSeries;
+  if(typeof _na==="function") window.naApprovedSeries=naApprovedSeries=function(pic,key){
+    if(key!=="newacct_key") return _na.apply(this,arguments);
+    var ms=k8Months(), idx={}, out=ms.map(function(){ return 0; }); ms.forEach(function(m,i){ idx[m]=i; });
+    ((S.na&&S.na.rows)||[]).forEach(function(c){
+      if(c.status!=="Approved"||c.pic!==pic) return;
+      if(!/dso|clinic|universit|hospital/i.test(String(c.accType||""))) return;
+      var i=idx[String(c.month)]; if(i!=null) out[i]++;
+    });
+    return out;
   };
 })();
 </script>

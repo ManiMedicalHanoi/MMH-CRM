@@ -7,6 +7,15 @@
 function E(u){ u.en={ title:u.title, items:u.items.map(function(i){ return { title:i.title, text:i.text }; }) }; return u; }
 window.MMH_UPDATES = [
   E({
+    id:"2026-12-02-v39.4", version:"v39.4", date:"2026-12-02",
+    title:"Other tasks always save to the right row",
+    summary:"Thailand teams: editing an other task no longer fails with \"Other tasks only use the fixed monthly key tasks\", and the New accounts KPI on the app counts like the KPI sheet.",
+    items:[
+      { type:"fix", icon:"✓", title:"Editing other tasks", text:"<b>Calendar</b> ▸ click an other task ▸ <b>Save</b>: the app now sends the task name with the task number, so the save always reaches that task even when rows above it were added or removed in sheet OTHERS TASK. If the task really changed, the app asks you to reload instead of writing on another row." },
+      { type:"fix", icon:"%", title:"New accounts KPI (C2-01)", text:"<b>KPI & Targets</b>: C2-01 counts approved cases of clinics, DSO, universities and hospitals — the same rule as sheet TARGET & KPI." }
+    ]
+  }),
+  E({
     id:"2026-12-02-v39.3", version:"v39.3", date:"2026-12-02",
     title:"KPIs on the app now match the company KPI file",
     summary:"KPI & Targets shows the same targets, weights, actuals and scores as the MMH KPI FY68 file, and refreshes itself every 2 minutes.",
