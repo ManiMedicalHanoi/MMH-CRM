@@ -7,6 +7,16 @@
 function E(u){ u.en={ title:u.title, items:u.items.map(function(i){ return { title:i.title, text:i.text }; }) }; return u; }
 window.MMH_UPDATES = [
   E({
+    id:"2026-12-02-v39.3", version:"v39.3", date:"2026-12-02",
+    title:"KPIs on the app now match the company KPI file",
+    summary:"KPI & Targets shows the same targets, weights, actuals and scores as the MMH KPI FY68 file, and refreshes itself every 2 minutes.",
+    items:[
+      { type:"fix", icon:"%", title:"Quarter and FY results are correct", text:"<b>KPI & Targets</b> ▸ <b>Quarter</b> / <b>FY to date</b>: distributor sales (F codes) are cumulative, so the app now takes the latest month instead of adding the months up; KBI is the average of the months." },
+      { type:"fix", icon:"⚖", title:"Same weights as the KPI file", text:"Weights of every sales PIC now follow the KPI file, and each PIC has the <b>KBI</b> row ⇒ the total score is the same as in the KPI file." },
+      { type:"imp", icon:"↻", title:"Near real time", text:"While the KPI page is open it reads the numbers again every 2 minutes (shown as <b>Data at hh:mm</b>)." }
+    ]
+  }),
+  E({
     id:"2026-11-23-v39.2", version:"v39.2", date:"2026-11-23",
     title:"Faster saving for every team · follow-up on the calendar · orders linked to New account & SKU",
     summary:"Saving a task no longer waits for the KPI file. Thailand: a visit can show its follow-up days on the calendar. Thailand Dental: an order from a visit can open the New account & SKU case by itself.",
