@@ -7,6 +7,14 @@
 function E(u){ u.en={ title:u.title, items:u.items.map(function(i){ return { title:i.title, text:i.text }; }) }; return u; }
 window.MMH_UPDATES = [
   E({
+    id:"2026-12-02-v39.4", version:"v39.4", date:"2026-12-02",
+    title:"New account / New SKU: visits before September count as care history",
+    summary:"A case confirmed in this FY can be sent when the account was visited in the months before 1 September.",
+    items:[
+      { type:"fix", icon:"✓", title:"Care history from earlier months", text:"<b>New accounts & SKU</b> ▸ new case: the app now also reads your visits of the 12 months before the FY start. Example: visits in August, distributor confirmed in October ⇒ <b>Weekly report: n visit(s)</b> and the case can be sent." }
+    ]
+  }),
+  E({
     id:"2026-12-02-v39.3", version:"v39.3", date:"2026-12-02",
     title:"KPIs on the app now match the company KPI file",
     summary:"KPI & Targets shows the same targets, weights, actuals and scores as the MMH KPI FY68 file, and refreshes itself every 2 minutes.",
