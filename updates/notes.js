@@ -7,6 +7,16 @@
 function E(u){ u.en={ title:u.title, items:u.items.map(function(i){ return { title:i.title, text:i.text }; }) }; return u; }
 window.MMH_UPDATES = [
   E({
+    id:"2026-12-04-v39.5", version:"v39.5", date:"2026-12-04",
+    title:"Team meeting (Surgical · Dental Vietnam): any period, clearer tender and field-visit figures",
+    summary:"The meeting is no longer tied to a week: pick any From – To period and the app summarises forecast, tenders and field visits for it.",
+    items:[
+      { type:"new", icon:"📅", title:"Meet any time", text:"<b>Team meeting</b> ▸ pick <b>From – To</b>, or press <b>Since last meeting</b> · <b>Last 7 days</b> · <b>This month</b> · <b>Since start of FY</b>. Periods may overlap. The plan column covers the 7 days after the end date." },
+      { type:"new", icon:"€", title:"Tenders in 4 separate figures", text:"<b>Sales opportunities</b>: ① secured sales (running contracts + new wins, and how many Sales have followed up) · ② distributor bids awaiting results and their value if won · ③ Sales expectation entered on Tender Map (hospitals, opportunities, estimate) · ④ FY wins / losses, win rate and quantities won. Bids opened and results in the period show the number of bidders and the distributor's price rank." },
+      { type:"imp", icon:"⌖", title:"Field visits at a glance", text:"<b>Field visits</b>: customers met, public vs private hospitals, focus products, product presentations and new account / SKU proposals in the period. Customer feedback stays in the visit details." }
+    ]
+  }),
+  E({
     id:"2026-12-02-v39.4", version:"v39.4", date:"2026-12-02",
     title:"New account / New SKU: visits before September count as care history",
     summary:"A case confirmed in this FY can be sent when the account was visited in the months before 1 September.",
