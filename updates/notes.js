@@ -7,6 +7,16 @@
 function E(u){ u.en={ title:u.title, items:u.items.map(function(i){ return { title:i.title, text:i.text }; }) }; return u; }
 window.MMH_UPDATES = [
   E({
+    id:"2026-12-04-v39.7", version:"v39.7", date:"2026-12-04",
+    title:"Monthly report as PowerPoint (Surgical Vietnam)",
+    summary:"Team leaders and managers can export the monthly report as a short English PowerPoint, with all figures loaded automatically.",
+    items:[
+      { type:"new", icon:"+", title:"PowerPoint button", text:"<b>Send a report</b> ▸ Monthly report ▸ <b>PowerPoint</b>: pick the month ▸ <b>Load data</b>. Six slides: Summary · Forecast · Tenders · Tender list · Field work &amp; events · KPI, in the MMH meeting-deck style." },
+      { type:"new", icon:"#", title:"Data from every system", text:"Sales and forecast from Turnover, FY estimate from Tender Map, tender results from muasamcong and the distributor tender files, visits / presentations / new accounts from the CRM, and the KPI table." },
+      { type:"imp", icon:"=", title:"Short text you can edit", text:"Results, plan and priorities are written from the data; edit them (one line = one bullet) before clicking <b>Create PowerPoint</b>. Your edits are kept for the month." }
+    ]
+  }),
+  E({
     id:"2026-12-04-v39.6", version:"v39.6", date:"2026-12-04",
     title:"Team meeting (Surgical): tender figures now match Tender Map",
     summary:"The tender part of the team meeting uses exactly the same rules as the Tender Map sales estimate and tender follow-up.",

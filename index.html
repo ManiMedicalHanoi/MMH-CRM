@@ -4039,7 +4039,7 @@ function buildNav(){
     if(t.grp!==lastGrp){ h+='<div class="grp">'+t.grp+'</div>'; lastGrp=t.grp; }
     h+='<button class="nvi" data-t="'+t.id+'" onclick="go(\''+t.id+'\')"><span class="ic">'+t.ic+'</span><span class="lb">'+t.lb+'</span></button>';
   });
-  h+='<div style="flex:1"></div><div style="padding:10px;font-size:10.5px;color:var(--mute);line-height:1.5">MMH CRM v39.6<br>'+
+  h+='<div style="flex:1"></div><div style="padding:10px;font-size:10.5px;color:var(--mute);line-height:1.5">MMH CRM v39.7<br>'+
      (isMgmt()?'<a href="'+DRIVE_FOLDER+'" target="_blank">📁 Folder ảnh Drive</a>':"")+'</div>';
   $("side").innerHTML=h;
   /* ⭐ v4.5 — thanh dưới trượt ngang, đủ mọi mục, bỏ nút "Thêm" */
@@ -21027,7 +21027,7 @@ window.QS2={ open:qsOpen };
 </script>
 
 <!-- ⭐ v30.3 — THÔNG BÁO CẬP NHẬT (chép từ Report Hub): dữ liệu updates/notes.js · tự hiện 7 ngày · nút "Có gì mới" trên thanh trên cùng -->
-<script src="updates/notes.js?v=39.6"></script>
+<script src="updates/notes.js?v=39.7"></script>
 <style id="upd-css">
 #upd,#upd-zoom{--t-pri:var(--blue);--t-pri2:var(--blue-d);--t-ink:var(--navy);--t-soft:var(--pale);--t-line:var(--lb2);--t-bg:#F6F8FA;--mmh-blue:var(--blue);--mmh-navy:var(--navy)}
 
@@ -25215,7 +25215,7 @@ window.RHN_CFG={ url:window.TRAINING_HUB_API, key:(typeof TRN_KEY!=="undefined"?
 <script src="rhnotify/rhnotify.js?v=1.1"></script>
 <script src="testflow/testflow.js?v=1.0"></script>
 <script src="tour/tour.js?v=1.1"></script>
-<script src="tour/tours.js?v=39.6"></script>
+<script src="tour/tours.js?v=39.7"></script>
 <script id="v319-i18n">
 /* v31.9 — bổ sung bản dịch EN (nhóm Thái): ô chọn account "N kết quả" */
 (function(){ try{ if(typeof RULES_EN!=="undefined" && RULES_EN.unshift){
@@ -33934,6 +33934,20 @@ var _pTd=paintTd; paintTd=function(){ _pTd(); paintSum("td"); };
 var _pOd=paintOd; paintOd=function(){ _pOd(); paintSum("od"); };
 var _pVis=paintVis; paintVis=function(){ _pVis(); paintSum("vis"); };
 var _pPr=paintPr; paintPr=function(){ _pPr(); paintSum("pr"); };
+/* v39.7 (04/12/2026) — API cho Báo cáo tháng PPT (mrpt/mrpt.js): chạy hàm của Họp nhóm trong 1 kỳ [a, b], chữ tiếng Anh (FEN),
+   cả nhóm (bỏ lọc PIC) — trả lại kỳ / bộ lọc của màn Họp nhóm ngay sau đó. */
+var API_IN={ fcAgg:fcAgg, faTiers:faTiers, fuStTx:fuStTx, mkData:mkData, mkPkgs:mkPkgs, mkRows:mkRows, mkKind:mkKind, visData:visData, visRows:visRows, prData:prData,
+  sumOf:sumOf, naIn:naIn, accKind:accKind, kpiVisits:kpiVisits, teamPics:teamPics, nppLabels:nppLabels, hk:hk, sameH:sameH, fy0:fy0, revParts:revParts,
+  ms:MS, TI_URL:TI_URL, ex:function(){ return MS.ex; }, isDone:isDone, isMeet:isMeet, prodsOf:prodsOf };
+window.MTSAPI={
+  team:function(){ var t=T(); return t?t.k:""; },
+  run:function(a,b,fn){ var o={ w:MT.week, to:MS.to, pic:MS.pic, ym:MS.ym, fen:FEN }; MT.week=a; MS.to=b; MS.pic=""; MS.ym=ymOf(b); FEN=true;
+    try{ return fn(API_IN); } finally{ MT.week=o.w; MS.to=o.to; MS.pic=o.pic; MS.ym=o.ym; FEN=o.fen; } },
+  load:function(a,b,force){ return window.MTSAPI.run(a,b,function(){ loadAll(!!force); }); },
+  ready:function(a,b){ return window.MTSAPI.run(a,b,function(){ var R=vfRange();
+    return { fu:!!MS.fuAt, vf:!!(MS.vf&&MS.vfK===R.from+"|"+R.to)||!!MS.vfErr, pres:!!MS.pres, mk:mkOk()||!!MS.mkErr, npp:!!MT.npp||!!MT.nppErr, ex:!!MS.ex||!!MS.exErr,
+      err:{ mk:MS.mkErr||"", npp:MT.nppErr||"", vf:MS.vfErr||"", fu:MS.fuErr||"" } }; }); }
+};
 window.mtsPaintTd=paintTd;
 window.mtsSum=sumOf;
 
@@ -34795,5 +34809,6 @@ window.calSummary=calSummary=function(items){
 .v395-pre button:hover{ border-color:var(--t-pri,#3A5CAA); color:var(--t-pri,#3A5CAA) }
 @media (max-width:720px){ .v395-pre{ margin:4px 0 0; width:100% } }
 </style>
+<script src="mrpt/mrpt.js?v=1.0"></script>
 </body>
 </html>

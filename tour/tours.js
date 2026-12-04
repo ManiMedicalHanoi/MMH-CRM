@@ -265,6 +265,12 @@ TOUR.add([
    steps:[
     { el:"#btnUser", t:V("Tài khoản","Your account"), x:V("Bấm tên của bạn ⇒ <b>Đặt / Đổi mật khẩu</b> hoặc <b>Đăng xuất</b> (bấm 2 lần). Lần đầu: đăng nhập bằng mã email rồi tạo mật khẩu; lần sau chỉ cần email + mật khẩu, trình duyệt / app nhớ giúp. Mật khẩu dùng chung Report Hub, Tender Map.","Click your name ⇒ <b>Set / Change password</b> or <b>Sign out</b> (click twice). First time: sign in with the email code, then create a password; after that just email + password — your browser / app remembers it. Same password for Report Hub and Tender Map.") }
    ] },
+ { id:"mrpt", v:1, d:"2026-12-04", g:V("Báo cáo & KPI","Reports & KPI"), ic:"doc", t:V("Báo cáo tháng PowerPoint (Surgical VN)","Monthly report PowerPoint (Surgical VN)"), x:V("Team leader / quản lý: xuất 5–6 slide báo cáo tháng tiếng Anh, số liệu tự lấy.","Team leaders / managers: export a 6-slide monthly report in English, data loaded automatically."),
+   when:function(){ return !!(window.MRP && MRP.allowed()); },
+   steps:[
+    { el:"#mrp-btn", do:function(){ try{ S.rpKind="month"; go("report"); }catch(_){} }, wait:700, t:V("Nút PowerPoint","PowerPoint button"), x:V("Gửi báo cáo ▸ Báo cáo tháng (hoặc Kế hoạch tháng) ▸ <b>PowerPoint</b>. Chỉ Team leader / quản lý, nhóm Surgical Việt Nam.","Send a report ▸ Monthly report (or Monthly plan) ▸ <b>PowerPoint</b>. Team leaders / managers, Surgical Vietnam only.") },
+    { el:"#mrp-box", do:function(){ try{ MRP.open(); }catch(_){} }, wait:500, t:V("Chọn tháng ▸ Load data","Pick the month ▸ Load data"), x:V("Hệ thống tự đọc Turnover, Tender Map, kết quả thầu muasamcong, file thầu NPP, đi địa bàn, thuyết trình, KPI. Sau đó sửa phần Kết quả / Cần cải thiện / Kế hoạch (mỗi dòng 1 gạch đầu dòng) rồi bấm <b>Create PowerPoint</b>.","The system reads Turnover, Tender Map, muasamcong tender results, distributor tender files, field visits, presentations and KPI. Then edit Results / To improve / Plan (one line = one bullet) and click <b>Create PowerPoint</b>.") }
+   ] },
  { id:"photoalert", v:1, d:"2026-11-06", g:V("Quản trị","Admin"), ic:"camera", t:V("Cảnh báo ảnh đi địa bàn","Field-visit photo alerts"), x:V("HOD và Giám đốc: ảnh đi địa bàn chụp quá dày (dưới 15 phút giữa 2 khách).","HODs and the Director: field-visit photos taken too close together (under 15 minutes between customers)."),
    when:function(){ return !!(window.PHA && PHA.allowed()); },
    steps:[
