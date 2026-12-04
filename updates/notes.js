@@ -7,6 +7,15 @@
 function E(u){ u.en={ title:u.title, items:u.items.map(function(i){ return { title:i.title, text:i.text }; }) }; return u; }
 window.MMH_UPDATES = [
   E({
+    id:"2026-12-04-v39.6", version:"v39.6", date:"2026-12-04",
+    title:"Team meeting (Surgical): tender figures now match Tender Map",
+    summary:"The tender part of the team meeting uses exactly the same rules as the Tender Map sales estimate and tender follow-up.",
+    items:[
+      { type:"fix", icon:"=", title:"Same 4 figures as Tender Map", text:"<b>Team meeting</b> ▸ Tenders: <b>Secured · won</b> (incl. new wins), <b>Bidding · if won</b>, <b>Expected · Sales updated</b> and <b>Not updated</b> (contract ends in the FY) are calculated as in Tender Map, so both apps show the same numbers." },
+      { type:"imp", icon:"#", title:"Packages by stage", text:"The FY tender box and the summary list followed packages by stage (bidding, won, lost, quotation…) — the same counts as the stage buttons in Tender Map ▸ Tender follow-up." }
+    ]
+  }),
+  E({
     id:"2026-12-04-v39.5", version:"v39.5", date:"2026-12-04",
     title:"Team meeting (Surgical · Dental Vietnam): any period, clearer tender and field-visit figures",
     summary:"The meeting is no longer tied to a week: pick any From – To period and the app summarises forecast, tenders and field visits for it.",
