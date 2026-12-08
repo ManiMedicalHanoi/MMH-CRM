@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
- * kpisop.js — v1.3 (19/11/2026 · isSales chỉ theo mã F khi có mã — hỗ trợ bán C5–C7 tối đa 130%) · v1.2 (09/11/2026 · CHỈ gửi bản soạn sẵn về email của chính mình · nhắc hạn ngày 01–05, quá hạn 06–10) · v1.1 (02/11/2026 · lời chào theo chức danh) · GIỐNG HỆT ở MMH-Report và MMH-CRM (sửa 1 nơi ⇒ chép sang nơi kia)
+ * kpisop.js — v1.4 (08/12/2026 · Mục tiêu / Thực tế tỷ lệ nhỏ hiện 2 chữ số thập phân, vd. MIR 0,3%) · v1.3 (19/11/2026 · isSales chỉ theo mã F khi có mã — hỗ trợ bán C5–C7 tối đa 130%) · v1.2 (09/11/2026 · CHỈ gửi bản soạn sẵn về email của chính mình · nhắc hạn ngày 01–05, quá hạn 06–10) · v1.1 (02/11/2026 · lời chào theo chức danh) · GIỐNG HỆT ở MMH-Report và MMH-CRM (sửa 1 nơi ⇒ chép sang nơi kia)
  *
  * BÁO CÁO KPI THEO QUY TRÌNH QUẢN LÝ KPI MMHSOP_009 (phiên bản 20260801, hiệu lực 01/10/2026)
  *  · Báo cáo KPI Tháng = Biểu mẫu MMHSOP_009-FM01 (KR.open) — chậm nhất ngày 05 hằng tháng, cho kết quả tháng trước.
@@ -94,7 +94,8 @@ function b64(blob){ return new Promise(function(res, rej){ var r=new FileReader(
 function fileName(form, lang, per, who){ return "MMHSOP_009-"+form+"_"+(form==="FM01"?(lang==="en"?"Monthly_KPI":"KPI_Thang"):(lang==="en"?"Quarterly_KPI":"KPI_Quy"))+"_"+per+"_"+noAcc(who).replace(/[^\w]+/g,"_").replace(/^_|_$/g,"")+".docx"; }
 function post(a, p){ if(!H().post) return Promise.reject(new Error("KPI")); return H().post(a, p); }
 function pctS(v){ return v===null||v===undefined||v===""?"":(Math.round(v*1000)/10)+"%"; }
-function num(v, unit){ if(v===null||v===undefined||v==="") return ""; if(/%/.test(unit||"")) return pctS(v); return H().fmtN?H().fmtN(v, unit==="USD"?"":"").replace(/\s+$/,""):String(v); }
+function pctV(v){ if(v===null||v===undefined||v==="") return ""; v=Number(v); return (Math.abs(v)<0.1?Math.round(v*10000)/100:Math.round(v*1000)/10)+"%"; }   /* v1.4: tỷ lệ nhỏ (MIR 0,3%) giữ 2 chữ số thập phân */
+function num(v, unit){ if(v===null||v===undefined||v==="") return ""; if(/%/.test(unit||"")) return pctV(v); return H().fmtN?H().fmtN(v, unit==="USD"?"":"").replace(/\s+$/,""):String(v); }
 
 /* ── chip người nhận ── */
 function chips(box, arr, onChange){

@@ -7,6 +7,14 @@
 function E(u){ u.en={ title:u.title, items:u.items.map(function(i){ return { title:i.title, text:i.text }; }) }; return u; }
 window.MMH_UPDATES = [
   E({
+    id:"2026-12-08-v39.8", version:"v39.8", date:"2026-12-08",
+    title:"KPI report: small rates shown correctly",
+    summary:"Targets and actuals in % below 10% (e.g. Message Inquiry Rate 0.30%) are no longer rounded to 0%.",
+    items:[
+      { type:"fix", icon:"✓", title:"2 decimals for small rates", text:"<b>Monthly / quarterly KPI report</b> ⇒ targets and actuals below 10% show 2 decimals." }
+    ]
+  }),
+  E({
     id:"2026-12-04-v39.7", version:"v39.7", date:"2026-12-04",
     title:"Monthly report as PowerPoint (Surgical Vietnam)",
     summary:"Team leaders and managers can export the monthly report as a short English PowerPoint, with all figures loaded automatically.",
