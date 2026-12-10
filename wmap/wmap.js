@@ -754,7 +754,7 @@ function kItems(){
   }
   return out;
 }
-function nfmt(v, u){ if(v==null) return "—"; var x=Math.abs(v); var s=x>=10000?(Math.round(v/100)/10)+"k":x>=1000?Math.round(v).toLocaleString("en-US"):String(Math.round(v*10)/10); return (u==="USD"?"$":"")+s; }
+function nfmt(v, u){ if(v==null) return "—"; var x=Math.abs(v); if(/%/.test(u||"")) return (x<0.1?Math.round(v*10000)/100:Math.round(v*1000)/10)+"%";   /* 10/12/2026: KPI tỷ lệ (MIR) */ var s=x>=10000?(Math.round(v/100)/10)+"k":x>=1000?Math.round(v).toLocaleString("en-US"):String(Math.round(v*10)/10); return (u==="USD"?"$":"")+s; }
 function ring(it){
   var p=it.p, pc=p==null?0:Math.max(0, Math.min(1.3, p)), R=20, C=2*Math.PI*R, t=tone(p);
   return '<button type="button" class="wm-ring'+(it.big?" big":"")+(ST.kSel===it.id?" on":"")+'" data-k="'+E(it.id)+'" title="'+E(it.lb+(it.code?" · "+it.code:""))+'">'+

@@ -4039,7 +4039,7 @@ function buildNav(){
     if(t.grp!==lastGrp){ h+='<div class="grp">'+t.grp+'</div>'; lastGrp=t.grp; }
     h+='<button class="nvi" data-t="'+t.id+'" onclick="go(\''+t.id+'\')"><span class="ic">'+t.ic+'</span><span class="lb">'+t.lb+'</span></button>';
   });
-  h+='<div style="flex:1"></div><div style="padding:10px;font-size:10.5px;color:var(--mute);line-height:1.5">MMH CRM v39.8<br>'+
+  h+='<div style="flex:1"></div><div style="padding:10px;font-size:10.5px;color:var(--mute);line-height:1.5">MMH CRM v39.9<br>'+
      (isMgmt()?'<a href="'+DRIVE_FOLDER+'" target="_blank">📁 Folder ảnh Drive</a>':"")+'</div>';
   $("side").innerHTML=h;
   /* ⭐ v4.5 — thanh dưới trượt ngang, đủ mọi mục, bỏ nút "Thêm" */
@@ -18941,7 +18941,7 @@ function kr8Ring(p){
     '<circle cx="37" cy="37" r="'+r+'" fill="none" stroke="'+k8Col(p)+'" stroke-width="9" stroke-linecap="round" stroke-dasharray="'+(c*v).toFixed(1)+' '+c.toFixed(1)+'" transform="rotate(-90 37 37)"/>'+
     '<text x="37" y="42" text-anchor="middle" font-size="15" font-weight="800" fill="'+k8Col(p)+'">'+(p==null?"—":Math.round(p*100)+"%")+'</text></svg>';
 }
-function kr8Fmt(v,unit){ if(v==null) return "—"; if(/%/.test(unit||"")) return (Math.round(v*1000)/10)+"%"; var a=Math.abs(v); return Number(v).toLocaleString("en-US",{maximumFractionDigits:a>=100?0:(a>=10?1:2)}); }
+function kr8Fmt(v,unit){ if(v==null) return "—"; if(/%/.test(unit||"")) return (Math.abs(v)<0.1?Math.round(v*10000)/100:Math.round(v*1000)/10)+"%";   /* v39.8: tỷ lệ nhỏ (MIR 0,03%) giữ 2 chữ số */ var a=Math.abs(v); return Number(v).toLocaleString("en-US",{maximumFractionDigits:a>=100?0:(a>=10?1:2)}); }
 function kr8Q(d,m){ var i=d.months.indexOf(String(m)); return i<0?"":"Q"+(Math.floor(i/3)+1); }
 function kr8FyKey(d){ var m=d.months[0]||""; var y=+m.slice(0,4); return "FY"+(y-1958); }
 renderReportKpi=function(){
@@ -21027,7 +21027,7 @@ window.QS2={ open:qsOpen };
 </script>
 
 <!-- ⭐ v30.3 — THÔNG BÁO CẬP NHẬT (chép từ Report Hub): dữ liệu updates/notes.js · tự hiện 7 ngày · nút "Có gì mới" trên thanh trên cùng -->
-<script src="updates/notes.js?v=39.8"></script>
+<script src="updates/notes.js?v=39.9"></script>
 <style id="upd-css">
 #upd,#upd-zoom{--t-pri:var(--blue);--t-pri2:var(--blue-d);--t-ink:var(--navy);--t-soft:var(--pale);--t-line:var(--lb2);--t-bg:#F6F8FA;--mmh-blue:var(--blue);--mmh-navy:var(--navy)}
 
@@ -22042,7 +22042,7 @@ function ml(m){ return /^\d{6}$/.test(m)?m.slice(4)+"/"+m.slice(0,4):m; }
 function num(v,u){
   if(v===null||v===undefined) return "—";
   u=String(u||"");
-  if(u==="%") return (Math.round(v*1000)/10)+"%";
+  if(u==="%") return (Math.abs(v)<0.1?Math.round(v*10000)/100:Math.round(v*1000)/10)+"%";   /* v39.8: tỷ lệ nhỏ (MIR) giữ 2 chữ số */
   var s=Math.abs(v)>=1000?Math.round(v).toLocaleString("en-US"):String(Math.round(v*100)/100);
   return u==="USD"?"$"+s:s;
 }
@@ -31983,7 +31983,7 @@ try{ if(S.user) buildNav(); }catch(e){}
      nút "Working Map" trên thanh trên cùng (điện thoại: Thêm ▸ Working Map). Phạm vi xem: WM.cfg.SCOPE. API test: window.WM -->
 <link rel="stylesheet" href="wmap/wmap.css?v=2.2">
 <script src="wmap/products.js?v=2.0"></script>
-<script src="wmap/wmap.js?v=2.4"></script>
+<script src="wmap/wmap.js?v=2.5"></script>
 <script id="v372-js">
 /* ⭐ v37.2 (17/11/2026) — Báo cáo công tác (nhóm VN): người báo cáo TỰ GỬI email từ hộp thư của mình (tripmail/tripmail.js GIỐNG HỆT MMH-Report).
    Backend Report Hub (mmh-backend ReportHub_Trip_Mail v13.0): tripReport mailMode=self ⇒ lưu + trả `mail`. Nhóm Thái (TH_Trip.gs) giữ cách cũ. */
