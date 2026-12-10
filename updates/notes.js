@@ -7,6 +7,14 @@
 function E(u){ u.en={ title:u.title, items:u.items.map(function(i){ return { title:i.title, text:i.text }; }) }; return u; }
 window.MMH_UPDATES = [
   E({
+    id:"2026-12-10-v39.9", version:"v39.9", date:"2026-12-10",
+    title:"KPI pages: small rates shown correctly everywhere",
+    summary:"Rates below 10% (e.g. Message Inquiry Rate 0.03%) keep 2 decimals on the KPI page, Total KPI and Working Map; calculations use the exact value.",
+    items:[
+      { type:"fix", icon:"✓", title:"2 decimals for small rates", text:"<b>KPI</b>, <b>Total KPI</b> and the KPI rings on <b>Working Map</b> ⇒ actuals and targets below 10% show 2 decimals instead of 0%." }
+    ]
+  }),
+  E({
     id:"2026-12-08-v39.8", version:"v39.8", date:"2026-12-08",
     title:"KPI report: small rates shown correctly",
     summary:"Targets and actuals in % below 10% (e.g. Message Inquiry Rate 0.30%) are no longer rounded to 0%.",
