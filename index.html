@@ -4039,7 +4039,7 @@ function buildNav(){
     if(t.grp!==lastGrp){ h+='<div class="grp">'+t.grp+'</div>'; lastGrp=t.grp; }
     h+='<button class="nvi" data-t="'+t.id+'" onclick="go(\''+t.id+'\')"><span class="ic">'+t.ic+'</span><span class="lb">'+t.lb+'</span></button>';
   });
-  h+='<div style="flex:1"></div><div style="padding:10px;font-size:10.5px;color:var(--mute);line-height:1.5">MMH CRM v40.2<br>'+
+  h+='<div style="flex:1"></div><div style="padding:10px;font-size:10.5px;color:var(--mute);line-height:1.5">MMH CRM v40.3<br>'+
      (isMgmt()?'<a href="'+DRIVE_FOLDER+'" target="_blank">📁 Folder ảnh Drive</a>':"")+'</div>';
   $("side").innerHTML=h;
   /* ⭐ v4.5 — thanh dưới trượt ngang, đủ mọi mục, bỏ nút "Thêm" */
@@ -21027,7 +21027,7 @@ window.QS2={ open:qsOpen };
 </script>
 
 <!-- ⭐ v30.3 — THÔNG BÁO CẬP NHẬT (chép từ Report Hub): dữ liệu updates/notes.js · tự hiện 7 ngày · nút "Có gì mới" trên thanh trên cùng -->
-<script src="updates/notes.js?v=40.2"></script>
+<script src="updates/notes.js?v=40.3"></script>
 <style id="upd-css">
 #upd,#upd-zoom{--t-pri:var(--blue);--t-pri2:var(--blue-d);--t-ink:var(--navy);--t-soft:var(--pale);--t-line:var(--lb2);--t-bg:#F6F8FA;--mmh-blue:var(--blue);--mmh-navy:var(--navy)}
 
@@ -25215,7 +25215,7 @@ window.RHN_CFG={ url:window.TRAINING_HUB_API, key:(typeof TRN_KEY!=="undefined"?
 <script src="rhnotify/rhnotify.js?v=1.2"></script>
 <script src="testflow/testflow.js?v=1.0"></script>
 <script src="tour/tour.js?v=1.1"></script>
-<script src="tour/tours.js?v=40.2"></script>
+<script src="tour/tours.js?v=40.3"></script>
 <script id="v319-i18n">
 /* v31.9 — bổ sung bản dịch EN (nhóm Thái): ô chọn account "N kết quả" */
 (function(){ try{ if(typeof RULES_EN!=="undefined" && RULES_EN.unshift){
@@ -35588,5 +35588,201 @@ window.addEventListener("hashchange", function(){ if(/^#(quahan|vb\b)/.test(loca
 })();
 })();
 </script>
+<style id="v403-css">
+/* v40.3 (11/12/2026) — Mở mới: hiệu quả & doanh số ước tính (backend MMH_NaEff.gs) */
+.ne-box .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
+.ne-box label.l{display:block;font-size:12px;color:#5E738C;margin:6px 0 3px}
+.ne-chan{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.ne-chan button{border:1px solid #C3CDD8;background:#fff;border-radius:8px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer;text-align:left}
+.ne-chan button.on{border-color:var(--t-pri,#3A5CAA);background:#EEF3FA;color:var(--t-ink,#003047);font-weight:600}
+.ne-rows .r{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) 110px 30px;gap:6px;margin-bottom:6px;align-items:center}
+.ne-rows .r select,.ne-rows .r input{padding:7px 8px;border:1px solid var(--fld-line,#C3CDD8);border-radius:8px;font:inherit;font-size:13px;background:#fff;min-width:0;box-sizing:border-box}
+.ne-rows .r button{border:0;background:none;color:#8A99A8;font-size:15px;cursor:pointer}
+.ne-rows .h{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) 110px 30px;gap:6px;font-size:11.5px;color:#5E738C;margin-bottom:3px}
+.ne-add{border:1px dashed #C3CDD8;background:#fff;border-radius:8px;padding:5px 10px;font:inherit;font-size:12.5px;color:var(--t-pri,#3A5CAA);cursor:pointer}
+.ne-rev{margin:10px 0 4px;padding:10px 12px;border:1px solid #BCD4E6;border-radius:10px;background:#F5F9FD;font-size:13px;line-height:1.5}
+.ne-rev b.big{font-size:18px;color:var(--t-ink,#003047)}
+.ne-rev small{color:#5E738C}
+.ne-chip{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:10px;background:#EAF4EE;color:#2F6E53;font-size:11.5px;font-weight:600;white-space:nowrap}
+.na9-info tr.ne-sep td{border-top:1px solid #E6EAEF;padding-top:8px}
+@media (max-width:720px){ .ne-box .row2{grid-template-columns:1fr} .ne-rows .r,.ne-rows .h{grid-template-columns:minmax(0,1fr) 90px 80px 26px} .ne-rows .r .cd,.ne-rows .h .cd{display:none} }
+</style>
+<script id="v403-js">
+/* ══════════════════════════════════════════════════════════════════════
+   v40.3 (11/12/2026, người dùng yêu cầu) — MỞ MỚI: HIỆU QUẢ & DOANH SỐ ƯỚC TÍNH (mọi nhóm; nhóm Thái tiếng Anh)
+   Form Mở mới thêm bước 7: kênh Thầu (ngày trúng thầu + hiệu lực gói, SL cả hợp đồng) / Mua sắm tư nhân (SL dùng / tháng từng SKU),
+   tháng bắt đầu bán, doanh số MMH ước tính (USD) trong FY hiện tại, bối cảnh ngắn, hoạt động chính, người ảnh hưởng nhất (chọn từ CBC),
+   yếu tố thành công then chốt — bắt buộc trước khi gửi xác nhận. Giá: backend naEffMeta (giá bán TB MMH → NPP theo nhóm) / naEffQuote (theo mã, Surgical);
+   máy chủ tự tính lại khi lưu (MMH_NaEff.gs). Danh sách case: chip doanh số + rê chuột xem bối cảnh / yếu tố thành công; xem case: các dòng hiệu quả.
+   ══════════════════════════════════════════════════════════════════════ */
+(function(){
+"use strict";
+var META={}, CODEP={};
+function T(v,e){ try{ return TX(v,e); }catch(_){ return v; } }
+function E(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function $i(id){ return document.getElementById(id); }
+function nn(v){ var x=parseFloat(String(v==null?"":v).replace(/[^\d.\-]/g,"")); return isFinite(x)?x:0; }
+function fm(v){ return Math.round(v||0).toLocaleString("en-US"); }
+function team(){ try{ return curTeamKey(); }catch(_){ return "dental"; } }
+function ym(s){ var m=/^(\d{4})-?(\d{2})/.exec(String(s||"")); return m?m[1]+"-"+m[2]:""; }
+function addM(y,k){ if(!y) return ""; var a=+y.slice(0,4), m=+y.slice(5,7)-1+k; a+=Math.floor(m/12); m=((m%12)+12)%12; return a+"-"+("0"+(m+1)).slice(-2); }
+function fyEnd(y){ var a=+y.slice(0,4), m=+y.slice(5,7); return (m>=9?a+1:a)+"-08"; }
+function months(a,b){ return (+b.slice(0,4)-+a.slice(0,4))*12+(+b.slice(5,7)-+a.slice(5,7))+1; }
+function fyName(y){ var a=+y.slice(0,4), m=+y.slice(5,7); return "FY"+((m>=9?a:a-1)-1958); }
+function meta(){
+  var k=team(); if(META[k]) return Promise.resolve(META[k]);
+  return apiPost({ action:"naEffMeta" }).then(function(j){ if(j&&j.ok){ META[k]=j; } return META[k]||{groups:[]}; }).catch(function(){ return {groups:[]}; });
+}
+function W(){ try{ return S.na&&S.na.wz; }catch(_){ return null; } }
+function initEff(w){
+  if(w.eff) return w.eff;
+  var r=w.rec&&w.rec.eff;
+  if(r){ w.eff=JSON.parse(JSON.stringify(r)); w.eff.rows=(w.eff.rows||[]).map(function(x){ return {g:x.g,code:x.code,qty:x.qty}; }); return w.eff; }
+  var at=String((w.acc&&w.acc.type)||"");
+  w.eff={ chan:/hospital|bệnh viện|^bv|universit|trường|viện|public|công lập/i.test(at)?"tender":"private", ctx:"", act:"", ksh:"", kshRole:"", ksf:"", tbmt:"", award:"", valid:"", start:"", rows:[] };
+  (w.lines||[]).forEach(function(l){ w.eff.rows.push({ g:"", code:String((l.details||[])[0]||l.detail||"").split(/\n/)[0], qty:"", _pt:l.ptype||"" }); });
+  if(!w.eff.rows.length) w.eff.rows.push({g:"",code:"",qty:""});
+  return w.eff;
+}
+function guessG(m, txt){
+  txt=String(txt||"").toLowerCase(); if(!txt) return "";
+  var best="", bl=0;
+  (m.groups||[]).forEach(function(g){ String(g.name).toLowerCase().split(/[\s\/(),·]+/).forEach(function(t){ if(t.length>=4 && txt.indexOf(t)>=0 && t.length>bl){ best=g.k; bl=t.length; } }); });
+  return best;
+}
+function cbcOf(acc){
+  var nm=String((acc&&acc.name)||"").trim().toLowerCase(), cd=(acc&&acc.code)||"";
+  return (S.cbcRows||[]).filter(function(r){ return (cd&&r.code===cd)||String(r.name||"").trim().toLowerCase()===nm; })
+    .map(function(r){ return { n:String(r.contact||"").trim(), t:String(r.jobTitle||r.role||"").trim() }; }).filter(function(x){ return x.n; });
+}
+function calc(e, m){
+  var s=e.start||(e.chan==="tender"&&e.award?addM(ym(e.award),1):ym(($i("na_date")||{}).value||""))||ym(new Date(Date.now()+7*3600e3).toISOString());
+  var mf=Math.max(0,months(s,fyEnd(s))), v=nn(e.valid); if(e.chan==="tender"&&v) mf=Math.min(mf,v);
+  var usdM=0, miss=0, lines=[];
+  (e.rows||[]).forEach(function(r){
+    var q=nn(r.qty); if(!q) return;
+    var g=(m.groups||[]).filter(function(x){ return x.k===r.g; })[0], p=CODEP[String(r.code||"").toUpperCase()]||(g?g.usd:0);
+    var per=e.chan==="tender"?(v?q/v:0):q;
+    if(!p) miss++;
+    usdM+=per*p; lines.push({ n:(g?g.name:"")+(r.code?" · "+r.code:""), per:per, p:p, unit:g?g.unit:"" });
+  });
+  return { start:s, mf:mf, usdM:usdM, usdFy:usdM*mf, fy:fyName(s), miss:miss, lines:lines, contract:e.chan==="tender"?(e.rows||[]).reduce(function(a,r){ var g=(META[team()].groups||[]).filter(function(x){ return x.k===r.g; })[0]; return a+nn(r.qty)*(CODEP[String(r.code||"").toUpperCase()]||(g?g.usd:0)); },0):0 };
+}
+function revHtml(){
+  var w=W(); if(!w||!w.eff) return ""; var m=META[team()]||{groups:[]}, c=calc(w.eff,m);
+  if(!c.lines.length) return '<small>'+T("Nhập SL ở bảng trên để xem doanh số ước tính.","Enter quantities above to see the estimate.")+'</small>';
+  return T("Doanh số MMH ước tính ","Estimated MMH sales ")+c.fy+': <b class="big">'+fm(c.usdFy)+' USD</b><br><small>≈ '+fm(c.usdM)+' USD / '+T("tháng","month")+' × '+c.mf+T(" tháng (từ "," months (from ")+c.start+T(" tới hết tháng 8"," to the end of August")+(w.eff.chan==="tender"&&nn(w.eff.valid)?T(", không quá hiệu lực gói",", within the contract validity"):"")+')'+
+    (w.eff.chan==="tender"&&c.contract?T(" · cả hợp đồng ≈ "," · whole contract ≈ ")+fm(c.contract)+" USD":"")+
+    (c.miss?T(" · "+c.miss+" dòng chưa có giá (chọn nhóm sản phẩm)"," · "+c.miss+" line(s) without a price (choose the product group)"):"")+
+    '<br>'+T("Giá bán TB MMH → NPP theo nhóm sản phẩm (hoặc theo mã nếu có bảng giá), tỷ giá 26.000. Máy chủ tính lại khi lưu.","Average MMH → distributor price by product group (or by code when available), rate 26,000. Recomputed on save.")+'</small>';
+}
+function paintRev(){ var el=$i("neRev"); if(el) el.innerHTML=revHtml(); try{ naChk(); }catch(_){} }
+function rowsHtml(){
+  var w=W(), e=w.eff, m=META[team()]||{groups:[]};
+  var opt=function(v){ return '<option value="">'+T("— Nhóm sản phẩm —","— Product group —")+'</option>'+(m.groups||[]).map(function(g){ return '<option value="'+E(g.k)+'"'+(g.k===v?" selected":"")+'>'+E(g.name)+(g.unit?" ("+E(g.unit)+")":"")+'</option>'; }).join(""); };
+  return '<div class="h"><span>'+T("Nhóm sản phẩm","Product group")+'</span><span class="cd">'+T("Mã SKU (nếu có)","SKU code (optional)")+'</span><span>'+(e.chan==="tender"?T("SL cả hợp đồng","Contract qty"):T("SL dùng / tháng","Usage / month"))+'</span><span></span></div>'+
+    e.rows.map(function(r,i){ if(!r.g&&r._pt) r.g=guessG(m,r._pt+" "+(r.code||""));
+      return '<div class="r"><select onchange="V403.row('+i+',\'g\',this.value)">'+opt(r.g)+'</select><input class="cd" value="'+E(r.code)+'" placeholder="MSL28…" onchange="V403.row('+i+',\'code\',this.value)">'+
+        '<input type="number" min="0" value="'+E(r.qty)+'" oninput="V403.row('+i+',\'qty\',this.value)"><button type="button" title="'+T("Bỏ dòng","Remove")+'" onclick="V403.del('+i+')">✕</button></div>'; }).join("")+
+    '<button type="button" class="ne-add" onclick="V403.add()">+ '+T("Thêm SKU","Add SKU")+'</button>';
+}
+function boxHtml(){
+  var w=W(), e=initEff(w), ppl=cbcOf(w.acc);
+  return '<div class="na8-step ne-box" id="neBox"><h4><i>7</i>'+T("Hiệu quả & doanh số ước tính","Impact & estimated sales")+'<span id="naS7"></span></h4>'+
+    '<div class="na8-guide">'+T("Bắt buộc trước khi gửi xác nhận. Doanh số MMH ước tính tính trong năm tài chính hiện tại, từ tháng bắt đầu bán tới hết tháng 8.","Required before sending. Estimated MMH sales are for the current fiscal year, from the start month to the end of August.")+'</div>'+
+    '<div class="ne-chan">'+[["tender",T("Thầu (công lập)","Public tender"),T("ngày trúng thầu + hiệu lực gói","award date + validity")],["private",T("Mua sắm tư nhân","Private purchase"),T("SL dùng / tháng từng SKU","monthly usage per SKU")]]
+      .map(function(x){ return '<button type="button" class="'+(e.chan===x[0]?"on":"")+'" onclick="V403.set(\'chan\',\''+x[0]+'\',1)"><b>'+x[1]+'</b><br><small>'+x[2]+'</small></button>'; }).join("")+'</div>'+
+    (e.chan==="tender"?'<div class="row2"><div><label class="l">'+T("Số TBMT (nếu có)","Tender no. (optional)")+'</label><input class="inp" value="'+E(e.tbmt)+'" placeholder="IB…" oninput="V403.set(\'tbmt\',this.value)"></div>'+
+      '<div><label class="l">'+T("Ngày trúng thầu","Award date")+' <span class="rq">*</span></label><input class="inp" type="date" value="'+E(e.award)+'" onchange="V403.set(\'award\',this.value,1)"></div>'+
+      '<div><label class="l">'+T("Hiệu lực gói thầu (tháng)","Contract validity (months)")+' <span class="rq">*</span></label><input class="inp" type="number" min="1" max="60" value="'+E(e.valid)+'" oninput="V403.set(\'valid\',this.value)"></div>'+
+      '<div><label class="l">'+T("Bắt đầu bán từ tháng","Sales start month")+'</label><input class="inp" type="month" value="'+E(e.start)+'" onchange="V403.set(\'start\',this.value)"></div></div>'
+      :'<div class="row2"><div><label class="l">'+T("Bắt đầu bán từ tháng","Sales start month")+'</label><input class="inp" type="month" value="'+E(e.start)+'" onchange="V403.set(\'start\',this.value)"></div><div></div></div>')+
+    '<label class="l">'+(e.chan==="tender"?T("Sản phẩm trúng thầu · SL theo hợp đồng","Awarded products · contract quantity"):T("SKU · SL dùng trung bình / tháng","SKU · average usage per month"))+' <span class="rq">*</span></label><div class="ne-rows" id="neRows">'+rowsHtml()+'</div>'+
+    '<div class="ne-rev" id="neRev">'+revHtml()+'</div>'+
+    '<label class="l">'+T("Bối cảnh ngắn","Short context")+' <span class="rq">*</span></label><textarea class="inp" style="min-height:44px" maxlength="500" placeholder="'+T("VD: BV chuyển từ dao hãng khác sau khi hết hợp đồng; khoa Mắt mở thêm phòng mổ phaco","e.g. switching from another brand when the contract ended")+'" oninput="V403.set(\'ctx\',this.value)">'+E(e.ctx)+'</textarea>'+
+    '<label class="l">'+T("Hoạt động chính đã làm","Main activities")+' <span class="rq">*</span></label><textarea class="inp" style="min-height:44px" maxlength="500" placeholder="'+T("VD: 3 lần gặp trưởng khoa, demo tại phòng mổ, gửi mẫu thử 2 tuần","e.g. 3 meetings with the head of department, OR demo, 2-week samples")+'" oninput="V403.set(\'act\',this.value)">'+E(e.act)+'</textarea>'+
+    '<div class="row2"><div><label class="l">'+T("Người ảnh hưởng nhất (key stakeholder)","Key stakeholder")+' <span class="rq">*</span></label><input class="inp" list="neKsh" value="'+E(e.ksh)+'" placeholder="'+(ppl.length?T("Chọn từ CBC của account","Pick from the account CBC"):T("Account chưa có CBC — gõ tên","No CBC yet — type the name"))+'" oninput="V403.ksh(this.value)">'+
+      '<datalist id="neKsh">'+ppl.map(function(p){ return '<option value="'+E(p.n)+'">'+E(p.t)+'</option>'; }).join("")+'</datalist></div>'+
+      '<div><label class="l">'+T("Chức danh","Title")+'</label><input class="inp" id="neKshR" value="'+E(e.kshRole)+'" oninput="V403.set(\'kshRole\',this.value)"></div></div>'+
+    '<label class="l">'+T("Yếu tố thành công then chốt","Key success factor")+' <span class="rq">*</span></label><textarea class="inp" style="min-height:44px" maxlength="400" placeholder="'+T("VD: lưỡi dao sắc hơn, giảm thời gian mổ; NPP hỗ trợ giao hàng nhanh","e.g. sharper blade, faster surgery; fast delivery by the distributor")+'" oninput="V403.set(\'ksf\',this.value)">'+E(e.ksf)+'</textarea></div>';
+}
+function miss(){
+  var w=W(); if(!w||!w.eff||!$i("neBox")) return [];
+  var e=w.eff, m=[];
+  if(!String(e.ctx||"").trim()) m.push(T("Bối cảnh ngắn","Short context"));
+  if(!String(e.act||"").trim()) m.push(T("Hoạt động chính","Main activities"));
+  if(!String(e.ksh||"").trim()) m.push(T("Người ảnh hưởng nhất","Key stakeholder"));
+  if(!String(e.ksf||"").trim()) m.push(T("Yếu tố thành công then chốt","Key success factor"));
+  if(e.chan==="tender"){ if(!e.award) m.push(T("Ngày trúng thầu","Award date")); if(!nn(e.valid)) m.push(T("Hiệu lực gói (tháng)","Contract validity")); }
+  if(!(e.rows||[]).some(function(r){ return nn(r.qty)>0; })) m.push(e.chan==="tender"?T("SL theo hợp đồng","Contract quantity"):T("SL dùng / tháng","Monthly usage"));
+  return m;
+}
+function redraw(){ var b=$i("neBox"); if(!b) return; var d=document.createElement("div"); d.innerHTML=boxHtml(); b.parentNode.replaceChild(d.firstChild,b); paintRev(); }
+function quoteCodes(){
+  var w=W(); if(!w||!w.eff||!(META[team()]||{}).byCode) return;
+  var cs=w.eff.rows.map(function(r){ return String(r.code||"").trim().toUpperCase(); }).filter(function(c){ return c && !(c in CODEP); });
+  if(!cs.length) return;
+  apiPost({ action:"naEffQuote", codes:cs.join(",") }).then(function(j){ cs.forEach(function(c){ CODEP[c]=(j&&j.prices&&j.prices[c])||0; }); paintRev(); }).catch(function(){});
+}
+window.V403={
+  set:function(k,v,re){ var w=W(); if(!w) return; initEff(w)[k]=v; if(re) redraw(); else paintRev(); },
+  row:function(i,k,v){ var w=W(); if(!w) return; var r=w.eff.rows[i]; if(!r) return; r[k]=v; if(k==="code") quoteCodes(); paintRev(); },
+  add:function(){ var w=W(); w.eff.rows.push({g:"",code:"",qty:""}); var el=$i("neRows"); if(el) el.innerHTML=rowsHtml(); },
+  del:function(i){ var w=W(); w.eff.rows.splice(i,1); if(!w.eff.rows.length) w.eff.rows.push({g:"",code:"",qty:""}); var el=$i("neRows"); if(el) el.innerHTML=rowsHtml(); paintRev(); },
+  ksh:function(v){ var w=W(); w.eff.ksh=v; var p=cbcOf(w.acc).filter(function(x){ return x.n===v; })[0]; if(p&&p.t&&!w.eff.kshRole){ w.eff.kshRole=p.t; var r=$i("neKshR"); if(r) r.value=p.t; } paintRev(); },
+  miss:miss, calc:function(){ var w=W(); return w&&w.eff?calc(w.eff,META[team()]||{groups:[]}):null; }, meta:function(){ return META[team()]; }
+};
+/* gắn bước 7 vào form */
+var _f=window.naForm||naForm;
+window.naForm=naForm=function(rec){
+  var r=_f.apply(this,arguments);
+  meta().then(function(){
+    var w=W(), wz=$i("naWz"); if(!w||!wz||$i("neBox")) return;
+    var mi=$i("naMiss"), d=document.createElement("div"); d.innerHTML=boxHtml();
+    wz.insertBefore(d.firstChild, mi||null); paintRev(); quoteCodes();
+  });
+  return r;
+};
+/* account đổi ⇒ cập nhật danh sách CBC */
+var _ai=window.naAccInfo||naAccInfo;
+window.naAccInfo=naAccInfo=function(){ var r=_ai.apply(this,arguments); try{ var w=W(); if(w&&w.eff&&$i("neKsh")){ $i("neKsh").innerHTML=cbcOf(w.acc).map(function(p){ return '<option value="'+E(p.n)+'">'+E(p.t)+'</option>'; }).join(""); } }catch(_){} return r; };
+/* ô còn thiếu */
+var _nm=window.naMissing||naMissing;
+window.naMissing=naMissing=function(){ var m=_nm.apply(this,arguments)||[]; try{ m=m.concat(miss()); var s7=$i("naS7"); if(s7) s7.innerHTML=miss().length?'<span class="need">'+T("còn thiếu","missing")+'</span>':'<span class="ok">✓ '+T("đủ","done")+'</span>'; }catch(_){} return m; };
+/* gửi kèm khi lưu */
+var _ap=window.apiPost||apiPost;
+window.apiPost=apiPost=function(body){
+  try{ if(body&&body.action==="naSave"&&body.data){ var w=W(); if(w&&w.eff&&$i("neBox")){ var e=w.eff; body.data.eff={ chan:e.chan, ctx:e.ctx, act:e.act, ksh:e.ksh, kshRole:e.kshRole, ksf:e.ksf, tbmt:e.tbmt, award:e.award, valid:e.valid, start:e.start,
+      rows:(e.rows||[]).filter(function(r){ return r.g||r.code||nn(r.qty); }).map(function(r){ return { g:r.g, code:r.code, qty:nn(r.qty) }; }) }; } } }catch(_){}
+  return _ap.apply(this,arguments);
+};
+/* danh sách: chip doanh số + rê chuột */
+var _ch=window.naCardHtml||naCardHtml;
+window.naCardHtml=naCardHtml=function(c){
+  var h=_ch.apply(this,arguments), e=c&&c.eff; if(!e||!e.ctx) return h;
+  var tip=[T("Doanh số MMH ước tính ","Estimated MMH sales ")+e.fy+": "+fm(e.usdFy)+" USD (≈ "+fm(e.usdM)+" USD/"+T("tháng","month")+")",
+    T("Bối cảnh: ","Context: ")+e.ctx, T("Hoạt động: ","Activities: ")+e.act, T("Người ảnh hưởng nhất: ","Key stakeholder: ")+e.ksh+(e.kshRole?" ("+e.kshRole+")":""), T("Yếu tố thành công: ","Success factor: ")+e.ksf].join("\n");
+  h=h.replace('<div class="na9-row"','<div class="na9-row" title="'+E(tip)+'"');
+  if(e.usdFy) h=h.replace(/(<div class="a">[\s\S]*?)(<\/div>)/,'$1<span class="ne-chip">≈ '+fm(e.usdFy)+' USD '+E(e.fy)+'</span>$2');
+  return h;
+};
+/* xem case: các dòng hiệu quả */
+var _v=window.naView||naView;
+window.naView=naView=function(id){
+  var r=_v.apply(this,arguments);
+  try{ var c=naGet(id), e=c&&c.eff, tb=document.querySelector("#mBody .na9-info"); if(e&&e.ctx&&tb&&!tb.querySelector(".ne-sep")){
+    var rows=[[T("Kênh","Channel"),e.chan==="tender"?T("Thầu công lập","Public tender")+(e.tbmt?" · "+E(e.tbmt):"")+(e.award?T(" · trúng thầu "," · awarded ")+E(fmtVN(e.award)):"")+(e.valid?" · "+e.valid+T(" tháng"," months"):""):T("Mua sắm tư nhân","Private purchase")],
+      [T("Doanh số MMH ước tính","Est. MMH sales"),'<b>'+fm(e.usdFy)+' USD</b> '+E(e.fy)+' <small style="color:#6B7B8C">(≈ '+fm(e.usdM)+' USD / '+T("tháng","month")+', '+e.monthsFy+T(" tháng từ "," months from ")+E(e.start)+')</small>'],
+      [T("SL theo SKU","Qty per SKU"),(e.rows||[]).map(function(x){ return E(x.code||x.g)+" · "+fm(x.qty)+(e.chan==="tender"?T(" (hợp đồng)"," (contract)"):T(" / tháng"," / month")); }).join("<br>")||"—"],
+      [T("Bối cảnh","Context"),E(e.ctx)],[T("Hoạt động chính","Main activities"),E(e.act)],
+      [T("Người ảnh hưởng nhất","Key stakeholder"),E(e.ksh)+(e.kshRole?' <small>('+E(e.kshRole)+')</small>':'')],[T("Yếu tố thành công","Key success factor"),E(e.ksf)]];
+    var body=tb.tBodies[0]||tb;
+    rows.forEach(function(x,i){ var tr=document.createElement("tr"); if(!i) tr.className="ne-sep"; tr.innerHTML='<td>'+x[0]+'</td><td>'+x[1]+'</td>'; body.appendChild(tr); });
+  } }catch(_){}
+  return r;
+};
+})();
+</script>
+
 </body>
 </html>
