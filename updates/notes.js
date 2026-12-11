@@ -7,6 +7,16 @@
 function E(u){ u.en={ title:u.title, items:u.items.map(function(i){ return { title:i.title, text:i.text }; }) }; return u; }
 window.MMH_UPDATES = [
   E({
+    id:"2026-12-11-v40.2", version:"v40.2", date:"2026-12-11",
+    title:"Tasks not updated + field work summary on the KPI page",
+    summary:"A red button lists CRM tasks past their date that are not updated; the weekly / monthly field work summary is on the KPI page and written every Saturday at 16:00.",
+    items:[
+      { type:"new", icon:"✓", title:"Tasks not updated", text:"When a customer task (visit, call, message) or an other task is past its date and not Completed, the red <b>Not updated</b> button shows on the top bar (phone: More ▸ Tasks not updated) ⇒ <b>Update</b>: add the result, move the date, or cancel. A reminder shows once a day." },
+      { type:"imp", icon:"✓", title:"7:00 email and KBI (Vietnam teams)", text:"CRM tasks not updated are added to the 7:00 overdue email. From 15 Dec 2026 each CRM task past its date without an update deducts 1 KBI point of the month, the same rule as Report Hub. Not done in time ⇒ move the date before it is due." },
+      { type:"new", icon:"✓", title:"Field work summary (Dental · Surgical)", text:"At the bottom of <b>KPIs & Targets</b>: week / month / quarter summary per person (visits, customers, feedback, estimated sales, priority tender hospitals). Written every Saturday at 16:00; the team leader also gets it by email once sending is switched on." }
+    ]
+  }),
+  E({
     id:"2026-12-11-v40.1", version:"v40.1", date:"2026-12-11",
     title:"Assign and remind tasks from managers",
     summary:"Managers and team leads assign tasks to sales in every team; sales get an email from the assigner and a notification on the CRM, with daily reminders until done.",

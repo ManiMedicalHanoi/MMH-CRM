@@ -425,3 +425,16 @@ Kiến trúc & quy ước giống MMH Report Hub (repo `ManiMedicalHanoi/MMH-Rep
   thêm tender-info `wMeet` FY, `winMap` Hùng Vĩ / iCare, KPI `k8Ensure`) ⇒ chữ tóm tắt tiếng Anh sửa được (Results · To improve · Plan, nháp lưu máy) ⇒ pptxgenjs (cdnjs, dự phòng jsdelivr) dựng 6 slide THEO ĐÚNG STYLE deck "MMH Monthly Meeting"
   (Summary · Forecast · Tenders + thị phần MANI có % · Tender list · Field work & events · KPI; tiêu đề 26pt navy, thanh TURNOVER / BACK OFFICE / MARKETING / SALES, logo MANI). Luật thầu: kết quả muasamcong ưu tiên hơn file NPP; gói chỉ có trên muasamcong đánh dấu *.
   Tỷ giá 26.000. Sửa `mrpt.js` ⇒ tăng `?v=` trong index.html (sw.js trả bản đã lưu). Nhóm khác: chưa làm.
+- **v40.0 (11/12/2026, khối `v400-css` + `v400-js`)**: nút **Tài sản** `#aoBtn` (Sales Dental / Surgical / Eyeless VN; điện thoại: Thêm ▸ Mang tài sản ra ngoài) — cùng Report Hub v21.6, backend management `aoMeta` / `aoPropose` / `aoDecide` / `aoCancel`. Tour `taisan`.
+- **v40.1 (11/12/2026, khối `v401-css` + `v401-js`, Training Hub v3.74 `RH_CrmAssign.gs`)**: **Giao việc** `#asgBtn` — quản lý giao / nhắc việc cho Sales mọi nhóm (sheet CRM_Assign, email + chuông Nhắc tôi, nhắc sáng; nhóm Thái tiếng Anh). Link `#asg` / `#asg=<id>`. Tour `giaoviec`.
+  ≤ 1680px nút Giao việc / Tài sản / Chưa cập nhật chỉ còn biểu tượng; ≤ 720px ẩn (điện thoại vào Thêm).
+- **v40.2 (11/12/2026, khối `v402-css` + `v402-js`, `window.V402`) — việc CRM chưa cập nhật + Tổng hợp đi địa bàn ở trang KPI**:
+  ① `V402.compute()` = lượt tab 6 (Báo cáo tuần: đi địa bàn, gọi, nhắn…) hạn = Finish (trống ⇒ Start) < hôm nay, chưa Completed / Cancel / Stop, bỏ account TBD, chỉ hạn từ đầu FY
+  + sub-task Công việc khác quá hạn (`S.other`) — CÙNG LUẬT máy chủ `mmh-backend ▸ MMH_CrmMiss.gs` (sửa 1 nơi xem nơi kia). Sales: việc của mình; quản lý (`isMgrView`): cả nhóm đang tải.
+  Nút đỏ `#odBtn` "Chưa cập nhật n" (chỉ khi n > 0; điện thoại: Thêm ▸ Việc chưa cập nhật) ⇒ danh sách (Cập nhật = `openTask(row)` / `calQuick`; Hoàn thành cho Công việc khác = `calOdDone`), nhắc `#v402-ban` 1 lần / ngày
+  (`mmh_od402_<nhóm>_<pic>_<ngày>`), link `#quahan` / `#quahan=crm-<nhóm>` (email 7:00). Nhóm VN: việc này vào email cảnh báo 7:00 (Training Hub `RH_TaskKick.gs`, nguồn `tkfData` của 3 backend CRM)
+  và từ **15/12/2026** trừ 1 điểm KBI / việc / tháng (kpi `KpiDeadlineKbi.gs` v1.1, `KDK.CRM_FROM`, Script Property `KDK_CRM_FROM`). Nhóm Thái: chỉ nhắc trên app.
+  ② Khối `#v402-vb` cuối trang KPI & Mục tiêu (Dental · Surgical VN): bản tổng hợp đi địa bàn tuần / tháng / quý (`vbList` của backend nhóm ▸ `MMH_VisitBot.gs` v1.1, sheet "Nhật ký tổng hợp đi địa bàn" trong Drive
+  "MMH CRM · Tổng hợp đi địa bàn"). Sales xem bản của mình (máy chủ bỏ mục "Việc quản lý nên làm"); người nhận email / HOD / Giám đốc / Admin xem cả nhóm. Link `#vb`.
+  Bot gửi 16:00 thứ Bảy: mmh-backend `tools/visit/bot.py` + workflow `visit-bot.yml` (Claude viết nhận định từng PIC, mỗi nhóm 1 email / kỳ từ mmh.notify; `tools/visit/config.json` "live" false ⇒ chỉ gửi bản xem trước cho Giang).
+  Tour `chuacapnhat` + `tonghop`. Kiểm thử: `NODE_PATH=$(npm root -g) node tools/t402.js [--mobile] [--pic Phuong] [--shots <thư mục>]`.

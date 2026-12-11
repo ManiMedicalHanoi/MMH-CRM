@@ -20,6 +20,16 @@ function wmo(){ window.__wmTour=true; try{ if(window.WM && !WM.state().open) WM.
 function thd(){ try{ return curTeamKey()==="thaid"; }catch(_){ return false; } }   /* Thailand Dental (v35.9: account tracking, event ROI) */
 function roi(){ try{ return thd() && (EVS.rows||[]).some(function(x){ return x.roi && x.row; }); }catch(_){ return false; } }
 TOUR.add([
+ { id:"chuacapnhat", v:1, d:"2026-12-11", g:V("Lịch & công việc","Calendar & tasks"), ic:"task", when:function(){ try{ return !!(window.V402 && V402.ok()); }catch(_){ return false; } },
+   t:V("Việc chưa cập nhật","Tasks not updated"), x:V("Việc trên CRM đã qua ngày mà chưa Completed: xem, cập nhật kết quả hoặc dời ngày.","CRM tasks past their date that are not Completed: review, add the result or move the date."),
+   steps:[
+    { el:"#v402-od", do:function(){ try{ V402.open(); }catch(_){} }, wait:700, t:V("Danh sách việc chưa cập nhật","Tasks not updated"), x:V("Khi có việc quá ngày, nút đỏ <b>Chưa cập nhật</b> hiện trên thanh trên cùng (điện thoại: <b>Thêm ▸ Việc chưa cập nhật</b>). Mỗi dòng: hạn, số ngày trễ, nút <b>Cập nhật</b> (đã làm ⇒ ghi kết quả + Completed; chưa làm ⇒ đổi ngày; không làm nữa ⇒ Cancel / Stop). Từ 15/12/2026 mỗi việc quá ngày chưa cập nhật bị trừ 1 điểm KBI và có trong email cảnh báo 7:00.","When tasks are overdue, the red <b>Not updated</b> button shows on the top bar (phone: <b>More ▸ Tasks not updated</b>). Each line shows the due date, days late and <b>Update</b> (done ⇒ add the result + Completed; not done ⇒ move the date; dropped ⇒ Cancel / Stop).") }
+   ] },
+ { id:"tonghop", v:1, d:"2026-12-11", g:V("Báo cáo & KPI","Reports & KPI"), ic:"kpi", when:function(){ try{ return /^(dental|surgical)$/.test(curTeamKey()) && !!(window.V402 && V402.ok()); }catch(_){ return false; } },
+   t:V("Tổng hợp đi địa bàn","Field work summary"), x:V("Bản tổng hợp tuần / tháng / quý do bot gửi lúc 16:00 thứ Bảy, xem lại ở trang KPI.","Weekly / monthly / quarterly summaries sent by the bot at 16:00 on Saturday, shown on the KPI page."),
+   steps:[
+    { el:"#v402-vb", do:function(){ try{ go("kpi"); }catch(_){} setTimeout(function(){ try{ V402.vbReload(); }catch(_){} }, 300); }, wait:1500, t:V("Tổng hợp đi địa bàn","Field work summary"), x:V("Cuối trang <b>KPI & Mục tiêu</b>. Chọn <b>Tuần / Tháng / Quý</b>, kỳ và PIC. Mỗi bản có tóm tắt, số liệu, hiệu quả gặp khách, doanh số ước tính, khách hàng ưu tiên theo thầu. Sales xem bản của mình; Team leader, Trưởng phòng, Giám đốc xem cả nhóm (thêm mục Việc quản lý nên làm). Bot viết lúc 16:00 thứ Bảy; Team leader nhận thêm qua email khi đã bật gửi.","At the bottom of <b>KPIs & Targets</b>. Pick <b>Week / Month / Quarter</b>, the period and the person. Sales see their own; leaders and managers see the whole team.") }
+   ] },
  { id:"giaoviec", v:1, d:"2026-12-11", g:V("Công cụ","Tools"), ic:"check", when:function(){ try{ return !!(window.V401 && V401.ok()); }catch(_){ return false; } },
    t:V("Giao việc · việc được giao","Assign tasks · assigned tasks"), x:V("Quản lý giao / nhắc việc cho Sales; Sales xem việc được giao, báo xong, trao đổi.","Managers assign and remind tasks; sales see assigned tasks, mark them done and reply."),
    steps:[

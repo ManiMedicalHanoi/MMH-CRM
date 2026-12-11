@@ -4039,7 +4039,7 @@ function buildNav(){
     if(t.grp!==lastGrp){ h+='<div class="grp">'+t.grp+'</div>'; lastGrp=t.grp; }
     h+='<button class="nvi" data-t="'+t.id+'" onclick="go(\''+t.id+'\')"><span class="ic">'+t.ic+'</span><span class="lb">'+t.lb+'</span></button>';
   });
-  h+='<div style="flex:1"></div><div style="padding:10px;font-size:10.5px;color:var(--mute);line-height:1.5">MMH CRM v40.1<br>'+
+  h+='<div style="flex:1"></div><div style="padding:10px;font-size:10.5px;color:var(--mute);line-height:1.5">MMH CRM v40.2<br>'+
      (isMgmt()?'<a href="'+DRIVE_FOLDER+'" target="_blank">📁 Folder ảnh Drive</a>':"")+'</div>';
   $("side").innerHTML=h;
   /* ⭐ v4.5 — thanh dưới trượt ngang, đủ mọi mục, bỏ nút "Thêm" */
@@ -21027,7 +21027,7 @@ window.QS2={ open:qsOpen };
 </script>
 
 <!-- ⭐ v30.3 — THÔNG BÁO CẬP NHẬT (chép từ Report Hub): dữ liệu updates/notes.js · tự hiện 7 ngày · nút "Có gì mới" trên thanh trên cùng -->
-<script src="updates/notes.js?v=40.1"></script>
+<script src="updates/notes.js?v=40.2"></script>
 <style id="upd-css">
 #upd,#upd-zoom{--t-pri:var(--blue);--t-pri2:var(--blue-d);--t-ink:var(--navy);--t-soft:var(--pale);--t-line:var(--lb2);--t-bg:#F6F8FA;--mmh-blue:var(--blue);--mmh-navy:var(--navy)}
 
@@ -25215,7 +25215,7 @@ window.RHN_CFG={ url:window.TRAINING_HUB_API, key:(typeof TRN_KEY!=="undefined"?
 <script src="rhnotify/rhnotify.js?v=1.2"></script>
 <script src="testflow/testflow.js?v=1.0"></script>
 <script src="tour/tour.js?v=1.1"></script>
-<script src="tour/tours.js?v=40.1"></script>
+<script src="tour/tours.js?v=40.2"></script>
 <script id="v319-i18n">
 /* v31.9 — bổ sung bản dịch EN (nhóm Thái): ô chọn account "N kết quả" */
 (function(){ try{ if(typeof RULES_EN!=="undefined" && RULES_EN.unshift){
@@ -35299,5 +35299,294 @@ window.addEventListener("hashchange", function(){ if(/^#asg/.test(location.hash)
 })();
 </script>
 
+<style id="v402-css">
+/* v40.2 (11/12/2026) — Việc CRM chưa cập nhật (nút đỏ + nhắc 1 lần / ngày) · Tổng hợp đi địa bàn ở trang KPI */
+#odBtn{display:inline-flex;align-items:center;gap:5px;border-color:#E4B4B0;color:#A8433F;background:#FFF8F7}
+#odBtn:hover{background:#FDEDEB}
+#odBtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#odBtn .n{min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:#C0392B;color:#fff;font-size:10.5px;line-height:16px;text-align:center}
+@media (max-width:720px){ #odBtn{display:none!important} }
+@media (max-width:1680px){ #odBtn>span:not(.n){display:none} }
+.v402-note{font-size:12.5px;color:#4A5D72;line-height:1.5;margin:-2px 0 10px}
+.v402-note b{color:#22374A}
+.v402-kbi{border:1px solid #F0D9B5;background:#FFFAF0;border-radius:8px;padding:7px 10px;font-size:12.5px;color:#7A4A10;margin:0 0 10px;line-height:1.45}
+.v402-g{font-size:12px;font-weight:700;color:#22374A;text-transform:uppercase;letter-spacing:.02em;margin:12px 0 4px}
+.v402-r{display:flex;align-items:center;gap:10px;border:1px solid #E6EAEF;border-radius:10px;padding:8px 10px;margin:0 0 6px;background:#fff}
+.v402-r .m{flex:1;min-width:0}
+.v402-r .m b{display:block;font-size:13.5px;color:#22374A;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.v402-r .m span{display:block;font-size:12px;color:#5E738C;margin-top:2px}
+.v402-r .late{font-size:12px;font-weight:700;color:#A8433F;white-space:nowrap}
+.v402-r button{border:1px solid #C3CDD8;background:#fff;border-radius:8px;padding:4px 10px;font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap;color:#22374A}
+.v402-r button.p{background:var(--t-pri,#3A5CAA);border-color:var(--t-pri,#3A5CAA);color:#fff}
+@media (max-width:720px){ .v402-r{flex-wrap:wrap} .v402-r .m{flex:1 1 100%} .v402-r .m b{white-space:normal} .v402-r .late{margin-right:auto} }
+#v402-ban{position:fixed;right:16px;bottom:150px;z-index:900;max-width:min(370px,92vw);background:#fff;border:1px solid #E6EAEF;border-left:3px solid #A8433F;border-radius:10px;padding:10px 12px;box-shadow:0 10px 26px rgba(13,36,49,.16);font-size:13px;color:#22374A;line-height:1.45}
+#v402-ban b{display:block;margin-bottom:3px}#v402-ban .a{display:flex;gap:8px;margin-top:8px}
+#v402-ban button{border:1px solid #C3CDD8;background:#fff;border-radius:8px;padding:4px 10px;font:inherit;font-size:12.5px;cursor:pointer}
+#v402-ban button.p{background:var(--t-pri,#3A5CAA);border-color:var(--t-pri,#3A5CAA);color:#fff}
+/* Tổng hợp đi địa bàn */
+#v402-vb{margin-top:14px}
+#v402-vb .hd{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+#v402-vb .hd h3{font-size:15px;color:var(--t-ink,#003047);margin:0}
+#v402-vb .hd p{font-size:12px;color:#5E738C;margin:2px 0 0}
+#v402-vb .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 10px}
+#v402-vb .bar select{max-width:260px}
+.v402-pc{border:1px solid #E6EAEF;border-radius:12px;padding:12px 14px;margin:0 0 10px;background:#fff}
+.v402-pc .t{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.v402-pc .t b{font-size:14.5px;color:#22374A}
+.v402-st{font-size:11.5px;border-radius:10px;padding:1px 8px;background:#F1F4F7;color:#4A5D72}
+.v402-st.sent{background:#E7F3EC;color:#2F6E53}
+.v402-lead{font-size:13.5px;line-height:1.55;color:#22374A;margin:0 0 8px}
+.v402-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px;margin:0 0 8px}
+.v402-stats div{border:1px solid #E6EAEF;border-radius:8px;padding:6px 9px}
+.v402-stats small{display:block;font-size:11px;color:#5E738C;text-transform:uppercase;letter-spacing:.02em}
+.v402-stats b{font-size:18px;color:#22374A}
+.v402-stats i{display:block;font-style:normal;font-size:11.5px;color:#7A8999}
+.v402-sec{margin:10px 0 0}
+.v402-sec h4{font-size:13px;color:#1F4E79;margin:0 0 4px;padding-bottom:3px;border-bottom:1px solid #E6EAEF}
+.v402-sec p,.v402-sec li{font-size:13px;line-height:1.5;color:#22374A}
+.v402-sec p{margin:4px 0}
+.v402-sec ul{margin:4px 0;padding-left:20px}
+.v402-sec .sub{font-weight:700;font-size:12.5px;margin:6px 0 2px}
+.v402-tw{overflow-x:auto;margin:4px 0}
+.v402-tw table{border-collapse:collapse;width:100%;font-size:12.5px}
+.v402-tw th{background:#F1F4F7;color:#22374A;text-align:left;font-weight:600;padding:5px 7px;border:1px solid #E6EAEF;font-size:11.5px}
+.v402-tw td{padding:5px 7px;border:1px solid #E6EAEF;vertical-align:top;color:#22374A}
+.v402-tone-ok{color:#1E6B3A;font-weight:700}.v402-tone-warn{color:#B54708;font-weight:700}.v402-tone-bad{color:#A8433F;font-weight:700}.v402-tone-info{color:#1F4E79;font-weight:700}
+.v402-empty{font-size:13px;color:#5E738C;padding:6px 0}
+</style>
+<script id="v402-js">
+/* ══════════════════════════════════════════════════════════════════════
+   v40.2 (11/12/2026, người dùng yêu cầu) — 2 cải tiến:
+   ① VIỆC CRM CHƯA CẬP NHẬT: lượt trên Báo cáo tuần (đi địa bàn, gọi, nhắn…) đã qua ngày (Finish, trống ⇒ Start) mà chưa Completed / Cancel / Stop
+      + sub-task Công việc khác quá hạn. Cùng luật máy chủ (mmh-backend ▸ MMH_CrmMiss.gs): bỏ account TBD, chỉ hạn từ đầu FY.
+      Nút đỏ #odBtn "Chưa cập nhật n" (thanh trên cùng; điện thoại: Thêm ▸ Việc chưa cập nhật) ⇒ danh sách + Cập nhật / Hoàn thành; nhắc 1 lần / ngày.
+      Nhóm VN: email 7:00 (Training Hub RH_TaskKick) + từ 15/12/2026 trừ 1 điểm KBI / việc (kpi KpiDeadlineKbi). Nhóm Thái: chỉ nhắc trên app (tiếng Anh).
+      Link #quahan / #quahan=crm-<nhóm> (email 7:00) mở thẳng danh sách.
+   ② TỔNG HỢP ĐI ĐỊA BÀN (Dental · Surgical VN) ở cuối trang KPI & Mục tiêu: bản tổng hợp tuần / tháng / quý do bot gửi 16:00 thứ Bảy
+      (backend crm-* ▸ MMH_VisitBot.gs vbList). Sales xem bản của mình; người nhận email (Team leader), HOD, Giám đốc, Admin xem cả nhóm. Link #vb.
+   ══════════════════════════════════════════════════════════════════════ */
+(function(){
+"use strict";
+var KBI_FROM="2026-12-15", VN={dental:1,surgical:1,eyeless:1}, VBT={dental:1,surgical:1};
+var DONE=/complet|cancel|stop|h[uủ]y|d[uừ]ng/i;
+var IC='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+var D={ list:[], n:-1, vb:{}, vbAt:{}, vbBusy:{}, kind:"", per:"", pic:"" };
+function $i(id){ return document.getElementById(id); }
+function en(){ try{ return !!(window.I18N&&I18N.on); }catch(_){ return false; } }
+function T(vi,e){ return en()?e:vi; }
+function E(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function tk(){ try{ return curTeamKey(); }catch(_){ return "dental"; } }
+function me(){ return (window.S&&S.user&&S.user.pic)||""; }
+function mgr(){ try{ return isMgrView(); }catch(_){ return false; } }
+function same(a,b){ try{ return picEq(a,b); }catch(_){ return String(a||"").trim().toLowerCase()===String(b||"").trim().toLowerCase(); } }
+function today(){ try{ return todayISO(); }catch(_){ return new Date(Date.now()+7*3600e3).toISOString().slice(0,10); } }
+function fy0(t){ var y=+t.slice(0,4), m=+t.slice(5,7); return (m>=9?y:y-1)+"-09-01"; }
+function d10(v){ var s=String(v||"").slice(0,10); return /^\d{4}-\d{2}-\d{2}$/.test(s)?s:""; }
+function dd(iso){ return iso?iso.slice(8,10)+"/"+iso.slice(5,7):""; }
+function late(iso){ return Math.max(1,Math.round((new Date(today()+"T00:00:00")-new Date(iso+"T00:00:00"))/864e5)); }
+function ready(){ var a=$i("app"); return !!(a&&a.classList.contains("on")&&me()); }
+function auth(){ try{ return !!(window.AUTH&&AUTH.user&&AUTH.user()); }catch(_){ return false; } }
+
+/* ① danh sách việc chưa cập nhật (của tôi; quản lý: cả nhóm đang tải) */
+function compute(){
+  var t=today(), f=fy0(t), L=[], all=mgr();
+  try{
+    (terrRows()||[]).forEach(function(w){
+      if(!w||(!all&&!same(w.pic,me()))) return;
+      var a=parseAcc(w.account); if(!a.name||/^tbd/i.test(a.name)) return;
+      var s=d10(w.start), d=d10(w.finish)||s; if(!d||d<f||d>=t) return;
+      if(DONE.test(String(w.status||""))) return;
+      L.push({ k:"w", id:"v"+w._row, row:w._row, d:d, pic:w.pic||"", st:w.status||"Not Started",
+        title:(w.typeAction||T("Việc khách hàng","Customer task"))+" · "+a.name, sub:[a.province||w.province||"", w.product||""].filter(Boolean).join(" · ") });
+    });
+  }catch(_){}
+  try{
+    ((S.other&&S.other.keys)||[]).forEach(function(k){
+      try{ if(calIsTrip(k)||isVisitingKey(k)) return; if(typeof otherTeamOk==="function"&&!otherTeamOk(k)) return; }catch(_){}
+      (k.subs||[]).forEach(function(s){
+        var pic=s.pic||k.pic||""; if(!all&&!same(pic,me())) return;
+        if(s.vSrc||calIsTrip(s)) return;
+        var d=d10(s.revised||s.planned||(typeof calEff==="function"?calEff(s):"")); if(!d||d<f||d>=t) return;
+        if(/complet|cancel/i.test(String(s.status||""))) return;
+        L.push({ k:"o", id:"o"+s.no, s:s, key:k, d:d, pic:pic, st:s.status||"To Do", title:s.subTask||s.name||"", sub:T("Công việc khác · ","Other task · ")+(k.keyTask||"") });
+      });
+    });
+  }catch(_){}
+  L.sort(function(a,b){ return a.d<b.d?-1:a.d>b.d?1:String(a.pic).localeCompare(String(b.pic)); });
+  D.list=L; D.n=L.length; return L;
+}
+function paintBtn(){
+  var h=document.querySelector("#app header"); if(!h) return;
+  var b=$i("odBtn");
+  if(!ready()||!D.n||D.n<0){ if(b) b.remove(); return; }
+  if(!b){ b=document.createElement("button"); b.type="button"; b.className="tb2"; b.id="odBtn"; b.onclick=function(){ open(); };
+    var at=$i("asgBtn")||$i("aoBtn")||$i("btnHelp")||$i("btnUser"); if(at) h.insertBefore(b, at); else h.appendChild(b); }
+  b.title=T("Việc trên CRM đã qua ngày mà chưa cập nhật kết quả","CRM tasks past their date that are not updated");
+  b.innerHTML=IC+'<span>'+T("Chưa cập nhật","Not updated")+'</span><span class="n">'+D.n+'</span>';
+}
+function kbiNote(){
+  if(!VN[tk()]) return "";
+  var t=today();
+  return '<div class="v402-kbi">'+(t<KBI_FROM?"Từ <b>15/12/2026</b>":"Từ 15/12/2026")+', mỗi việc CRM quá ngày mà chưa cập nhật bị trừ <b>1 điểm KBI</b> của tháng (cùng luật Report Hub) và có trong email cảnh báo 7:00. Chưa làm kịp thì <b>dời ngày trước ngày hạn</b>.</div>';
+}
+function open(){
+  var L=compute(); paintBtn();
+  var by={}; L.forEach(function(x){ (by[x.pic||"—"]=by[x.pic||"—"]||[]).push(x); });
+  var pics=Object.keys(by).sort(function(a,b){ return same(a,me())?-1:same(b,me())?1:a.localeCompare(b); }), multi=pics.length>1||(mgr()&&pics.length&&!same(pics[0],me()));
+  var row=function(x){ return '<div class="v402-r"><div class="m"><b title="'+E(x.title)+'">'+E(x.title)+'</b><span>'+(multi?E(x.pic)+" · ":"")+T("Hạn ","Due ")+dd(x.d)+" · "+E(x.st)+(x.sub?" · "+E(x.sub):"")+'</span></div>'
+    +'<span class="late">'+T("trễ ","")+late(x.d)+T(" ngày"," d late")+'</span>'
+    +(x.k==="o"?'<button type="button" onclick="V402.done(\''+E(x.id)+'\')">'+T("Hoàn thành","Done")+'</button>':'')
+    +'<button type="button" class="p" onclick="V402.go(\''+E(x.id)+'\')">'+T("Cập nhật","Update")+'</button></div>'; };
+  var body='<div class="v402-note">'+T("Việc đã qua ngày (ngày kết thúc / ngày làm) mà chưa <b>Completed</b>. Bấm <b>Cập nhật</b>: đã làm ⇒ ghi kết quả + chuyển Completed; chưa làm ⇒ đổi ngày; không làm nữa ⇒ chọn Cancel / Stop kèm lý do.",
+      "Tasks past their date that are not <b>Completed</b>. Click <b>Update</b>: done ⇒ add the result and set Completed; not done yet ⇒ change the date; dropped ⇒ set Cancel / Stop with a reason.")+'</div>'+kbiNote()
+    +(L.length?pics.map(function(p){ return (multi?'<div class="v402-g">'+E(p)+' · '+by[p].length+'</div>':'')+by[p].map(row).join(""); }).join("")
+      :'<div class="v402-empty">'+T("Không còn việc nào chưa cập nhật.","Nothing left to update.")+'</div>');
+  openModal(T("Việc chưa cập nhật","Tasks not updated")+" ("+L.length+")", '<div id="v402-od">'+body+'</div>', '<button class="btn" onclick="closeModal()">'+T("Đóng","Close")+'</button>', true);
+}
+function find(id){ for(var i=0;i<D.list.length;i++) if(D.list[i].id===id) return D.list[i]; return null; }
+function calIt(x){
+  var s=x.s, k=x.key, pct=0; try{ pct=otherPct(s); }catch(_){}
+  var ro=false; try{ ro=!!s.vSrc||!canEditOther(x.pic); }catch(_){}
+  var it={ id:x.id, kind:"o", st:d10(s.start)||x.d, en:x.d, d:x.d, pic:x.pic, title:x.title, sub:k.keyTask||"", status:x.st, pct:pct, done:false, cancel:false, od:true, key:false, ro:ro, s:s, k:k };
+  try{ CAL.map=CAL.map||{}; CAL.map[it.id]=it; }catch(_){}
+  return it;
+}
+function hashGo(){
+  var h=decodeURIComponent(String(location.hash||""));
+  if(/^#quahan/.test(h)){ try{ history.replaceState(null,"",location.pathname+location.search); }catch(_){} waitData(open); return true; }
+  if(/^#vb\b/.test(h)){ try{ history.replaceState(null,"",location.pathname+location.search); }catch(_){} V.vb(); return true; }
+  return false;
+}
+function waitData(fn, n){ if(ready()&&(window.S&&S.cache&&S.cache.weekly)) return fn(); if((n||0)<60) setTimeout(function(){ waitData(fn,(n||0)+1); }, 700); }
+function banner(){
+  if(!D.n||D.n<1) return;
+  var t=today(), k="mmh_od402_"+tk()+"_"+me()+"_"+t; try{ if(localStorage.getItem(k)) return; }catch(_){}
+  if(window.__tourOn||document.querySelector("#ov.on,#ov2.on,#upd.show,#dl.show,#kpn.show,#as-ban,#oxv.on,#oav.on")) return setTimeout(banner, 5000);
+  var b=document.createElement("div"); b.id="v402-ban";
+  b.innerHTML='<b>'+T("Việc CRM chưa cập nhật","CRM tasks not updated")+'</b>'+(mgr()?T("Nhóm đang có ","Your team has "):T("Bạn đang có ","You have "))+D.n+T(" việc đã qua ngày mà chưa cập nhật kết quả."," tasks past their date without a result.")
+    +(VN[tk()]?" Từ 15/12/2026 mỗi việc quá ngày chưa cập nhật bị trừ 1 điểm KBI.":"")
+    +'<div class="a"><button type="button" class="p">'+T("Xem","View")+'</button><button type="button">'+T("Để sau","Later")+'</button></div>';
+  document.body.appendChild(b);
+  var bs=b.querySelectorAll("button"); bs[0].onclick=function(){ b.remove(); open(); }; bs[1].onclick=function(){ b.remove(); };
+  try{ localStorage.setItem(k,"1"); }catch(_){}
+}
+
+/* ② Tổng hợp đi địa bàn ở trang KPI */
+function md(s){
+  var t=E(s);
+  t=t.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\[\[(ok|warn|bad|info)\|(.+?)\]\]/g,'<span class="v402-tone-$1">$2</span>');
+  return t.replace(/\n/g,"<br>");
+}
+function vbLoad(force){
+  var k=tk(); if(!VBT[k]||!auth()) return Promise.resolve(null);
+  if(!force&&D.vb[k]&&Date.now()-(D.vbAt[k]||0)<300000) return Promise.resolve(D.vb[k]);
+  if(D.vbBusy[k]) return D.vbBusy[k];
+  D.vbBusy[k]=new Promise(function(res){
+    var url=(TEAMS[k]||{}).url; if(!url) return res(null);
+    var cb="__vb402_"+Date.now()+"_"+Math.floor(Math.random()*1e5), s=document.createElement("script");
+    var to=setTimeout(function(){ fin({ok:false,error:"Máy chủ phản hồi chậm. Bấm Đọc lại."}); }, 45000);
+    function fin(d){ clearTimeout(to); try{ delete window[cb]; }catch(_){} if(s.parentNode) s.parentNode.removeChild(s); D.vbBusy[k]=null;
+      if(d&&d.ok){ D.vb[k]=d; D.vbAt[k]=Date.now(); } else if(!D.vb[k]) D.vb[k]=d||{ok:false}; res(D.vb[k]); }
+    window[cb]=function(d){ fin(d); };
+    s.onerror=function(){ fin({ok:false,error:"Không kết nối được máy chủ. Bấm Đọc lại."}); };
+    s.src=url+"?action=vbList&callback="+cb+"&_="+Date.now();
+    document.body.appendChild(s);
+  });
+  return D.vbBusy[k];
+}
+var KORD={"tuần":1,"tháng":2,"quý":3};
+function stChip(s){ s=String(s||""); var c=/^Đã gửi/.test(s)?"sent":"";
+  var lb=/^Đã gửi/.test(s)?s.replace(/^Đã gửi email\s*/,"Đã gửi email ").replace(/\s+\d{2}:\d{2}$/,""):/^Xem trước/.test(s)?"Bản xem trước":/^Bản mẫu/.test(s)?"Bản mẫu":s;
+  return lb?'<span class="v402-st '+c+'">'+E(lb)+'</span>':""; }
+function perLb(x){ var a=x.from, b=x.to; return x.kind==="tháng"?"Tháng "+b.slice(5,7)+"/"+b.slice(0,4):x.kind==="quý"?"Quý "+dd(a)+" – "+dd(b)+"/"+b.slice(0,4):"Tuần "+dd(a)+" – "+dd(b)+"/"+b.slice(0,4); }
+function card(x){
+  var h='<div class="v402-pc"><div class="t"><b>'+E(x.pic)+'</b>'+stChip(x.status)+'</div>';
+  if(x.lead) h+='<p class="v402-lead">'+md(x.lead)+'</p>';
+  if((x.stats||[]).length) h+='<div class="v402-stats">'+x.stats.map(function(s){ return '<div><small>'+E(s[0])+'</small><b>'+E(s[1])+'</b>'+(s[2]?'<i>'+E(s[2])+'</i>':'')+'</div>'; }).join("")+'</div>';
+  (x.sections||[]).forEach(function(sec){
+    h+='<div class="v402-sec"><h4>'+E(sec.title)+'</h4>';
+    (sec.blocks||[]).forEach(function(b){
+      if(b.sub) h+='<div class="sub v402-tone-'+(b.tone||"info")+'">'+E(b.sub)+'</div>';
+      else if(b.p) h+='<p>'+md(b.p)+'</p>';
+      else if(b.ul) h+='<ul>'+b.ul.map(function(it){ return '<li>'+(Array.isArray(it)?md(it[0])+'<ul>'+(it[1]||[]).map(function(y){ return '<li>'+md(y)+'</li>'; }).join("")+'</ul>':md(it))+'</li>'; }).join("")+'</ul>';
+      else if(b.table){ var t=b.table; h+='<div class="v402-tw"><table><thead><tr>'+(t.head||[]).map(function(c){ return '<th>'+E(c)+'</th>'; }).join("")+'</tr></thead><tbody>'
+        +(t.rows||[]).map(function(r){ return '<tr>'+r.map(function(c){ return '<td>'+md(c)+'</td>'; }).join("")+'</tr>'; }).join("")+'</tbody></table></div>'; }
+    });
+    h+='</div>';
+  });
+  return h+'</div>';
+}
+function vbHtml(){
+  var k=tk(), d=D.vb[k];
+  var head='<div class="hd"><div style="flex:1;min-width:220px"><h3>Tổng hợp đi địa bàn</h3><p>Bot tổng hợp từ dữ liệu CRM lúc 16:00 thứ Bảy (tuần; thứ Bảy đầu tháng thêm tháng, quý) và gửi email cho Team leader. Nhận định do AI viết từ số liệu, cần đối chiếu khi dùng.</p></div>'
+    +'<button class="btn sm" onclick="V402.vbReload()">Đọc lại</button></div>';
+  if(!d) return head+'<div class="v402-empty">Đang tải…</div>';
+  if(!d.ok) return head+'<div class="v402-empty">'+E(d.error||"Chưa đọc được bản tổng hợp.")+'</div>';
+  var L=d.items||[]; if(!L.length) return head+'<div class="v402-empty">Chưa có bản tổng hợp nào cho bạn.</div>';
+  var kinds=Object.keys(L.reduce(function(o,x){ o[x.kind]=1; return o; },{})).sort(function(a,b){ return (KORD[a]||9)-(KORD[b]||9); });
+  if(kinds.indexOf(D.kind)<0) D.kind=kinds[0];
+  var LK=L.filter(function(x){ return x.kind===D.kind; });
+  var pers=[]; LK.forEach(function(x){ var p=x.from+"|"+x.to; if(pers.indexOf(p)<0) pers.push(p); }); pers.sort().reverse();
+  if(pers.indexOf(D.per)<0) D.per=pers[0];
+  var LP=LK.filter(function(x){ return x.from+"|"+x.to===D.per; });
+  var pics=[]; LP.forEach(function(x){ if(pics.indexOf(x.pic)<0) pics.push(x.pic); });
+  if(D.pic&&pics.indexOf(D.pic)<0) D.pic="";
+  var show=LP.filter(function(x){ return !D.pic||x.pic===D.pic; });
+  var bar='<div class="bar"><div class="v316-seg" style="margin:0">'+kinds.map(function(kd){ return '<button class="'+(kd===D.kind?"on":"")+'" onclick="V402.vbSet(\'kind\',\''+E(kd)+'\')">'+E(kd.charAt(0).toUpperCase()+kd.slice(1))+'</button>'; }).join("")+'</div>'
+    +'<select class="inp" onchange="V402.vbSet(\'per\',this.value)">'+pers.map(function(p){ var x=LK.filter(function(y){ return y.from+"|"+y.to===p; })[0]; return '<option value="'+E(p)+'"'+(p===D.per?" selected":"")+'>'+E(perLb(x))+'</option>'; }).join("")+'</select>'
+    +(pics.length>1?'<select class="inp" onchange="V402.vbSet(\'pic\',this.value)"><option value="">Mọi PIC ('+pics.length+')</option>'+pics.map(function(p){ return '<option'+(p===D.pic?" selected":"")+'>'+E(p)+'</option>'; }).join("")+'</select>':'')+'</div>';
+  return head+bar+show.map(card).join("");
+}
+function vbPaint(){
+  var root=document.getElementById("k3")||(window.S&&S.tab==="kpi"?document.querySelector("#main .pg"):null); if(!root||!VBT[tk()]||!auth()) return;
+  var box=$i("v402-vb");
+  if(!box){ box=document.createElement("div"); box.id="v402-vb"; box.className="card pad"; root.appendChild(box); }
+  box.innerHTML=vbHtml();
+}
+var V={
+  ok:function(){ return ready(); }, n:function(){ return D.n; }, open:open, compute:compute,
+  go:function(id){
+    var x=find(id); if(!x) return;
+    if(x.k==="w"){ try{ closeModal(); }catch(_){} setTimeout(function(){ try{ openTask(x.row); }catch(e){ toast(T("Không mở được việc này. Bấm ⟳ để đọc lại.","Cannot open this task. Please reload."),"warn"); } }, 60); return; }
+    var it=calIt(x); try{ closeModal(); }catch(_){} setTimeout(function(){ try{ calQuick(it); }catch(e){ try{ calOpen(it.id); }catch(_){} } }, 60);
+  },
+  done:function(id){ var x=find(id); if(!x||x.k!=="o") return; var it=calIt(x); try{ calOdDone(it.id); }catch(_){} setTimeout(function(){ compute(); paintBtn(); if($i("v402-od")) open(); }, 400); },
+  vb:function(){ waitData(function(){ try{ go("kpi"); }catch(_){} setTimeout(function(){ vbLoad().then(function(){ vbPaint(); var b=$i("v402-vb"); if(b) b.scrollIntoView({behavior:"smooth",block:"start"}); }); }, 700); }); },
+  vbReload:function(){ vbLoad(true).then(vbPaint); var b=$i("v402-vb"); if(b) b.innerHTML=vbHtml(); },
+  vbSet:function(f,v){ D[f]=v; if(f==="kind"){ D.per=""; } vbPaint(); },
+  vbData:function(){ return D.vb[tk()]; }
+};
+window.V402=V;
+/* trang KPI: gắn khối Tổng hợp đi địa bàn sau mỗi lần vẽ */
+(function hookKpi(n){
+  var rk=window.renderKPI; if(typeof rk!=="function"){ if((n||0)<40) setTimeout(function(){ hookKpi((n||0)+1); },1000); return; }
+  window.renderKPI=renderKPI=function(){
+    var r=rk.apply(this,arguments);
+    try{ if(VBT[tk()]&&auth()&&(document.getElementById("k3")||S.tab==="kpi")){ vbPaint(); vbLoad().then(function(){ if(S.tab==="kpi") vbPaint(); }); } }catch(_){}
+    return r;
+  };
+})();
+window.addEventListener("hashchange", function(){ if(/^#(quahan|vb\b)/.test(location.hash)) hashGo(); });
+(function wait(n){
+  if(ready()&&window.S&&S.cache&&S.cache.weekly){
+    compute(); paintBtn();
+    if(!hashGo()) setTimeout(banner, 4000);
+    setInterval(function(){ if(!document.hidden){ compute(); paintBtn(); } }, 20000);
+    return;
+  }
+  if((n||0)<300) setTimeout(function(){ wait((n||0)+1); }, 800);
+})();
+/* điện thoại: Thêm ▸ Việc chưa cập nhật */
+(function hookMore(n){
+  var mo=window.V30&&V30.more; if(!mo){ if((n||0)<40) setTimeout(function(){ hookMore((n||0)+1); }, 1500); return; }
+  V30.more=function(){ var r=mo.apply(this, arguments);
+    try{ var box=$i("v30-more"); compute(); if(ready()&&D.n>0&&box&&!box.querySelector("[data-od402]")){ var g=box.querySelector(".gt"), b=document.createElement("button");
+      b.setAttribute("data-od402","1"); b.className="wm-more-b";
+      b.innerHTML=IC.replace('<svg ','<svg style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6" ')+"<span>"+T("Việc chưa cập nhật","Tasks not updated")+" ("+D.n+")</span>"; b.onclick=function(){ open(); };
+      if(g&&g.parentNode) g.parentNode.insertBefore(b, g); else box.appendChild(b); } }catch(_){}
+    return r; };
+})();
+})();
+</script>
 </body>
 </html>
