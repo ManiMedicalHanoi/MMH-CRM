@@ -4039,7 +4039,7 @@ function buildNav(){
     if(t.grp!==lastGrp){ h+='<div class="grp">'+t.grp+'</div>'; lastGrp=t.grp; }
     h+='<button class="nvi" data-t="'+t.id+'" onclick="go(\''+t.id+'\')"><span class="ic">'+t.ic+'</span><span class="lb">'+t.lb+'</span></button>';
   });
-  h+='<div style="flex:1"></div><div style="padding:10px;font-size:10.5px;color:var(--mute);line-height:1.5">MMH CRM v39.9<br>'+
+  h+='<div style="flex:1"></div><div style="padding:10px;font-size:10.5px;color:var(--mute);line-height:1.5">MMH CRM v40.0<br>'+
      (isMgmt()?'<a href="'+DRIVE_FOLDER+'" target="_blank">📁 Folder ảnh Drive</a>':"")+'</div>';
   $("side").innerHTML=h;
   /* ⭐ v4.5 — thanh dưới trượt ngang, đủ mọi mục, bỏ nút "Thêm" */
@@ -21027,7 +21027,7 @@ window.QS2={ open:qsOpen };
 </script>
 
 <!-- ⭐ v30.3 — THÔNG BÁO CẬP NHẬT (chép từ Report Hub): dữ liệu updates/notes.js · tự hiện 7 ngày · nút "Có gì mới" trên thanh trên cùng -->
-<script src="updates/notes.js?v=39.9"></script>
+<script src="updates/notes.js?v=40.0"></script>
 <style id="upd-css">
 #upd,#upd-zoom{--t-pri:var(--blue);--t-pri2:var(--blue-d);--t-ink:var(--navy);--t-soft:var(--pale);--t-line:var(--lb2);--t-bg:#F6F8FA;--mmh-blue:var(--blue);--mmh-navy:var(--navy)}
 
@@ -25215,7 +25215,7 @@ window.RHN_CFG={ url:window.TRAINING_HUB_API, key:(typeof TRN_KEY!=="undefined"?
 <script src="rhnotify/rhnotify.js?v=1.1"></script>
 <script src="testflow/testflow.js?v=1.0"></script>
 <script src="tour/tour.js?v=1.1"></script>
-<script src="tour/tours.js?v=39.7"></script>
+<script src="tour/tours.js?v=40.0"></script>
 <script id="v319-i18n">
 /* v31.9 — bổ sung bản dịch EN (nhóm Thái): ô chọn account "N kết quả" */
 (function(){ try{ if(typeof RULES_EN!=="undefined" && RULES_EN.unshift){
@@ -34810,5 +34810,238 @@ window.calSummary=calSummary=function(items){
 @media (max-width:720px){ .v395-pre{ margin:4px 0 0; width:100% } }
 </style>
 <script src="mrpt/mrpt.js?v=1.0"></script>
+<style id="v400-css">
+/* v40.0 (11/12/2026) — Mang tài sản ra khỏi công ty (cùng Report Hub v21.6) */
+#aoBtn{display:inline-flex;align-items:center;gap:5px}
+#aoBtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#aoBtn .n{min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:#C0392B;color:#fff;font-size:10.5px;line-height:16px;text-align:center}
+#aoBtn .n.z{display:none}
+@media (max-width:720px){ #aoBtn{display:none!important} }
+.ao-tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid #E6EAEF;margin:-2px 0 12px}
+.ao-tabs button{border:0;background:none;padding:8px 10px;font:inherit;font-size:13px;color:#5E738C;border-bottom:2px solid transparent;cursor:pointer}
+.ao-tabs button.on{color:var(--t-ink,#003047);border-bottom-color:var(--t-pri,#3A5CAA);font-weight:600}
+.ao-tabs i{font-style:normal;margin-left:5px;background:#C0392B;color:#fff;border-radius:8px;padding:0 5px;font-size:10.5px}
+.ao-g{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+.ao-g label{display:block;font-size:12px;color:#5E738C;margin-bottom:3px}
+.ao-g input,.ao-g select,.ao-g textarea{width:100%;box-sizing:border-box;padding:7px 9px;border:1px solid var(--fld-line,#C3CDD8);border-radius:8px;font:inherit;font-size:13px;background:#fff}
+.ao-it select,.ao-it input{padding:7px 9px;border:1px solid var(--fld-line,#C3CDD8);border-radius:8px;font:inherit;font-size:13px;background:#fff;box-sizing:border-box;min-width:0}
+.ao-row .r{padding:6px 9px;border:1px solid var(--fld-line,#C3CDD8);border-radius:8px;font:inherit;font-size:12.5px}
+.ao-full{grid-column:1/-1}
+.ao-it{display:grid;grid-template-columns:1fr 80px 32px;gap:6px;margin-bottom:6px}
+.ao-add{border:1px dashed #C3CDD8;background:#fff;border-radius:8px;padding:6px 10px;font:inherit;font-size:12.5px;color:var(--t-pri,#3A5CAA);cursor:pointer}
+.ao-info{margin:12px 0 6px;font-size:12.5px;color:#4A5D72;background:#F5F8FB;border:1px solid #E6EAEF;border-radius:8px;padding:8px 10px}
+.ao-err{color:#A8433F;font-size:12.5px;min-height:16px}
+.ao-act{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.ao-act button{border:1px solid #C3CDD8;background:#fff;border-radius:8px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+.ao-act button.pri{background:var(--t-pri,#3A5CAA);border-color:var(--t-pri,#3A5CAA);color:#fff}
+.ao-act .ask{font-size:12.5px;color:#8A5A00}
+.ao-card{border:1px solid #E6EAEF;border-radius:10px;padding:10px 12px;margin-bottom:10px}
+.ao-card.hl{border-color:var(--t-pri,#3A5CAA)}
+.ao-card .h{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.ao-card .h small{color:#7A8999}.ao-card .h .st{margin-left:auto;font-size:12.5px;font-weight:600}
+.ao-card .m{font-size:12.5px;color:#4A5D72;margin-top:3px}
+.ao-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:5px 0;border-top:1px dashed #EEF1F4;font-size:13px}
+.ao-row>span:first-child{flex:1;min-width:150px}.ao-row .q{color:#5E738C}
+.ao-row .r{flex-basis:100%}
+.ao-seg button{border:1px solid #C3CDD8;background:#fff;padding:3px 10px;font:inherit;font-size:12px;cursor:pointer}
+.ao-seg button:first-child{border-radius:7px 0 0 7px}.ao-seg button:last-child{border-radius:0 7px 7px 0;border-left:0}
+.ao-seg .ok.on{background:#E8F3EC;border-color:#2F6E53;color:#2F6E53}.ao-seg .no.on{background:#F8E9E8;border-color:#A8433F;color:#A8433F}
+.ao-empty{padding:24px 8px;text-align:center;color:#7A8999;font-size:13px}
+.ao-foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:#7A8999}
+@media (max-width:720px){ .ao-g{grid-template-columns:1fr} }
+</style>
+<script id="v400-js">
+/* ══════════════════════════════════════════════════════════════════════
+   v40.0 (11/12/2026, người dùng yêu cầu) — MANG TÀI SẢN RA KHỎI CÔNG TY trên CRM, giống Report Hub v21.6.
+   Chỉ nhóm VN (Dental · Surgical · Eyeless; không hiện ở 2 nhóm Thái). Backend management ▸ MMH_AssetOut.gs (mmh-backend):
+   aoMeta · aoPropose · aoDecide · aoCancel — phiên email tk do AUTH tự gắn. Luồng như file: PIC ⇒ HOD (Tuyen) ⇒ Giám đốc; email tự gửi.
+   Nút #aoBtn trên thanh trên cùng (số đỏ = đề xuất chờ tôi duyệt); điện thoại: Thêm ▸ Mang tài sản ra ngoài; link #taisan.
+   ══════════════════════════════════════════════════════════════════════ */
+(function(){
+"use strict";
+var URL_MG="https://script.google.com/macros/s/AKfycbzKQYH154xD3JQSiNQCNJuReFB2VjH3W1_r6zOqnmkV9cP7__mi0ukTn_hDWxX_WHgs/exec";
+var A={ d:null, tab:"new", items:[{eq:"",qty:1}], dec:{}, ask:"", busy:false, hl:"", form:null };
+var IC='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18M12 11v3"/></svg>';
+function E(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function $i(id){ return document.getElementById(id); }
+function vn(iso){ iso=String(iso||""); return /^\d{4}-\d{2}-\d{2}/.test(iso)?iso.slice(8,10)+"/"+iso.slice(5,7)+"/"+iso.slice(0,4):iso; }
+function today(){ return new Date(Date.now()+7*3600e3).toISOString().slice(0,10); }
+function rid(){ return "ao"+Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+function ok(){ try{ if(!(window.S && S.user && S.user.pic)) return false; if(typeof isTH==="function" && isTH()) return false; var u=window.AUTH && AUTH.user && AUTH.user(); return !!u; }catch(_){ return false; } }
+function jp(params, ms){
+  return new Promise(function(res){
+    var cb="__ao_"+Date.now()+"_"+Math.floor(Math.random()*1e5), s=document.createElement("script");
+    var t=setTimeout(function(){ done(); res({ok:false,error:"Máy chủ phản hồi chậm — thử lại."}); }, ms||45000);
+    function done(){ clearTimeout(t); try{ delete window[cb]; }catch(_){} if(s.parentNode) s.parentNode.removeChild(s); }
+    window[cb]=function(d){ done(); res(d); };
+    s.onerror=function(){ done(); res({ok:false,error:"Không kết nối được máy chủ — thử lại."}); };
+    params.callback=cb;
+    s.src=URL_MG+"?"+Object.keys(params).map(function(k){ return encodeURIComponent(k)+"="+encodeURIComponent(params[k]==null?"":params[k]); }).join("&");
+    document.body.appendChild(s);
+  });
+}
+function call(p){ p.actor=(S&&S.user&&S.user.pic)||""; return jp(p); }
+var ST={ Pending:["Đang chờ duyệt","#8A5A00"], Approved:["Đã duyệt","#2F6E53"], Rejected:["Không duyệt","#A8433F"], Partly:["Duyệt một phần","#2F6E53"], Cancelled:["Đã huỷ","#7A8999"], Draft:["Chưa gửi","#7A8999"] };
+function stHtml(s){ var x=ST[s]||[s,"#7A8999"]; return '<span class="st" style="color:'+x[1]+'">'+E(x[0])+'</span>'; }
+function load(){ if(!ok()) return Promise.resolve(null); return call({action:"aoMeta"}).then(function(r){ if(r) A.d=r; paintBtn(); return r; }); }
+function nTodo(){ return A.d&&A.d.ok?(A.d.todo||[]).length:0; }
+function paintBtn(){
+  var h=document.querySelector("#app header"); if(!h) return;
+  var b=$i("aoBtn");
+  if(!ok()){ if(b) b.remove(); return; }
+  if(!b){ b=document.createElement("button"); b.type="button"; b.className="tb2"; b.id="aoBtn"; b.onclick=function(){ open(); };
+    var at=$i("btnHelp")||$i("btnUser"); if(at) h.insertBefore(b, at); else h.appendChild(b); }
+  var n=nTodo();
+  b.title="Mang tài sản ra khỏi công ty — đề xuất / duyệt";
+  b.innerHTML=IC+'<span>Tài sản</span><span class="n'+(n?"":" z")+'">'+n+'</span>';
+}
+function open(tab){
+  A.tab=tab||(nTodo()?"todo":A.tab||"new"); A.ask="";
+  openModal("Mang tài sản ra khỏi công ty", '<div id="ao-body"><div class="ao-empty">Đang tải…</div></div>', '<button class="btn" onclick="closeModal()">Đóng</button>', true);
+  paint(); load().then(paint);
+}
+function paint(){
+  var body=$i("ao-body"); if(!body) return;
+  var d=A.d;
+  if(!d){ body.innerHTML='<div class="ao-empty">Đang tải…</div>'; return; }
+  if(!d.ok){ body.innerHTML='<div class="ao-empty">'+E(d.error||"Không kết nối được máy chủ — thử lại.")+'</div>'; return; }
+  d.me=d.me||{role:"pic",approver:"Tuyen",name:""}; d.lists=d.lists||{};
+  var mgr=d.me.role!=="pic", tabs=[["new","Đề xuất mới"]];
+  if(mgr||(d.todo||[]).length) tabs.push(["todo","Chờ tôi duyệt",(d.todo||[]).length]);
+  tabs.push(["mine","Đề xuất của tôi"]); tabs.push(["out","Đang ở ngoài"]);
+  if(!tabs.some(function(t){ return t[0]===A.tab; })) A.tab="new";
+  var h='<div class="ao-tabs">'+tabs.map(function(t){ return '<button type="button" class="'+(A.tab===t[0]?"on":"")+'" onclick="V400.tab(\''+t[0]+'\')">'+t[1]+(t[2]?'<i>'+t[2]+'</i>':'')+'</button>'; }).join("")+'</div>';
+  if(A.tab==="new") h+=formHtml(d);
+  else if(A.tab==="todo") h+=listHtml(d.todo||[], true, "Không có đề xuất nào chờ bạn duyệt.");
+  else if(A.tab==="mine") h+=listHtml(d.mine||[], false, "Bạn chưa có đề xuất nào.");
+  else h+=listHtml(d.out||[], false, "Hôm nay không có tài sản nào đang ở ngoài.");
+  h+='<div class="ao-foot"><span>Ghi vào file theo dõi tài sản · email tự gửi như khi làm trên file</span>'+(d.file?'<a href="'+E(d.file)+'" target="_blank" rel="noopener">Mở file ↗</a>':'')+'</div>';
+  body.innerHTML=h;
+  if(A.hl){ var c=$i("ao-c-"+A.hl); if(c) c.scrollIntoView({block:"center"}); }
+}
+function formHtml(d){
+  var L=d.lists||{}, me=d.me, f=A.form||(A.form={from:today(),to:today(),purpose:"",note:""});
+  var eqOpts=function(v){ return '<option value="">— Chọn tài sản —</option>'+(L.eq||[]).map(function(x){ return '<option'+(x===v?' selected':'')+'>'+E(x)+'</option>'; }).join(""); };
+  var h='<div class="ao-f"><div class="ao-g">'
+    +'<div><label for="ao-from">Ngày mang ra</label><input type="date" id="ao-from" value="'+E(f.from)+'" onchange="V400.set(\'from\',this.value)"></div>'
+    +'<div><label for="ao-to">Ngày trả lại</label><input type="date" id="ao-to" value="'+E(f.to)+'" onchange="V400.set(\'to\',this.value)"></div>'
+    +'<div class="ao-full"><label for="ao-pu">Mục đích</label><select id="ao-pu" onchange="V400.set(\'purpose\',this.value)"><option value="">— Chọn mục đích —</option>'+(L.pu||[]).map(function(x){ return '<option'+(x===f.purpose?' selected':'')+'>'+E(x)+'</option>'; }).join("")+'</select></div>'
+    +'<div class="ao-full"><label>Tài sản · số lượng</label><div id="ao-items">'
+    +A.items.map(function(it,i){ return '<div class="ao-it">'
+        +((L.eq||[]).length?'<select aria-label="Tài sản" onchange="V400.it('+i+',\'eq\',this.value)">'+eqOpts(it.eq)+'</select>':'<input aria-label="Tài sản" value="'+E(it.eq)+'" oninput="V400.it('+i+',\'eq\',this.value)">')
+        +'<input type="number" min="1" aria-label="Số lượng" value="'+E(it.qty)+'" oninput="V400.it('+i+',\'qty\',this.value)">'
+        +'<button type="button" class="btn" title="Bỏ dòng" onclick="V400.del('+i+')"'+(A.items.length<2?' disabled':'')+'>✕</button></div>'; }).join("")
+    +'</div><button type="button" class="ao-add" onclick="V400.add()">+ Thêm tài sản</button></div>'
+    +'<div class="ao-full"><label for="ao-note">Ghi chú (không bắt buộc)</label><textarea id="ao-note" rows="2" oninput="V400.set(\'note\',this.value)" placeholder="VD: mang đi hội thảo tại …">'+E(f.note)+'</textarea></div></div>';
+  var days=f.from&&f.to&&f.to>=f.from?Math.round((new Date(f.to)-new Date(f.from))/864e5):0;
+  h+='<div class="ao-info">'+(me.role==="director"?'Đề xuất của Giám đốc được duyệt ngay; email báo Kế toán.'
+      :'Người duyệt: <b>'+E(me.approver)+'</b>. Bấm Gửi ⇒ ghi vào file + email xin duyệt tới '+E(me.approver)+' (CC Giám đốc, Kế toán, Kho).')
+    +(f.from&&f.to?' Thời gian: '+vn(f.from)+' → '+vn(f.to)+' ('+days+' ngày).':'')+'</div>'
+    +'<div class="ao-err" id="ao-err"></div>'
+    +'<div class="ao-act"><button type="button" class="pri" id="ao-send" onclick="V400.send()"'+(A.busy?' disabled':'')+'>'+(A.busy?'Đang gửi…':(me.role==="director"?'Ghi nhận & báo Kế toán':'Gửi đề xuất'))+'</button></div></div>';
+  return h;
+}
+function listHtml(list, act, empty){
+  if(!list.length) return '<div class="ao-empty">'+empty+'</div>';
+  return list.map(function(g){
+    var key=g.pic+"|"+g.id;
+    var h='<div class="ao-card'+(A.hl===g.id?" hl":"")+'" id="ao-c-'+E(g.id)+'"><div class="h"><b>'+E(g.pic)+'</b><small>'+E(g.id)+'</small>'+(act?'':stHtml(g.status))+'</div>'
+      +'<div class="m">'+vn(g.from)+' → '+vn(g.to)+' ('+(g.days||0)+' ngày) · '+E(g.purpose)+'</div>';
+    if(!act&&g.status==="Pending"&&g.approver) h+='<div class="m" style="color:#7A8999">Người duyệt: '+E(g.approver)+'</div>';
+    var note=(g.items[0]||{}).note; if(note) h+='<div class="m">Ghi chú: '+E(note)+'</div>';
+    h+='<div class="ao-rows">'+g.items.map(function(x){
+      var dk=x.row, dv=A.dec[dk]||(A.dec[dk]={s:"Approved",c:""});
+      var right=act?'<span class="ao-seg"><button type="button" class="ok'+(dv.s==="Approved"?" on":"")+'" onclick="V400.dec('+dk+',\'Approved\')">Duyệt</button><button type="button" class="no'+(dv.s==="Rejected"?" on":"")+'" onclick="V400.dec('+dk+',\'Rejected\')">Từ chối</button></span>'
+        :'<span style="font-size:12px;color:#7A8999">'+E(/^Rejected/.test(x.status)?x.status.replace(/^Rejected - /,"Không duyệt: "):x.status==="Already sent proposal Email"?"Chờ duyệt":x.status)+'</span>';
+      return '<div class="ao-row"><span>'+E(x.eq)+'</span><span class="q">× '+E(x.qty)+'</span>'+right
+        +(act&&dv.s==="Rejected"?'<input class="r" placeholder="Lý do từ chối (bắt buộc)" value="'+E(dv.c)+'" oninput="V400.why('+dk+',this.value)">':'')+'</div>';
+    }).join("")+'</div>';
+    if(act) h+='<div class="ao-act"><button type="button" class="pri" onclick="V400.decide(\''+E(key)+'\')"'+(A.busy?' disabled':'')+'>Xác nhận & gửi email</button><span class="ask" id="ao-a-'+E(g.id)+'"></span></div>';
+    else if(g.status==="Pending"&&A.d.me.name===g.pic) h+='<div class="ao-act">'+(A.ask===g.id
+        ?'<span class="ask">Huỷ đề xuất này?</span><button type="button" onclick="V400.cancel(\''+E(g.id)+'\',1)">Huỷ đề xuất</button><button type="button" onclick="V400.cancel(\'\')">Không</button>'
+        :'<button type="button" onclick="V400.cancel(\''+E(g.id)+'\')">Huỷ đề xuất</button>')+'</div>';
+    return h+'</div>';
+  }).join("");
+}
+function err(t){ var e=$i("ao-err"); if(e) e.textContent=t||""; }
+function tst(t){ try{ toast(t); }catch(_){} }
+var V={
+  open:open, load:load, ok:ok, data:function(){ return A.d; },
+  tab:function(t){ A.tab=t; A.ask=""; paint(); },
+  set:function(k,v){ (A.form=A.form||{})[k]=v; if(k==="from"||k==="to") paint(); },
+  it:function(i,k,v){ if(A.items[i]) A.items[i][k]=v; },
+  add:function(){ A.items.push({eq:"",qty:1}); paint(); },
+  del:function(i){ if(A.items.length>1){ A.items.splice(i,1); paint(); } },
+  dec:function(row,s){ (A.dec[row]=A.dec[row]||{c:""}).s=s; paint(); },
+  why:function(row,v){ (A.dec[row]=A.dec[row]||{s:"Rejected"}).c=v; },
+  send:function(){
+    if(A.busy) return;
+    var f=A.form||{}, items=A.items.filter(function(x){ return String(x.eq).trim(); }).map(function(x){ return {eq:String(x.eq).trim(), qty:Math.max(1,parseInt(x.qty,10)||1)}; });
+    if(!f.from||!f.to) return err("Chọn ngày mang ra và ngày trả lại.");
+    if(f.to<f.from) return err("Ngày trả lại phải sau hoặc bằng ngày mang ra.");
+    if(!f.purpose) return err("Chọn mục đích.");
+    if(!items.length) return err("Chọn ít nhất 1 tài sản.");
+    A.busy=true; paint();
+    call({action:"aoPropose", from:f.from, to:f.to, purpose:f.purpose, note:f.note||"", items:JSON.stringify(items), rid:rid()}).then(function(r){
+      A.busy=false;
+      if(!r||!r.ok){ paint(); err((r&&r.error)||"Không kết nối được máy chủ — thử lại."); return; }
+      A.form=null; A.items=[{eq:"",qty:1}];
+      if(r.group) A.d.mine=[r.group].concat(A.d.mine||[]);
+      A.tab="mine"; A.hl=r.id; paint();
+      tst(r.status==="Approved"?"✓ Đã ghi nhận và báo Kế toán":"✓ Đã gửi đề xuất tới "+r.approver+(r.mailed?" (đã gửi email)":""));
+      load().then(paint);
+    });
+  },
+  decide:function(key){
+    if(A.busy) return;
+    var g=(A.d.todo||[]).filter(function(x){ return x.pic+"|"+x.id===key; })[0]; if(!g) return;
+    var D=g.items.map(function(x){ var dv=A.dec[x.row]||{s:"Approved",c:""}; return {row:x.row, id:g.id, eq:x.eq, status:dv.s, comment:String(dv.c||"").trim()}; });
+    var miss=D.filter(function(x){ return x.status==="Rejected"&&!x.comment; })[0], a=$i("ao-a-"+g.id);
+    if(miss){ if(a) a.textContent="Ghi lý do cho tài sản bị từ chối ("+miss.eq+")."; return; }
+    A.busy=true; paint();
+    call({action:"aoDecide", decisions:JSON.stringify(D), rid:rid()}).then(function(r){
+      A.busy=false;
+      if(!r||!r.ok){ paint(); var b=$i("ao-a-"+g.id); if(b) b.textContent=(r&&r.error)||"Không kết nối được máy chủ — thử lại."; return; }
+      A.d.todo=(A.d.todo||[]).filter(function(x){ return x!==g; }); paint(); paintBtn();
+      var nr=D.filter(function(x){ return x.status==="Rejected"; }).length;
+      tst("✓ Đã "+(nr===D.length?"từ chối":nr?"duyệt một phần":"duyệt")+" đề xuất của "+g.pic+" · email đã gửi");
+      load().then(paint);
+    });
+  },
+  cancel:function(id, go){
+    if(!go){ A.ask=id||""; paint(); return; }
+    if(A.busy) return; A.busy=true;
+    call({action:"aoCancel", id:id, rid:rid()}).then(function(r){
+      A.busy=false; A.ask="";
+      if(!r||!r.ok){ tst((r&&r.error)||"Không kết nối được máy chủ — thử lại."); paint(); return; }
+      (A.d.mine||[]).forEach(function(g){ if(g.id===id){ g.status="Cancelled"; g.items.forEach(function(x){ x.status="Cancelled"; }); } });
+      paint(); tst("Đã huỷ đề xuất "+id); load().then(paint);
+    });
+  }
+};
+window.V400=V;
+function hashGo(){
+  var m=/^#taisan(?:=([A-Za-z0-9_\-. ]+))?/.exec(decodeURIComponent(String(location.hash||""))); if(!m||!ok()) return;
+  A.hl=m[1]||""; try{ history.replaceState(null,"",location.pathname+location.search); }catch(_){}
+  open();
+}
+window.addEventListener("hashchange", function(){ if(/^#taisan/.test(location.hash)) hashGo(); });
+(function wait(n){
+  var a=$i("app");
+  if(a&&a.classList.contains("on")&&window.S&&S.user&&S.user.pic){ paintBtn(); load().then(hashGo); setInterval(function(){ paintBtn(); }, 5000); setInterval(function(){ if(!document.hidden) load(); }, 300000); return; }
+  if((n||0)<300) setTimeout(function(){ wait((n||0)+1); }, 800);
+})();
+/* điện thoại: Thêm ▸ Mang tài sản ra ngoài */
+(function hookMore(n){
+  var mo=window.V30&&V30.more; if(!mo){ if((n||0)<40) setTimeout(function(){ hookMore((n||0)+1); }, 1500); return; }
+  V30.more=function(){ var r=mo.apply(this, arguments);
+    try{ var box=$i("v30-more"); if(ok()&&box&&!box.querySelector("[data-ao]")){ var g=box.querySelector(".gt"), b=document.createElement("button");
+      b.setAttribute("data-ao","1"); b.className="wm-more-b"; b.innerHTML=IC.replace('<svg ','<svg style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6" ')+"<span>Mang tài sản ra ngoài</span>"; b.onclick=function(){ open(); };
+      if(g&&g.parentNode) g.parentNode.insertBefore(b, g); else box.appendChild(b); } }catch(_){}
+    return r; };
+})();
+})();
+</script>
+
 </body>
 </html>

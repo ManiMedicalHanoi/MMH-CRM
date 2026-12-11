@@ -6,6 +6,10 @@
 (function(){
 function E(u){ u.en={ title:u.title, items:u.items.map(function(i){ return { title:i.title, text:i.text }; }) }; return u; }
 window.MMH_UPDATES = [
+  { id:"2026-12-11-v40.0", version:"40.0", date:"2026-12-11", title:"Mang tài sản ra khỏi công ty ngay trên CRM",
+    summary:"Sales Dental, Surgical, Eyeless đề xuất mang tài sản ra ngoài và theo dõi duyệt trên CRM, giống Report Hub.",
+    items:[{ type:"new", title:"Nút Tài sản", text:"Bấm Tài sản trên thanh trên cùng (điện thoại: Thêm ▸ Mang tài sản ra ngoài) ⇒ chọn ngày, mục đích, tài sản ⇒ Gửi đề xuất. Người duyệt nhận email như khi làm trên file.", img:"" }],
+    en:{ title:"Take assets out of the office from the CRM", items:[{ title:"Assets button", text:"Click Assets on the top bar (phone: More ▸ Take assets out) ⇒ pick dates, purpose, assets ⇒ Send proposal. The approver gets the same email as from the file." }] } },
   E({
     id:"2026-12-10-v39.9", version:"v39.9", date:"2026-12-10",
     title:"KPI pages: small rates shown correctly everywhere",
