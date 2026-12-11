@@ -7,6 +7,16 @@
 function E(u){ u.en={ title:u.title, items:u.items.map(function(i){ return { title:i.title, text:i.text }; }) }; return u; }
 window.MMH_UPDATES = [
   E({
+    id:"2026-12-11-v40.3", version:"v40.3", date:"2026-12-11",
+    title:"New accounts: impact and estimated sales",
+    summary:"New-account / new-SKU cases now record the channel, quantities, estimated MMH sales for the fiscal year, context, activities, key stakeholder and key success factor.",
+    items:[
+      { type:"new", icon:"✓", title:"Step 7 — impact and estimated sales", text:"In the new-account form choose <b>Public tender</b> (award date, contract validity, contract quantity) or <b>Private purchase</b> (monthly usage per SKU). The app estimates MMH sales in USD from the start month to the end of the fiscal year. Required before sending for approval." },
+      { type:"new", icon:"✓", title:"Context and key stakeholder", text:"Short context, main activities, the most influential person (picked from the account CBC) and the key success factor go into the approval e-mail." },
+      { type:"imp", icon:"✓", title:"Case list", text:"Each case shows the estimated sales; hover a case to read its context and success factor." }
+    ]
+  }),
+  E({
     id:"2026-12-11-v40.2", version:"v40.2", date:"2026-12-11",
     title:"Tasks not updated + field work summary on the KPI page",
     summary:"A red button lists CRM tasks past their date that are not updated; the weekly / monthly field work summary is on the KPI page and written every Saturday at 16:00.",
