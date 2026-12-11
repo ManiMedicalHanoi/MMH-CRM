@@ -20,6 +20,12 @@ function wmo(){ window.__wmTour=true; try{ if(window.WM && !WM.state().open) WM.
 function thd(){ try{ return curTeamKey()==="thaid"; }catch(_){ return false; } }   /* Thailand Dental (v35.9: account tracking, event ROI) */
 function roi(){ try{ return thd() && (EVS.rows||[]).some(function(x){ return x.roi && x.row; }); }catch(_){ return false; } }
 TOUR.add([
+ { id:"taisan", v:1, d:"2026-12-11", g:V("Công cụ","Tools"), ic:"box", when:function(){ try{ return !!(window.V400 && V400.ok()); }catch(_){ return false; } },
+   t:V("Mang tài sản ra khỏi công ty","Take assets out of the office"), x:V("Đề xuất mang máy chiếu, laptop, thiết bị… ra ngoài và theo dõi duyệt ngay trên CRM.","Propose taking assets out and follow the approval in the CRM."),
+   steps:[
+    { el:more("#aoBtn"), t:V("Nút Tài sản","Assets button"), x:V("Bấm <b>Tài sản</b> trên thanh trên cùng (điện thoại: Thêm ▸ Mang tài sản ra ngoài). Số đỏ = đề xuất đang chờ bạn duyệt.","Click <b>Assets</b> on the top bar (phone: More ▸ Take assets out). The red number = proposals waiting for you.") },
+    { el:"#ao-body", do:function(){ try{ V400.open("new"); }catch(_){} }, wait:900, t:V("Đề xuất mới","New proposal"), x:V("Chọn ngày mang ra, ngày trả, mục đích, tài sản và số lượng ⇒ <b>Gửi đề xuất</b>. Hệ thống ghi vào file theo dõi tài sản và email người duyệt (Tuyen ⇒ Giám đốc). Tab <b>Đề xuất của tôi</b> xem trạng thái, huỷ khi còn chờ duyệt.","Pick the out / return dates, purpose, assets and quantity ⇒ <b>Send proposal</b>. The system writes the asset file and emails the approver. <b>My proposals</b> shows the status; cancel while pending.") }
+   ] },
  { id:"wmap", v:4, d:"2026-11-20", g:V("Bắt đầu","Getting started"), ic:"map", t:V("Working Map — lịch + bản đồ","Working Map — calendar + map"), x:V("Màn hình mở đầu: lịch làm việc, bản đồ đi địa bàn, KPI, doanh số dự kiến.","Start screen: work calendar, field-visit map, KPIs, estimated sales."),
    steps:[
     { el:more("#wmBtn"), do:function(){ window.__wmTour=true; }, t:V("Mở Working Map","Open the Working Map"), x:V("Trên máy tính Working Map tự mở sau khi đăng nhập. Bấm nút này để mở lại bất cứ lúc nào (điện thoại: Thêm ▸ Working Map). Nút ? trong Working Map mở hướng dẫn nhanh.","On a computer the Working Map opens after you sign in. Click this button to open it again (phone: More ▸ Working Map). The ? button inside opens the quick guide.") },
