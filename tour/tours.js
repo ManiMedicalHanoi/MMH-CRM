@@ -20,6 +20,12 @@ function wmo(){ window.__wmTour=true; try{ if(window.WM && !WM.state().open) WM.
 function thd(){ try{ return curTeamKey()==="thaid"; }catch(_){ return false; } }   /* Thailand Dental (v35.9: account tracking, event ROI) */
 function roi(){ try{ return thd() && (EVS.rows||[]).some(function(x){ return x.roi && x.row; }); }catch(_){ return false; } }
 TOUR.add([
+ { id:"giaoviec", v:1, d:"2026-12-11", g:V("Công cụ","Tools"), ic:"check", when:function(){ try{ return !!(window.V401 && V401.ok()); }catch(_){ return false; } },
+   t:V("Giao việc · việc được giao","Assign tasks · assigned tasks"), x:V("Quản lý giao / nhắc việc cho Sales; Sales xem việc được giao, báo xong, trao đổi.","Managers assign and remind tasks; sales see assigned tasks, mark them done and reply."),
+   steps:[
+    { el:more("#asgBtn"), t:V("Nút Giao việc / Việc được giao","Assign / Assigned button"), x:V("Bấm nút này trên thanh trên cùng (điện thoại: Thêm ▸ Việc được giao). Số đỏ = việc mới hoặc đến hạn.","Click this button on the top bar (phone: More ▸ Assigned tasks). The red number = new or due tasks.") },
+    { el:"#as-body", do:function(){ try{ V401.open(V401.can()?"new":"mine"); }catch(_){} }, wait:900, t:V("Giao việc · Việc của tôi","Assign · My tasks"), x:V("Quản lý: tab <b>Giao việc mới</b> chọn người, hạn, khách hàng, nội dung ⇒ <b>Giao việc</b> (mỗi người nhận email từ bạn + thông báo ở <b>Nhắc tôi</b>); tab <b>Tôi đã giao</b> xem đã xem / đã xong, bấm <b>Nhắc việc</b> để nhắc lại. Sales: tab <b>Việc của tôi</b> ⇒ <b>Xong</b> kèm kết quả (người giao nhận email) hoặc <b>Trao đổi</b>. Việc đến hạn / quá hạn được nhắc mỗi sáng.","Managers: <b>New task</b> ⇒ pick people, due date, customer, details ⇒ <b>Assign</b> (each person gets an email from you + a notification in <b>Mentions</b>); <b>Assigned by me</b> shows seen / done, <b>Remind</b> sends a reminder. Sales: <b>My tasks</b> ⇒ <b>Done</b> with the result (the assigner gets an email) or <b>Message</b>. Due and overdue tasks are reminded every morning.") }
+   ] },
  { id:"taisan", v:1, d:"2026-12-11", g:V("Công cụ","Tools"), ic:"box", when:function(){ try{ return !!(window.V400 && V400.ok()); }catch(_){ return false; } },
    t:V("Mang tài sản ra khỏi công ty","Take assets out of the office"), x:V("Đề xuất mang máy chiếu, laptop, thiết bị… ra ngoài và theo dõi duyệt ngay trên CRM.","Propose taking assets out and follow the approval in the CRM."),
    steps:[
