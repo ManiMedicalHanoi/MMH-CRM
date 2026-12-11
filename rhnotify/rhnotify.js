@@ -16,8 +16,8 @@
     if (m < 1) return T("vừa xong", "just now"); if (m < 60) return m + T(" phút trước", " min ago"); var h = Math.round(m / 60); if (h < 24) return h + T(" giờ trước", " h ago");
     var d = Math.round(h / 24); return d + T(" ngày trước", " d ago"); };
   var KIND = { mention: ["Nhắc tên bạn", "Mentioned you"], note: ["Biên bản họp", "Meeting note"], assign: ["Giao việc", "Assigned"], review: ["Chờ bạn duyệt", "Needs your review"],
-    "return": ["Cần chỉnh sửa", "Changes requested"], comment: ["Bình luận", "Comment"], remind: ["Nhắc việc", "Reminder"], team: ["Sự kiện mới", "New event"] };
-  var APP = { event: ["Sự kiện MKT", "MKT Events"], CRM: ["CRM", "CRM"] };   /* 17/11/2026: CRM — đồng nghiệp @tag bạn trong task (nhóm Thái) */
+    "return": ["Cần chỉnh sửa", "Changes requested"], comment: ["Bình luận", "Comment"], remind: ["Nhắc việc", "Reminder"], done: ["Đã xong", "Completed"], team: ["Sự kiện mới", "New event"] };
+  var APP = { event: ["Sự kiện MKT", "MKT Events"], CRM: ["CRM", "CRM"] };   /* 11/12/2026: CRM — giao / nhắc việc từ quản lý (crmAssign) */   /* 17/11/2026: CRM — đồng nghiệp @tag bạn trong task (nhóm Thái) */
   function call(action, params){
     return new Promise(function(res, rej){
       if (!C.url) return rej(new Error("RHN_CFG.url?"));

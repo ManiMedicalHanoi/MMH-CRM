@@ -6,6 +6,16 @@
 (function(){
 function E(u){ u.en={ title:u.title, items:u.items.map(function(i){ return { title:i.title, text:i.text }; }) }; return u; }
 window.MMH_UPDATES = [
+  E({
+    id:"2026-12-11-v40.1", version:"v40.1", date:"2026-12-11",
+    title:"Assign and remind tasks from managers",
+    summary:"Managers and team leads assign tasks to sales in every team; sales get an email from the assigner and a notification on the CRM, with daily reminders until done.",
+    items:[
+      { type:"new", icon:"✓", title:"Assign a task", text:"Managers: click <b>Assign</b> on the top bar (phone: More ▸ Assign · assigned tasks) ⇒ <b>New task</b> ⇒ choose one or more sales, type, due date, customer, details ⇒ <b>Assign</b>. Each person gets an email from you and a notification in <b>Mentions</b>." },
+      { type:"new", icon:"✓", title:"Done, message, remind", text:"Sales: <b>Assigned</b> ⇒ <b>Done</b> with the result (the assigner gets an email) or <b>Message</b>. Managers: <b>Assigned by me</b> shows seen / done; <b>Remind</b> sends a reminder again." },
+      { type:"new", icon:"✓", title:"Morning reminders", text:"Tasks due today, tomorrow or overdue are reminded every morning (Mon–Sat) by email and notification. The Thailand teams get everything in English." }
+    ]
+  }),
   { id:"2026-12-11-v40.0", version:"40.0", date:"2026-12-11", title:"Mang tài sản ra khỏi công ty ngay trên CRM",
     summary:"Sales Dental, Surgical, Eyeless đề xuất mang tài sản ra ngoài và theo dõi duyệt trên CRM, giống Report Hub.",
     items:[{ type:"new", title:"Nút Tài sản", text:"Bấm Tài sản trên thanh trên cùng (điện thoại: Thêm ▸ Mang tài sản ra ngoài) ⇒ chọn ngày, mục đích, tài sản ⇒ Gửi đề xuất. Người duyệt nhận email như khi làm trên file.", img:"" }],
