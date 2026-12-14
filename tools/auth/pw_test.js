@@ -1,4 +1,4 @@
-/* Kiểm tra đăng nhập email + mật khẩu (v36.5) với backend giả lập.
+/* Kiểm tra đăng nhập email + mã 6 số (v40.4: bỏ mật khẩu) với backend giả lập.
    Chạy: NODE_PATH=$(npm root -g) node tools/auth/pw_test.js [--en] [--mobile] [--shots <thư mục>] */
 const { chromium } = require("playwright"); const path=require("path"); const fs=require("fs");
 const A=process.argv.slice(2), EN=A.includes("--en"), MOB=A.includes("--mobile"), SHOTS=(A[A.indexOf("--shots")+1]&&A.includes("--shots"))?A[A.indexOf("--shots")+1]:"";
@@ -32,50 +32,22 @@ let ok=0, bad=0; const chk=(c,m)=>{ if(c){ ok++; console.log("✓ "+m); } else {
   const shot=async n=>{ if(SHOTS){ fs.mkdirSync(SHOTS,{recursive:true}); await p.screenshot({path:path.join(SHOTS,"pw_"+(EN?"en_":"")+(MOB?"m_":"")+n+".png")}); } };
   await p.addInitScript(()=>{ try{ sessionStorage.setItem("mmh_wm_seen","1"); }catch(_){} });
   await p.goto(URLX); await p.waitForTimeout(2500);
-  chk(await p.isVisible("#au-email") && await p.isVisible("#au-pw"), "Màn đầu: ô email + mật khẩu");
-  chk(await p.$eval("#au-pw",e=>e.autocomplete)==="current-password" && await p.$eval("#au-email",e=>e.autocomplete)==="username", "autocomplete username / current-password (trình duyệt nhớ mật khẩu)");
-  chk(!(await p.$(".au-legacy")), "Không còn link 'Dùng mật khẩu như trước'");
+  chk(await p.isVisible("#au-email") && !(await p.$("#au-pw")), "Màn đầu: chỉ ô email (không còn mật khẩu)");
+  chk(await p.$eval("#au-email",e=>e.autocomplete)==="username", "Ô email autocomplete=username");
   await p.fill("#au-email", EMAIL); await shot("1_gate");
-  /* chưa có mật khẩu: nhập mật khẩu bất kỳ ⇒ NOPW ⇒ tự gửi mã */
-  await p.fill("#au-pw","abc12345"); await p.click(".au-btn"); await p.waitForTimeout(800);
-  chk(await p.isVisible("#au-code"), "Chưa có mật khẩu ⇒ tự chuyển sang nhập mã email");
-  await p.fill("#au-code","123456"); await p.waitForTimeout(800);
-  chk(await p.isVisible("#au-n1") && await p.isVisible("#au-n2"), "Nhập mã xong ⇒ bước Tạo mật khẩu");
-  chk(await p.$eval("#au-n1",e=>e.autocomplete)==="new-password", "Ô mật khẩu mới autocomplete=new-password");
-  await shot("2_create");
-  await p.fill("#au-n1","short"); await p.fill("#au-n2","short"); await p.click(".au-btn"); await p.waitForTimeout(200);
-  chk(/8/.test(await p.textContent(".au-err")), "Mật khẩu ngắn ⇒ báo lỗi");
-  await p.fill("#au-n1","Matkhau@2026"); await p.fill("#au-n2","Matkhau@2026"); await p.click(".au-btn");
-  await p.waitForTimeout(3500);
-  chk(DB.pw==="Matkhau@2026", "Mật khẩu gửi lên máy chủ (rhAuthPwSet)");
-  chk(await p.evaluate(()=>!!(window.S&&S.user&&S.user.pic)), "Vào CRM sau khi tạo mật khẩu");
-  /* đăng xuất qua menu tên (bấm 2 lần) */
+  await p.click(".au-btn"); await p.waitForTimeout(800);
+  chk(await p.isVisible("#au-code"), "Gửi mã ⇒ ô nhập mã 6 số");
+  chk(/(Đổi email|Change email)/.test(await p.textContent("#picGrid")), "Có link Đổi email (không còn 'Đăng nhập bằng mật khẩu')");
+  await p.fill("#au-code","123456"); await p.waitForTimeout(3500);
+  chk(!(await p.$("#au-n1")), "Nhập mã xong ⇒ KHÔNG hỏi tạo mật khẩu");
+  chk(await p.evaluate(()=>!!(window.S&&S.user&&S.user.pic)), "Vào CRM ngay sau khi nhập mã");
+  chk(!DB.calls.some(c=>/rhAuthPw/.test(c)), "Không gọi lệnh mật khẩu nào");
   await p.evaluate(()=>{ document.querySelectorAll("#upd,#dl,#kpn").forEach(e=>e.classList.remove("show")); window.__tourClean&&__tourClean(); const w=document.getElementById("wm"); if(w) w.remove(); });
+  await p.waitForTimeout(1200);
+  chk(!(await p.isVisible("#au-pwn")), "Không có dải mời tạo mật khẩu");
   await p.click("#btnUser"); await p.waitForTimeout(300);
-  chk(await p.isVisible("#au-um"), "Bấm tên ⇒ menu tài khoản");
-  chk(/(Đổi mật khẩu|Change password)/.test(await p.textContent("#au-um")), "Menu có Đổi mật khẩu (đã có mật khẩu)");
+  chk(await p.isVisible("#au-um") && !/(mật khẩu|password)/i.test(await p.textContent("#au-um")), "Menu tên: không còn mục mật khẩu");
   await shot("3_menu");
-  await p.click('#au-um [data-um="pw"]'); await p.waitForTimeout(300);
-  chk(await p.isVisible("#au-ov.show #au-n1"), "Hộp Đổi mật khẩu mở");
-  await shot("4_change");
-  await p.click("#au-ov .au-x");
-  await p.click("#btnUser"); await p.click('#au-um [data-um="out"]'); await p.click('#au-um [data-um="out2"]');
-  await p.waitForTimeout(2500);
-  chk(await p.isVisible("#au-pw"), "Đăng xuất ⇒ về màn đăng nhập");
-  /* trình duyệt mới: email + mật khẩu */
-  await p.fill("#au-email", EMAIL); await p.fill("#au-pw","sai-mat-khau"); await p.click(".au-btn"); await p.waitForTimeout(700);
-  chk(/(chưa đúng|incorrect|not correct)/i.test(await p.textContent(".au-err")), "Sai mật khẩu ⇒ báo lỗi");
-  await p.fill("#au-pw","Matkhau@2026"); await p.click(".au-btn"); await p.waitForTimeout(3500);
-  chk(await p.evaluate(()=>!!(window.S&&S.user&&S.user.pic)), "Đăng nhập bằng email + mật khẩu ⇒ vào CRM");
-  chk(DB.pwInUrl===0, "Mật khẩu KHÔNG nằm trên URL (chỉ gửi POST)");
-  if(EN){
-    await p.evaluate(()=>{ localStorage.removeItem("mmh_tk"); localStorage.removeItem("mmh_pic"); }); await p.reload(); await p.waitForTimeout(2500);
-    const vi=await p.evaluate(()=>{ const out=[]; const w=document.createTreeWalker(document.getElementById("login")||document.body,NodeFilter.SHOW_TEXT); let n; while(n=w.nextNode()){ const t=n.nodeValue.trim(); if(t && /[àáảãạăằắẳẵặâầấẩẫậđèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵ]/i.test(t) && n.parentElement.offsetParent) out.push(t); } return out; });
-    chk(!vi.length, "Màn đăng nhập tiếng Anh: không còn chữ Việt "+(vi.length?JSON.stringify(vi.slice(0,6)):""));
-    await shot("5_gate_en");
-  }
-  console.log("Lệnh:", DB.calls.filter(c=>/rhAuth/.test(c)).join(", "));
-  if(errs.length) console.log("Lỗi JS:", errs.slice(0,5));
-  console.log(bad?("Có "+bad+" mục lỗi."):"Đăng nhập mật khẩu: mọi kiểm tra đều đạt.");
-  await b.close(); process.exit(bad?1:0);
+  chk(!errs.length, "Không lỗi trang"+(errs.length?": "+errs.join(" | "):""));
+  console.log(ok+" đạt, "+bad+" lỗi"); await b.close(); process.exit(bad?1:0);
 })();

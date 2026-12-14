@@ -438,3 +438,5 @@ Kiến trúc & quy ước giống MMH Report Hub (repo `ManiMedicalHanoi/MMH-Rep
   "MMH CRM · Tổng hợp đi địa bàn"). Sales xem bản của mình (máy chủ bỏ mục "Việc quản lý nên làm"); người nhận email / HOD / Giám đốc / Admin xem cả nhóm. Link `#vb`.
   Bot gửi 16:00 thứ Bảy: mmh-backend `tools/visit/bot.py` + workflow `visit-bot.yml` (Claude viết nhận định từng PIC, mỗi nhóm 1 email / kỳ từ mmh.notify; `tools/visit/config.json` "live" false ⇒ chỉ gửi bản xem trước cho Giang).
   Tour `chuacapnhat` + `tonghop`. Kiểm thử: `NODE_PATH=$(npm root -g) node tools/t402.js [--mobile] [--pic Phuong] [--shots <thư mục>]`.
+- **v40.4 (14/12/2026, người dùng: "bỏ lằng nhằng set mật khẩu, mỗi máy chỉ nhập code 6 số 1 lần, sau tự nhớ")**: màn đăng nhập (khối AUTH ▸ `form()`) chỉ còn email ⇒ **Gửi mã đăng nhập** ⇒ mã 6 số; bỏ ô mật khẩu, tự đăng nhập bằng mật khẩu đã lưu,
+  bước "Tạo mật khẩu", dải mời `#au-pwn` (`pwNudge` trả về ngay), mục đổi mật khẩu ở menu tên. Máy chủ Training Hub cấp phiên **365 ngày** (`RH_AUTH.TOKEN_DAYS`), `AUTH.renew` vẫn tự gia hạn. Kiểm thử: `tools/auth/pw_test.js [--en]` (luồng mã 6 số).
