@@ -4039,7 +4039,7 @@ function buildNav(){
     if(t.grp!==lastGrp){ h+='<div class="grp">'+t.grp+'</div>'; lastGrp=t.grp; }
     h+='<button class="nvi" data-t="'+t.id+'" onclick="go(\''+t.id+'\')"><span class="ic">'+t.ic+'</span><span class="lb">'+t.lb+'</span></button>';
   });
-  h+='<div style="flex:1"></div><div style="padding:10px;font-size:10.5px;color:var(--mute);line-height:1.5">MMH CRM v40.3<br>'+
+  h+='<div style="flex:1"></div><div style="padding:10px;font-size:10.5px;color:var(--mute);line-height:1.5">MMH CRM v40.4<br>'+
      (isMgmt()?'<a href="'+DRIVE_FOLDER+'" target="_blank">📁 Folder ảnh Drive</a>':"")+'</div>';
   $("side").innerHTML=h;
   /* ⭐ v4.5 — thanh dưới trượt ngang, đủ mọi mục, bỏ nút "Thêm" */
@@ -19722,16 +19722,11 @@ function form(host, opt){
       +'<form class="au-f" data-f="pw" autocomplete="on" novalidate>'
       +'<label class="au-l" for="au-email">Email công ty</label>'
       +'<input class="au-in" id="au-email" name="username" type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="ten@manimedicalhanoi.com" value="'+escH(st.email)+'">'
-      +'<label class="au-l au-l2" for="au-pw">Mật khẩu</label>'
-      +'<div class="au-pww"><input class="au-in au-pw" id="au-pw" name="password" type="password" autocomplete="current-password" placeholder="Mật khẩu"><button type="button" class="au-eye" data-act="eye" title="Hiện / ẩn mật khẩu" aria-label="Hiện / ẩn mật khẩu">'+EYE+'</button></div>'
-      +'<button type="submit" class="au-btn" data-l="Đăng nhập">Đăng nhập</button></form><div class="au-err"></div>'
-      +'<div class="au-links au-lk2"><span class="au-q">Lần đầu hoặc quên mật khẩu?</span><button type="button" class="au-link" data-act="code">Nhận mã qua email</button></div>'
-      +'<div class="au-note">Dùng email @manimedicalhanoi.com hoặc @mani.inc.</div></div>';
-    $q("form").addEventListener("submit",function(e){ e.preventDefault(); loginPw(); });
-    $q('[data-act="code"]').onclick=function(){ send(false); };
-    eye();
-    var i=$q(st.email?"#au-pw":"#au-email"); setTimeout(function(){ try{ i.focus(); }catch(_){} }, 60);
-    if(opt.gate) autoLogin();
+      +'<button type="submit" class="au-btn" data-l="Gửi mã đăng nhập">Gửi mã đăng nhập</button></form><div class="au-err"></div>'
+      +'<div class="au-note">Mã 6 số gửi về email công ty (@manimedicalhanoi.com hoặc @mani.inc). Mỗi máy chỉ nhập mã 1 lần, sau đó tự nhớ.</div></div>';
+    /* v40.4 (14/12/2026, người dùng): bỏ mật khẩu — email ⇒ mã 6 số, mỗi máy 1 lần, phiên nhớ 365 ngày + tự gia hạn */
+    $q("form").addEventListener("submit",function(e){ e.preventDefault(); send(false); });
+    var i=$q("#au-email"); setTimeout(function(){ try{ i.focus(); if(st.email) i.select(); }catch(_){} }, 60);
   }
   function loginPw(){
     if(st.busy) return;
@@ -19770,7 +19765,7 @@ function form(host, opt){
       +'<div class="au-s">Mã vừa gửi tới <b>'+escH(st.email)+'</b>, có hiệu lực 10 phút.</div>'
       +'<form class="au-f" data-f="code" novalidate><input class="au-in au-code" id="au-code" name="otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="······" aria-label="Mã 6 số">'
       +'<button type="submit" class="au-btn" data-l="Tiếp tục">Tiếp tục</button></form><div class="au-err"></div>'
-      +'<div class="au-links"><button type="button" class="au-link" data-act="resend"></button><span style="color:#C5CED8">·</span><button type="button" class="au-link" data-act="back">Đăng nhập bằng mật khẩu</button></div>'
+      +'<div class="au-links"><button type="button" class="au-link" data-act="resend"></button><span style="color:#C5CED8">·</span><button type="button" class="au-link" data-act="back">Đổi email</button></div>'
       +'<div class="au-note">Không thấy email? Xem thêm thư mục <b>Junk / Spam</b>. Người gửi: MMH Report.</div></div>';
     var c=$q("#au-code");
     c.addEventListener("input",function(){ var v=c.value.replace(/\D/g,"").slice(0,6); if(c.value!==v) c.value=v; err(""); if(v.length===6 && !st.busy) verify(); });
@@ -19805,10 +19800,7 @@ function form(host, opt){
       if(d && d.ok && d.token && d.user){
         st.d=d; st.pic=okPic(d); if(!st.pic) return;
         clearInterval(st.timer); AUTH.save(d);
-        if(d.hasPw===false || (d.hasPw==null && !hasPw(st.email))){ setHasPw(false, st.email); drawSet(); return; }   /* ⭐ chưa có mật khẩu ⇒ tạo luôn */
-        setHasPw(true, st.email);
-        if(opt.forgot){ drawSet(); return; }                    /* quên mật khẩu ⇒ đặt lại (phiên vừa xác thực bằng mã ⇒ không cần mật khẩu cũ) */
-        finish(); return;
+        finish(); return;                                       /* v40.4: không mời tạo mật khẩu nữa */
       }
       bz(false); err(escH((d&&d.error)||"Mã chưa đúng."));
       if(d && d.code==="EXPIRED"){ st.wait=0; tick(); }
@@ -19878,7 +19870,6 @@ function hookUserBtn(){
     var u=AUTH.user()||{}, pic=(S.user&&S.user.pic)||u.pic||"", r=b.getBoundingClientRect();
     UMN=document.createElement("div"); UMN.id="au-um"; UMN.setAttribute("role","menu");
     UMN.innerHTML='<div class="au-umh"><b>'+escH(pic)+'</b><span>'+escH(u.email||"")+'</span></div>'
-      +(AUTH.tk()?'<button type="button" role="menuitem" data-um="pw">'+(hasPw()?"Đổi mật khẩu":"Đặt mật khẩu đăng nhập")+'</button>':'')
       +'<button type="button" role="menuitem" data-um="out">Đăng xuất</button>';
     document.body.appendChild(UMN);
     UMN.style.top=(r.bottom+6)+"px"; UMN.style.left=Math.max(8, Math.min(window.innerWidth-UMN.offsetWidth-8, r.right-UMN.offsetWidth))+"px";
@@ -19985,6 +19976,7 @@ function nudge(on){
 }
 /* ⭐ v36.5 — đã đăng nhập bằng mã nhưng chưa có mật khẩu ⇒ mời tạo 1 lần (Để sau ⇒ 7 ngày) */
 function pwNudge(){
+  return;   /* v40.4: bỏ mời tạo mật khẩu */
   try{ if(Date.now()-(+lsG("tm_pw_later")||0) < 7*864e5) return; }catch(_){}
   if(window.__CRM_TEST || window.__CRM_TF || window.__CRM_SB || $("au-pwn")) return;
   var n=document.createElement("div"); n.id="au-pwn"; n.setAttribute("role","status");
@@ -21027,7 +21019,7 @@ window.QS2={ open:qsOpen };
 </script>
 
 <!-- ⭐ v30.3 — THÔNG BÁO CẬP NHẬT (chép từ Report Hub): dữ liệu updates/notes.js · tự hiện 7 ngày · nút "Có gì mới" trên thanh trên cùng -->
-<script src="updates/notes.js?v=40.3"></script>
+<script src="updates/notes.js?v=40.4"></script>
 <style id="upd-css">
 #upd,#upd-zoom{--t-pri:var(--blue);--t-pri2:var(--blue-d);--t-ink:var(--navy);--t-soft:var(--pale);--t-line:var(--lb2);--t-bg:#F6F8FA;--mmh-blue:var(--blue);--mmh-navy:var(--navy)}
 
@@ -22553,7 +22545,8 @@ var A={
   "Dùng chung tài khoản với MMH Report Hub, Tender Map, Training Hub.":"Same account as MMH Report Hub, Tender Map and Training Hub.",
   "Mật khẩu":"Password", "Lần đầu hoặc quên mật khẩu?":"First time or forgot your password?", "Nhận mã qua email":"Get a code by email",
   "Hiện / ẩn mật khẩu":"Show / hide password", "Đang đăng nhập…":"Signing in…", "Đang tự đăng nhập…":"Signing you in automatically…",
-  "Tiếp tục":"Continue", "Đăng nhập bằng mật khẩu":"Sign in with password", "Tạo mật khẩu đăng nhập":"Create a sign-in password",
+  "Tiếp tục":"Continue", "Đăng nhập bằng mật khẩu":"Sign in with password", "Gửi mã đăng nhập":"Send sign-in code", "Đổi email":"Change email",
+  "Mã 6 số gửi về email công ty (@manimedicalhanoi.com hoặc @mani.inc). Mỗi máy chỉ nhập mã 1 lần, sau đó tự nhớ.":"A 6-digit code is sent to your company email (@manimedicalhanoi.com or @mani.inc). Enter it once on each device; after that the device remembers you.", "Tạo mật khẩu đăng nhập":"Create a sign-in password",
   "Lần sau chỉ cần":"Next time you only need your", "email + mật khẩu":"email + password",
   "; trình duyệt / app nhớ giúp, không phải chờ mã qua email. Dùng chung cho Report Hub, Tender Map.":"; your browser / app remembers it, no more waiting for an email code. Same password for Report Hub and Tender Map.",
   "Tài khoản:":"Account:", "Mật khẩu mới":"New password", "(ít nhất 8 ký tự)":"(at least 8 characters)", "Nhập lại mật khẩu":"Re-enter the password",
@@ -25215,7 +25208,7 @@ window.RHN_CFG={ url:window.TRAINING_HUB_API, key:(typeof TRN_KEY!=="undefined"?
 <script src="rhnotify/rhnotify.js?v=1.2"></script>
 <script src="testflow/testflow.js?v=1.0"></script>
 <script src="tour/tour.js?v=1.1"></script>
-<script src="tour/tours.js?v=40.3"></script>
+<script src="tour/tours.js?v=40.4"></script>
 <script id="v319-i18n">
 /* v31.9 — bổ sung bản dịch EN (nhóm Thái): ô chọn account "N kết quả" */
 (function(){ try{ if(typeof RULES_EN!=="undefined" && RULES_EN.unshift){

@@ -7,6 +7,15 @@
 function E(u){ u.en={ title:u.title, items:u.items.map(function(i){ return { title:i.title, text:i.text }; }) }; return u; }
 window.MMH_UPDATES = [
   E({
+    id:"2026-12-14-v40.4", version:"v40.4", date:"2026-12-14",
+    title:"Sign in with an email code only",
+    summary:"No more passwords: enter your company email, type the 6-digit code from the email once on each device, and the device remembers you.",
+    items:[
+      { type:"imp", icon:"✓", title:"One code per device", text:"The sign-in screen now asks only for your email and sends a 6-digit code. After you enter it, this device stays signed in (renewed automatically while you use the CRM). Report Hub, Tender Map and Tender Result on the same browser share the sign-in." },
+      { type:"imp", icon:"✓", title:"No password prompts", text:"The \"Create a sign-in password\" prompt and the password item in your name menu are removed." }
+    ]
+  }),
+  E({
     id:"2026-12-11-v40.3", version:"v40.3", date:"2026-12-11",
     title:"New accounts: impact and estimated sales",
     summary:"New-account / new-SKU cases now record the channel, quantities, estimated MMH sales for the fiscal year, context, activities, key stakeholder and key success factor.",
