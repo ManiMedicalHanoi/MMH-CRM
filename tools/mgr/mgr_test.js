@@ -1,4 +1,4 @@
-/* Kiểm thử Trợ lý quản lý (manager/, CRM v37.6) với backend giả lập — dữ liệu GIẢ.
+/* Kiểm thử Trợ lý quản lý (manager/, CRM v37.6; đăng nhập mã 6 số từ v40.5) với backend giả lập — dữ liệu GIẢ.
    Chạy (ở thư mục repo): python3 -m http.server 8790 &  rồi  NODE_PATH=$(npm root -g) node tools/mgr/mgr_test.js [--shots <thư mục>] [--en]
    Thoát mã 1 nếu có lỗi JS / kiểm tra hỏng. */
 const { chromium } = require("playwright"); const fs = require("fs"), path = require("path");
@@ -61,7 +61,10 @@ async function page(b, opt){
   }, [opt.user || null, opt.lang || "", opt.voice || ""]);
   await p.route(/script\.google\.com/, r => { const u = new URL(r.request().url()), k = teamOf(u.pathname), cb = u.searchParams.get("callback");
     let a = u.searchParams.get("action"), body = null;
-    if (k === "hub"){ const pd = r.request().postData() || ""; if (/rhAuthPw/.test(pd)) body = { ok: true, token: "tok2.sig", exp: Date.now() + 864e5, user: { pic: "Tuyen", level: "hod", admin: false } }; else body = { ok: true }; }
+    if (k === "hub"){ const pd = r.request().postData() || ""; if (/rhAuthPw/.test(pd + a)) p._pw = (p._pw || 0) + 1;
+      if (a === "rhAuthStart") body = { ok: true, gap: 45 };
+      else if (a === "rhAuthVerify") body = u.searchParams.get("code") === "123456" ? { ok: true, token: "tok2.sig", exp: Date.now() + 365 * 864e5, user: { pic: "Tuyen", level: "hod", admin: false }, hasPw: false } : { ok: false, error: "Mã chưa đúng." };
+      else body = { ok: true }; }
     else body = reply(k, a, u);
     r.fulfill({ status: 200, headers: { "access-control-allow-origin": "*" }, contentType: cb ? "application/javascript" : "application/json", body: cb ? cb + "(" + JSON.stringify(body) + ");" : JSON.stringify(body) }); });
   await p.goto(BASE); return p;
@@ -124,11 +127,21 @@ const shot = async (p, f) => { if (SHOTS){ fs.mkdirSync(SHOTS, { recursive: true
   p = await page(b, { user: { pic: "Phuong", level: "pic" } }); await p.waitForSelector(".mg-login");
   check("Phuong (sales) không vào được", /(chưa có quyền|no access)/.test(await p.innerText(".mg-login")));
   await p.context().close();
-  /* 5. Chưa đăng nhập ⇒ đăng nhập mật khẩu */
+  /* 5. Chưa đăng nhập ⇒ email ⇒ mã 6 số (v1.1: không còn mật khẩu) */
   p = await page(b, {}); await p.waitForSelector("#lg-f");
-  await p.fill("#lg-e", "manager.test"); await p.fill("#lg-p", "12345678"); await p.click("#lg-f button[type=submit]");
+  check("màn đăng nhập không có ô mật khẩu", !(await p.$("input[type=password]")));
+  await shot(p, "8_login_email.png");
+  await p.fill("#lg-e", "manager.test"); await p.click("#lg-f button[type=submit]");
+  await p.waitForSelector("#lg-c", { timeout: 15000 });
+  check("bước mã có Gửi lại mã + Đổi email", /(Gửi lại mã|Resend code)/.test(await p.innerText("#lg-re")) && await p.isVisible("#lg-back"));
+  await shot(p, "9_login_code.png");
+  await p.fill("#lg-c", "111111"); await p.waitForTimeout(500);
+  check("mã sai ⇒ báo lỗi, ở lại bước mã", /Mã chưa đúng/.test(await p.innerText("#lg-m")) && await p.isVisible("#lg-c"));
+  await p.fill("#lg-c", "123456");
   await p.waitForSelector(".mg-menu", { timeout: 15000 });
-  check("đăng nhập mật khẩu ⇒ Tuyen thấy 3 nhóm VN", (await p.evaluate(() => MGR.state().scope.length)) === 3);
+  check("đăng nhập mã 6 số ⇒ Tuyen thấy 3 nhóm VN", (await p.evaluate(() => MGR.state().scope.length)) === 3);
+  check("phiên lưu 365 ngày, không gọi rhAuthPw", !p._pw && (await p.evaluate(() => JSON.parse(localStorage.mmh_tk).exp - Date.now())) > 300 * 864e5);
+  check("không lỗi JS (đăng nhập)", !p._errs.length, p._errs.join(" | "));
   await p.context().close();
   /* 6. Điện thoại */
   p = await page(b, { user: { pic: "Nguyen Ha", level: "director" }, mobile: true, lang: A.includes("--en") ? "en" : "vi" }); await p.waitForSelector(".mg-menu");

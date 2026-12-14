@@ -2,12 +2,12 @@
    Trang riêng cho quản lý (manager/) — hỏi bằng GIỌNG NÓI · GÕ · BẤM CHỌN, trả lời bằng chữ + bảng gọn trên màn hình.
    · Miễn phí, không token / API key: nhận giọng nói bằng trình duyệt (Web Speech API, vi-VN / en-US); câu hỏi hiểu bằng từ khoá + mẫu câu (parse);
      số liệu tính trên máy từ backend CRM sẵn có — chỉ ĐỌC: visitFeed · tfTrips · orderPending (all=1) · ordList (Dental Thái) · naList · rpStatus.
-   · Đăng nhập dùng chung phiên CRM (localStorage mmh_tk, cùng trang github.io); chưa có ⇒ email + mật khẩu / mã email (Training Hub rhAuth*).
+   · Đăng nhập dùng chung phiên CRM (localStorage mmh_tk, cùng trang github.io); chưa có ⇒ email công ty + mã 6 số (Training Hub rhAuthStart / rhAuthVerify; v1.1 bỏ mật khẩu).
    · Phạm vi xem: manager/scope.js (MGR_SCOPE). Nhóm Thái ⇒ giao diện tiếng Anh mặc định (nút VI / EN).
    API test: window.MGR = { ask(text), parse(text), data(), state(), load(force) } */
 (function(){
 "use strict";
-var VER = "1.0";
+var VER = "1.1";
 var HUB = "https://script.google.com/macros/s/AKfycbwsX4cQEoH4LNlmcNfe8qWIM9K6EiDEXy7PjhP9bHY2citL6xHn5L1unsAlQJHyL9EP/exec";
 /* backend CRM từng nhóm — GIỐNG TEAMS trong index.html (đổi URL ở đó thì đổi cả ở đây) */
 var TEAMS = {
@@ -607,36 +607,66 @@ function mic(){
   try{ r.start(); }catch(_){ REC=null; b.classList.remove("on"); }
 }
 
-/* ───────── ĐĂNG NHẬP (email + mật khẩu / mã 6 số — Training Hub, như CRM) ───────── */
-function hubPost(action, params){
-  return fetch(HUB, { method:"POST", body:new URLSearchParams(Object.assign({ action:action }, params||{})), redirect:"follow", credentials:"omit" }).then(function(r){ return r.json(); });
-}
+/* ───────── ĐĂNG NHẬP (v1.1, 14/12/2026): email công ty ⇒ mã 6 số (Training Hub rhAuthStart / rhAuthVerify), như CRM v40.4.
+   Bỏ mật khẩu: mỗi máy nhập mã 1 lần, phiên mmh_tk 365 ngày dùng chung CRM / Report Hub. ───────── */
 function hubGet(action, params){ return jsonp(HUB+"?"+qs(Object.assign({ action:action }, params||{})), 30000); }
 function login(){
-  var st={ email:lsG("mmh_last_email")||"", step:"pw" };
-  function draw(msg){
-    document.body.innerHTML='<div id="mg" class="lg"><div class="mg-login"><img src="../media/app/icon-192.png" alt="" onerror="this.style.display=\'none\'"><h1>'+E(L("Trợ lý quản lý","Manager assistant"))+'</h1>'+
+  var st={ email:lsG("mmh_last_email")||"", step:"email", wait:0, timer:null, busy:false };
+  var OKMAIL=/^[a-z0-9._%+\-]+@(mani\.inc|manimedicalhanoi\.com)$/;
+  function msg(t){ var m=$("lg-m"); if(m) m.textContent=t||""; }
+  function head(){ return '<div id="mg" class="lg"><div class="mg-login"><img src="../media/app/icon-192.png" alt="" onerror="this.style.display=\'none\'"><h1>'+E(L("Trợ lý quản lý","Manager assistant"))+'</h1>'; }
+  function drawEmail(m){
+    st.step="email"; clearInterval(st.timer);
+    document.body.innerHTML=head()+
       '<p>'+E(L("Đăng nhập bằng tài khoản CRM (email công ty).","Sign in with your CRM account (company email)."))+'</p>'+
-      '<form id="lg-f"><label>Email<input id="lg-e" type="text" inputmode="email" autocapitalize="off" spellcheck="false" autocomplete="username" value="'+E(st.email)+'"></label>'+
-      (st.step==="pw"?'<label>'+E(L("Mật khẩu","Password"))+'<input id="lg-p" type="password" autocomplete="current-password"></label>'
-        :'<label>'+E(L("Mã 6 số trong email","6-digit code from the email"))+'<input id="lg-c" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></label>')+
-      '<button type="submit" class="mg-pri">'+E(st.step==="pw"?L("Đăng nhập","Sign in"):L("Xác nhận","Confirm"))+'</button>'+
-      '<button type="button" class="mg-lnk" id="lg-alt">'+E(st.step==="pw"?L("Nhận mã qua email","Email me a code"):L("Dùng mật khẩu","Use password"))+'</button>'+
-      '<p class="mg-err" id="lg-m">'+(msg||"")+'</p></form></div></div>';
-    $("lg-alt").onclick=function(){ st.email=$("lg-e").value.trim().toLowerCase(); if(st.step==="pw") code(); else { st.step="pw"; draw(""); } };
-    $("lg-f").onsubmit=function(e){ e.preventDefault(); st.email=$("lg-e").value.trim().toLowerCase(); if(st.email && st.email.indexOf("@")<0) st.email+="@manimedicalhanoi.com";
-      lsS("mmh_last_email", st.email); var m=$("lg-m"); m.textContent=L("Đang kiểm tra…","Checking…");
-      var pr=st.step==="pw" ? hubPost("rhAuthPw", { email:st.email, pw:$("lg-p").value }) : hubGet("rhAuthVerify", { email:st.email, code:$("lg-c").value.trim() });
-      pr.then(function(d){ if(d && d.ok && d.token && d.user){ lsS("mmh_tk", JSON.stringify({ tk:d.token, exp:d.exp, user:d.user, at:Date.now() })); start(); return; }
-        if(d && d.code==="NOPW"){ code(); return; } m.textContent=(d&&d.error)||L("Chưa đăng nhập được.","Could not sign in."); }, function(){ m.textContent=L("Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.","Cannot reach the server. Check the network and try again."); }); };
+      '<form id="lg-f" novalidate><label>Email<input id="lg-e" type="text" inputmode="email" autocapitalize="off" spellcheck="false" autocomplete="username" value="'+E(st.email)+'"></label>'+
+      '<span class="mg-note">'+E(L("Mã 6 số gửi về email công ty. Mỗi máy chỉ nhập mã 1 lần, sau đó tự nhớ.","A 6-digit code is sent to your company email. Enter it once on each device; after that the device remembers you."))+'</span>'+
+      '<button type="submit" class="mg-pri" id="lg-go">'+E(L("Gửi mã đăng nhập","Send sign-in code"))+'</button>'+
+      '<p class="mg-err" id="lg-m">'+E(m||"")+'</p></form></div></div>';
+    $("lg-f").onsubmit=function(e){ e.preventDefault(); send(false); };
+    try{ $("lg-e").focus(); }catch(_){}
   }
-  function code(){
-    if(!st.email){ draw(E(L("Nhập email trước.","Enter your email first."))); return; }
-    st.step="code"; draw(E(L("Đang gửi mã…","Sending the code…")));
-    hubGet("rhAuthStart", { email:st.email }).then(function(d){ var m=$("lg-m"); if(m) m.textContent=d&&d.ok?L("Đã gửi mã tới "+st.email+".","A code was sent to "+st.email+"."):((d&&d.error)||L("Chưa gửi được mã.","Could not send the code.")); },
-      function(){ var m=$("lg-m"); if(m) m.textContent=L("Không kết nối được máy chủ.","Cannot reach the server."); });
+  function drawCode(m){
+    st.step="code";
+    document.body.innerHTML=head()+
+      '<p>'+E(L("Mã 6 số đã gửi tới "+st.email+", có hiệu lực 10 phút.","A 6-digit code was sent to "+st.email+". It is valid for 10 minutes."))+'</p>'+
+      '<form id="lg-f" novalidate><label>'+E(L("Mã 6 số trong email","6-digit code from the email"))+'<input id="lg-c" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></label>'+
+      '<button type="submit" class="mg-pri" id="lg-go">'+E(L("Xác nhận","Confirm"))+'</button>'+
+      '<div class="mg-lnks"><button type="button" class="mg-lnk" id="lg-re"></button><button type="button" class="mg-lnk" id="lg-back">'+E(L("Đổi email","Change email"))+'</button></div>'+
+      '<p class="mg-err" id="lg-m">'+E(m||"")+'</p></form></div></div>';
+    var c=$("lg-c");
+    c.oninput=function(){ var v=c.value.replace(/\D/g,"").slice(0,6); if(c.value!==v) c.value=v; if(v.length===6 && !st.busy) verify(); };
+    $("lg-f").onsubmit=function(e){ e.preventDefault(); verify(); };
+    $("lg-back").onclick=function(){ drawEmail(""); };
+    $("lg-re").onclick=function(){ if(st.wait<=0) send(true); };
+    tick(); clearInterval(st.timer); st.timer=setInterval(tick,1000);
+    try{ c.focus(); }catch(_){}
   }
-  draw("");
+  function tick(){ var b=$("lg-re"); if(!b){ clearInterval(st.timer); return; } if(st.wait>0) st.wait--; b.disabled=st.wait>0; b.textContent=st.wait>0?L("Gửi lại mã ("+st.wait+"s)","Resend code ("+st.wait+"s)"):L("Gửi lại mã","Resend code"); }
+  function send(again){
+    if(st.busy) return;
+    var i=$("lg-e"); if(i){ st.email=i.value.trim().toLowerCase().replace(/\s+/g,""); if(st.email && st.email.indexOf("@")<0) st.email+="@manimedicalhanoi.com"; }
+    if(!OKMAIL.test(st.email)){ msg(L("Nhập email công ty: …@manimedicalhanoi.com hoặc …@mani.inc","Enter your company email: …@manimedicalhanoi.com or …@mani.inc")); return; }
+    lsS("mmh_last_email", st.email); st.busy=true; msg(L("Đang gửi mã…","Sending the code…"));
+    hubGet("rhAuthStart", { email:st.email }).then(function(d){
+      st.busy=false;
+      if(d && (d.ok || d.code==="WAIT")){ st.wait=d.ok?(d.gap||45):(d.wait||45); drawCode(d.ok?(again?L("Đã gửi mã mới.","A new code was sent."):""):(d.error||"")); return; }
+      msg((d&&d.error)||L("Chưa gửi được mã.","Could not send the code."));
+    }, function(){ st.busy=false; msg(L("Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.","Cannot reach the server. Check the network and try again.")); });
+  }
+  function verify(){
+    if(st.busy) return;
+    var c=$("lg-c"), code=c?c.value.replace(/\D/g,""):"";
+    if(code.length!==6){ msg(L("Vui lòng nhập đủ 6 số.","Please enter all 6 digits.")); return; }
+    st.busy=true; msg(L("Đang kiểm tra…","Checking…"));
+    hubGet("rhAuthVerify", { email:st.email, code:code }).then(function(d){
+      st.busy=false;
+      if(d && d.ok && d.token && d.user){ clearInterval(st.timer); lsS("mmh_tk", JSON.stringify({ tk:d.token, exp:d.exp, user:d.user, at:Date.now() })); start(); return; }
+      msg((d&&d.error)||L("Mã chưa đúng.","The code is not correct.")); if(c){ c.value=""; try{ c.focus(); }catch(_){} }
+      if(d && d.code==="EXPIRED"){ st.wait=0; tick(); }
+    }, function(){ st.busy=false; msg(L("Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.","Cannot reach the server. Check the network and try again.")); });
+  }
+  drawEmail("");
 }
 function denied(){
   document.body.innerHTML='<div id="mg" class="lg"><div class="mg-login"><h1>'+E(L("Trợ lý quản lý","Manager assistant"))+'</h1><p>'+
