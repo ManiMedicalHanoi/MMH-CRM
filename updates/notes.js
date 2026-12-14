@@ -7,6 +7,14 @@
 function E(u){ u.en={ title:u.title, items:u.items.map(function(i){ return { title:i.title, text:i.text }; }) }; return u; }
 window.MMH_UPDATES = [
   E({
+    id:"2026-12-14-v40.5", version:"v40.5", date:"2026-12-14",
+    title:"Manager assistant: sign in with an email code",
+    summary:"The Manager assistant page now signs in the same way as the CRM: company email, then the 6-digit code from the email, once on each device.",
+    items:[
+      { type:"imp", icon:"✓", title:"No password on the Manager assistant", text:"Enter your company email, tap <b>Send sign-in code</b> and type the 6-digit code. The device remembers you; if you are already signed in to the CRM on this browser, the page opens directly." }
+    ]
+  }),
+  E({
     id:"2026-12-14-v40.4", version:"v40.4", date:"2026-12-14",
     title:"Sign in with an email code only",
     summary:"No more passwords: enter your company email, type the 6-digit code from the email once on each device, and the device remembers you.",

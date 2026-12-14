@@ -440,3 +440,5 @@ Kiến trúc & quy ước giống MMH Report Hub (repo `ManiMedicalHanoi/MMH-Rep
   Tour `chuacapnhat` + `tonghop`. Kiểm thử: `NODE_PATH=$(npm root -g) node tools/t402.js [--mobile] [--pic Phuong] [--shots <thư mục>]`.
 - **v40.4 (14/12/2026, người dùng: "bỏ lằng nhằng set mật khẩu, mỗi máy chỉ nhập code 6 số 1 lần, sau tự nhớ")**: màn đăng nhập (khối AUTH ▸ `form()`) chỉ còn email ⇒ **Gửi mã đăng nhập** ⇒ mã 6 số; bỏ ô mật khẩu, tự đăng nhập bằng mật khẩu đã lưu,
   bước "Tạo mật khẩu", dải mời `#au-pwn` (`pwNudge` trả về ngay), mục đổi mật khẩu ở menu tên. Máy chủ Training Hub cấp phiên **365 ngày** (`RH_AUTH.TOKEN_DAYS`), `AUTH.renew` vẫn tự gia hạn. Kiểm thử: `tools/auth/pw_test.js [--en]` (luồng mã 6 số).
+- **v40.5 (14/12/2026)**: Trợ lý quản lý (`manager/app.js` v1.1) đăng nhập như CRM v40.4 — email công ty ⇒ **Gửi mã đăng nhập** (`rhAuthStart`) ⇒ mã 6 số (`rhAuthVerify`, đủ 6 số tự gửi; Gửi lại mã đếm ngược · Đổi email), bỏ mật khẩu (không gọi `rhAuthPw`).
+  Phiên `mmh_tk` dùng chung CRM (365 ngày). `app.js?v=1.1` / `app.css?v=1.1`. Kiểm thử: `tools/mgr/mgr_test.js` (bước 5 = luồng mã 6 số).
