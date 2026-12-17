@@ -7,6 +7,14 @@
 function E(u){ u.en={ title:u.title, items:u.items.map(function(i){ return { title:i.title, text:i.text }; }) }; return u; }
 window.MMH_UPDATES = [
   E({
+    id:"2026-12-17-v40.6", version:"v40.6", date:"2026-12-17",
+    title:"Tasks not updated: only tasks due from 15 Dec 2026",
+    summary:"Old customer tasks due before 15/12/2026 that were never closed no longer count as \"not updated\": they are left out of the red button, the 7:00 warning email and the KBI deduction.",
+    items:[
+      { type:"fix", icon:"✓", title:"Old tasks are not counted", text:"Only tasks due on or after 15/12/2026 (the day the rule started) appear in <b>Not updated</b>. Minus points already written to the KBI file for older tasks are removed automatically." }
+    ]
+  }),
+  E({
     id:"2026-12-14-v40.5", version:"v40.5", date:"2026-12-14",
     title:"Manager assistant: sign in with an email code",
     summary:"The Manager assistant page now signs in the same way as the CRM: company email, then the 6-digit code from the email, once on each device.",
