@@ -7,6 +7,14 @@
 function E(u){ u.en={ title:u.title, items:u.items.map(function(i){ return { title:i.title, text:i.text }; }) }; return u; }
 window.MMH_UPDATES = [
   E({
+    id:"2026-12-18-v40.7", version:"v40.7", date:"2026-12-18",
+    title:"Team meeting: Friday brief on field visits and next week's plan",
+    summary:"Every Friday at about 7:00 the CRM bot writes a brief for each Surgical and Dental PIC and puts it in Team meeting ▸ Field visits & plan.",
+    items:[
+      { type:"new", icon:"✓", title:"Meeting brief", text:"Results since last Saturday (visits, customers, feedback to handle, priority tender customers, estimated sales), the <b>plan for next week</b> as entered in the CRM (visits, product presentations, business trips) and the points to settle in the meeting. The team leader also gets it by e-mail." }
+    ]
+  }),
+  E({
     id:"2026-12-17-v40.6", version:"v40.6", date:"2026-12-17",
     title:"Tasks not updated: only tasks due from 15 Dec 2026",
     summary:"Old customer tasks due before 15/12/2026 that were never closed no longer count as \"not updated\": they are left out of the red button, the 7:00 warning email and the KBI deduction.",

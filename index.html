@@ -4039,7 +4039,7 @@ function buildNav(){
     if(t.grp!==lastGrp){ h+='<div class="grp">'+t.grp+'</div>'; lastGrp=t.grp; }
     h+='<button class="nvi" data-t="'+t.id+'" onclick="go(\''+t.id+'\')"><span class="ic">'+t.ic+'</span><span class="lb">'+t.lb+'</span></button>';
   });
-  h+='<div style="flex:1"></div><div style="padding:10px;font-size:10.5px;color:var(--mute);line-height:1.5">MMH CRM v40.6<br>'+
+  h+='<div style="flex:1"></div><div style="padding:10px;font-size:10.5px;color:var(--mute);line-height:1.5">MMH CRM v40.7<br>'+
      (isMgmt()?'<a href="'+DRIVE_FOLDER+'" target="_blank">📁 Folder ảnh Drive</a>':"")+'</div>';
   $("side").innerHTML=h;
   /* ⭐ v4.5 — thanh dưới trượt ngang, đủ mọi mục, bỏ nút "Thêm" */
@@ -21019,7 +21019,7 @@ window.QS2={ open:qsOpen };
 </script>
 
 <!-- ⭐ v30.3 — THÔNG BÁO CẬP NHẬT (chép từ Report Hub): dữ liệu updates/notes.js · tự hiện 7 ngày · nút "Có gì mới" trên thanh trên cùng -->
-<script src="updates/notes.js?v=40.6"></script>
+<script src="updates/notes.js?v=40.7"></script>
 <style id="upd-css">
 #upd,#upd-zoom{--t-pri:var(--blue);--t-pri2:var(--blue-d);--t-ink:var(--navy);--t-soft:var(--pale);--t-line:var(--lb2);--t-bg:#F6F8FA;--mmh-blue:var(--blue);--mmh-navy:var(--navy)}
 
@@ -25208,7 +25208,7 @@ window.RHN_CFG={ url:window.TRAINING_HUB_API, key:(typeof TRN_KEY!=="undefined"?
 <script src="rhnotify/rhnotify.js?v=1.2"></script>
 <script src="testflow/testflow.js?v=1.0"></script>
 <script src="tour/tour.js?v=1.1"></script>
-<script src="tour/tours.js?v=40.6"></script>
+<script src="tour/tours.js?v=40.7"></script>
 <script id="v319-i18n">
 /* v31.9 — bổ sung bản dịch EN (nhóm Thái): ô chọn account "N kết quả" */
 (function(){ try{ if(typeof RULES_EN!=="undefined" && RULES_EN.unshift){
@@ -35489,11 +35489,11 @@ function vbLoad(force){
   });
   return D.vbBusy[k];
 }
-var KORD={"tuần":1,"tháng":2,"quý":3};
+var KORD={"họp":0,"tuần":1,"tháng":2,"quý":3};
 function stChip(s){ s=String(s||""); var c=/^Đã gửi/.test(s)?"sent":"";
   var lb=/^Đã gửi/.test(s)?s.replace(/^Đã gửi email\s*/,"Đã gửi email ").replace(/\s+\d{2}:\d{2}$/,""):/^Xem trước/.test(s)?"Bản xem trước":/^Bản mẫu/.test(s)?"Bản mẫu":s;
   return lb?'<span class="v402-st '+c+'">'+E(lb)+'</span>':""; }
-function perLb(x){ var a=x.from, b=x.to; return x.kind==="tháng"?"Tháng "+b.slice(5,7)+"/"+b.slice(0,4):x.kind==="quý"?"Quý "+dd(a)+" – "+dd(b)+"/"+b.slice(0,4):"Tuần "+dd(a)+" – "+dd(b)+"/"+b.slice(0,4); }
+function perLb(x){ var a=x.from, b=x.to; if(x.kind==="họp") return "Họp nhóm "+dd(b)+"/"+b.slice(0,4)+" (kết quả "+dd(a)+" – "+dd(b)+")"; return x.kind==="tháng"?"Tháng "+b.slice(5,7)+"/"+b.slice(0,4):x.kind==="quý"?"Quý "+dd(a)+" – "+dd(b)+"/"+b.slice(0,4):"Tuần "+dd(a)+" – "+dd(b)+"/"+b.slice(0,4); }
 function card(x){
   var h='<div class="v402-pc"><div class="t"><b>'+E(x.pic)+'</b>'+stChip(x.status)+'</div>';
   if(x.lead) h+='<p class="v402-lead">'+md(x.lead)+'</p>';
@@ -35549,7 +35549,8 @@ var V={
   vb:function(){ waitData(function(){ try{ go("kpi"); }catch(_){} setTimeout(function(){ vbLoad().then(function(){ vbPaint(); var b=$i("v402-vb"); if(b) b.scrollIntoView({behavior:"smooth",block:"start"}); }); }, 700); }); },
   vbReload:function(){ vbLoad(true).then(vbPaint); var b=$i("v402-vb"); if(b) b.innerHTML=vbHtml(); },
   vbSet:function(f,v){ D[f]=v; if(f==="kind"){ D.per=""; } vbPaint(); },
-  vbData:function(){ return D.vb[tk()]; }
+  vbData:function(){ return D.vb[tk()]; },
+  vbLoad:vbLoad, card:card   /* v40.7: Họp nhóm dùng lại (bản chuẩn bị họp sáng thứ Sáu) */
 };
 window.V402=V;
 /* trang KPI: gắn khối Tổng hợp đi địa bàn sau mỗi lần vẽ */
@@ -35779,5 +35780,91 @@ window.naView=naView=function(id){
 })();
 </script>
 
+<style id="v407-css">
+#v407-bot{margin:10px 0 4px;border:1px solid #E6EAEF;border-radius:12px;background:#fff}
+#v407-bot>summary{cursor:pointer;list-style:none;padding:10px 14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:600;color:#22374A}
+#v407-bot>summary::-webkit-details-marker{display:none}
+#v407-bot>summary::before{content:"▸";color:#7A8999;transition:transform .15s}
+#v407-bot[open]>summary::before{transform:rotate(90deg)}
+#v407-bot>summary span{font-weight:400;font-size:12.5px;color:#5E738C}
+#v407-bot>summary button{margin-left:auto}
+#v407-bot .b{padding:0 14px 12px}
+#v407-bot .m{font-size:12.5px;color:#5E738C;margin:0 0 8px}
+#v407-bot .v402-pc{margin-bottom:8px}
+</style>
+<script id="v407-js">
+/* ══════════════════════════════════════════════════════════════════════
+   v40.7 (18/12/2026, người dùng yêu cầu) — HỌP NHÓM có BẢN CHUẨN BỊ HỌP do bot viết sáng thứ Sáu (Surgical · Dental VN).
+   Bot mmh-backend ▸ tools/visit/bot.py (workflow visit-bot.yml 07:17 thứ Sáu, Training Hub vbkTick_ đánh thức 07:00–10:30) ghi nhật ký Loại kỳ "họp":
+   kết quả đi địa bàn thứ Bảy tuần trước → thứ Sáu + KẾ HOẠCH TUẦN TỚI đã nhập trên CRM (lượt đã lên lịch, buổi giới thiệu, công tác) + việc cần chốt khi họp.
+   Phần "Tình hình & kế hoạch đi địa bàn" hiện khối #v407-bot ngay dưới phần tự tổng hợp: bản có ngày kết thúc trong kỳ họp đang mở (Từ → Đến + 2 ngày),
+   không có ⇒ bản gần nhất ≤ 7 ngày trước kỳ. Theo bộ lọc PIC (MTS.pic). Quyền xem như trang KPI (vbList: Sales xem bản của mình, bỏ mục quản lý).
+   Link #hop mở thẳng Họp nhóm. Hàm hiển thị dùng lại V402.card / V402.vbLoad.
+   ══════════════════════════════════════════════════════════════════════ */
+(function(){
+"use strict";
+var TM={surgical:1,dental:1};
+function $i(id){ return document.getElementById(id); }
+function E(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function tk(){ try{ return curTeamKey(); }catch(_){ return ""; } }
+function dd(s){ s=String(s||""); return s.slice(8,10)+"/"+s.slice(5,7); }
+function add(d,n){ try{ return addDays(d,n); }catch(_){ var x=new Date(d+"T00:00:00Z"); x.setUTCDate(x.getUTCDate()+n); return x.toISOString().slice(0,10); } }
+function per(){ var M=window.MTS||{}, a=(window.MT&&MT.week)||"", b=M.to||(a?add(a,6):""); return [a,b]; }
+function pick(items){
+  var p=per(), a=p[0], b=p[1]; if(!a) return null;
+  var L=(items||[]).filter(function(x){ return x.kind==="họp"; });
+  var inP=L.filter(function(x){ return x.to>=a && x.to<=add(b,2); }), near=L.filter(function(x){ return x.to<=add(b,2) && x.to>=add(a,-7); });
+  var S0=inP.length?inP:near; if(!S0.length) return null;
+  var last=S0.reduce(function(m,x){ return x.to>m?x.to:m; },""), from=S0.filter(function(x){ return x.to===last; })[0].from;
+  return { to:last, from:from, inP:!!inP.length, list:S0.filter(function(x){ return x.to===last&&x.from===from; }) };
+}
+function picOk(p){ var M=window.MTS||{}; if(!M.pic) return true; try{ return mtPicEq(p,M.pic); }catch(_){ return p===M.pic; } }
+function html(d){
+  var sel=d&&d.ok?pick(d.items):null, open=true; try{ open=localStorage.getItem("mmh_v407_open")!=="0"; }catch(_){}
+  var head='<summary>Bản chuẩn bị họp · đi địa bàn &amp; kế hoạch tuần tới'+(sel?' <span>bot viết sáng thứ Sáu '+dd(sel.to)+' · kết quả '+dd(sel.from)+' – '+dd(sel.to)+'</span>':'')
+    +'<button type="button" class="btn sm" onclick="event.preventDefault();event.stopPropagation();V407.reload()">Đọc lại</button></summary>';
+  var body;
+  if(!d) body='<div class="mts-load">Đang tải…</div>';
+  else if(!d.ok) body='<div class="m">'+E(d.error||"Chưa đọc được bản chuẩn bị họp.")+'</div>';
+  else if(!sel) body='<div class="m">Chưa có bản chuẩn bị họp cho kỳ này. Bot tự viết lúc 7:00 sáng thứ Sáu (kết quả từ thứ Bảy tuần trước + kế hoạch tuần tới đã nhập trên CRM).</div>';
+  else {
+    var L=sel.list.filter(function(x){ return picOk(x.pic); });
+    body=(sel.inP?'':'<div class="m">Bản gần nhất trước kỳ họp này.</div>')
+      +(L.length?L.map(function(x){ return V402.card(x); }).join(""):'<div class="m">Không có bản của PIC đang chọn.</div>')
+      +'<div class="m">Nhận định do AI viết từ số liệu CRM, cần đối chiếu khi dùng.</div>';
+  }
+  return '<details id="v407-bot"'+(open?" open":"")+' ontoggle="V407.tog(this)">'+head+'<div class="b">'+body+'</div></details>';
+}
+function paint(){
+  try{
+    if(!(window.S&&S.tab==="meet")||!TM[tk()]||!window.V402||!V402.card) return;
+    var sum=$i("mts-sum-vis"); if(!sum) return;
+    var box=$i("v407-bot"), d=V402.vbData();
+    var tmp=document.createElement("div"); tmp.innerHTML=html(d); var nb=tmp.firstChild;
+    if(box){ if(box.innerHTML!==nb.innerHTML) box.parentNode.replaceChild(nb,box); }
+    else sum.parentNode.insertBefore(nb,sum.nextSibling);
+    if(!d) V402.vbLoad().then(function(){ setTimeout(paint,30); });
+  }catch(_){}
+}
+window.V407={
+  reload:function(){ if(window.V402) V402.vbLoad(true).then(paint); },
+  tog:function(el){ try{ localStorage.setItem("mmh_v407_open",el.open?"1":"0"); }catch(_){} },
+  paint:paint, pick:pick
+};
+/* vẽ sau mỗi lần Họp nhóm vẽ lại (đổi kỳ / PIC / tải lại số liệu — mtsPic cũng gọi renderMeet) */
+(function hook(n){
+  if(typeof renderMeet!=="function"){ if((n||0)<40) setTimeout(function(){ hook((n||0)+1); },800); return; }
+  var r0=renderMeet;
+  window.renderMeet=renderMeet=function(){ var r=r0.apply(this,arguments); setTimeout(paint,60); return r; };
+})();
+/* #hop (email của bot) ⇒ mở Họp nhóm */
+function hashGo(){
+  if(!/^#hop\b/.test(String(location.hash||""))) return;
+  try{ history.replaceState(null,"",location.pathname+location.search); }catch(_){}
+  (function w(n){ var a=$i("app"); if(a&&a.classList.contains("on")&&window.S&&S.user){ try{ localStorage.setItem("mmh_mts_mode","team"); go("meet"); }catch(_){} return; } if(n<60) setTimeout(function(){ w(n+1); },700); })(0);
+}
+window.addEventListener("hashchange",hashGo); setTimeout(hashGo,1500);
+})();
+</script>
 </body>
 </html>
