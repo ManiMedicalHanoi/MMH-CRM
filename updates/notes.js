@@ -7,6 +7,15 @@
 function E(u){ u.en={ title:u.title, items:u.items.map(function(i){ return { title:i.title, text:i.text }; }) }; return u; }
 window.MMH_UPDATES = [
   E({
+    id:"2026-12-23-v40.8", version:"v40.8", date:"2026-12-23",
+    title:"Weekly report needs a task on every working day + daily activity e-mail",
+    summary:"Dental and Surgical (Vietnam): the weekly report can only be sent when every working day of this week and next week has at least 1 task on CRM. Team leaders get a daily activity e-mail every morning.",
+    items:[
+      { type:"new", icon:"✓", title:"Every working day needs a task", text:"Before sending the weekly report, CRM checks every working day (MMH working calendar) of this week and next week. A day with no task (field visit, call, other task, presentation or business trip) blocks sending: the app lists the days with an <b>Add task</b> button for each, then <b>Check again</b>. TBD rows and cancelled tasks do not count." },
+      { type:"new", icon:"✓", title:"Daily activity e-mail", text:"Every working morning the system e-mails a summary of the previous working day per salesperson (what was done, results, points to follow up, empty days, today's plan): Surgical to Giang, Dental to Tuyen." }
+    ]
+  }),
+  E({
     id:"2026-12-18-v40.7", version:"v40.7", date:"2026-12-18",
     title:"Team meeting: Friday brief on field visits and next week's plan",
     summary:"Every Friday at about 7:00 the CRM bot writes a brief for each Surgical and Dental PIC and puts it in Team meeting ▸ Field visits & plan.",
