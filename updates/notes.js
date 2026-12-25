@@ -7,6 +7,15 @@
 function E(u){ u.en={ title:u.title, items:u.items.map(function(i){ return { title:i.title, text:i.text }; }) }; return u; }
 window.MMH_UPDATES = [
   E({
+    id:"2026-12-26-v41.5", version:"v41.5", date:"2026-12-26",
+    title:"Other tasks: sub tasks and edits always reach the sheet",
+    summary:"Dental, Surgical and Eyeless (Vietnam): fixes sub tasks that showed \"task(s) not saved\" and later edits that stayed on the phone.",
+    items:[
+      { type:"fix", icon:"✓", title:"First sub task of the month", text:"When this month's key task was created just before the sub task, saving could fail with \"Không tìm thấy Key task toq…\". The sub task now goes to the right key task. Tasks stuck on a device are sent again when the app opens; if the key task is not clear, tap the red chip and <b>pick the key task</b>." },
+      { type:"fix", icon:"✓", title:"One failed change no longer blocks the others", text:"Changes to other tasks are still written to the ALL TASK sheet while a failed one waits for you." }
+    ]
+  }),
+  E({
     id:"2026-12-26-v41.4", version:"v41.4", date:"2026-12-26",
     title:"Weekly report: no task left out, always Monday to Sunday",
     summary:"Tasks with a revised deadline now appear in the weekly report, and the report period is always a full week.",

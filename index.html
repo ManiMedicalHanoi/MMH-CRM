@@ -4041,7 +4041,7 @@ function buildNav(){
     if(t.grp!==lastGrp){ h+='<div class="grp">'+t.grp+'</div>'; lastGrp=t.grp; }
     h+='<button class="nvi" data-t="'+t.id+'" onclick="go(\''+t.id+'\')"><span class="ic">'+t.ic+'</span><span class="lb">'+t.lb+'</span></button>';
   });
-  h+='<div style="flex:1"></div><div style="padding:10px;font-size:10.5px;color:var(--mute);line-height:1.5">MMH CRM v41.4<br>'+
+  h+='<div style="flex:1"></div><div style="padding:10px;font-size:10.5px;color:var(--mute);line-height:1.5">MMH CRM v41.5<br>'+
      (isMgmt()?'<a href="'+DRIVE_FOLDER+'" target="_blank">📁 Folder ảnh Drive</a>':"")+'</div>';
   $("side").innerHTML=h;
   /* ⭐ v4.5 — thanh dưới trượt ngang, đủ mọi mục, bỏ nút "Thêm" */
@@ -21030,7 +21030,7 @@ window.QS2={ open:qsOpen };
 </script>
 
 <!-- ⭐ v30.3 — THÔNG BÁO CẬP NHẬT (chép từ Report Hub): dữ liệu updates/notes.js · tự hiện 7 ngày · nút "Có gì mới" trên thanh trên cùng -->
-<script src="updates/notes.js?v=41.4"></script>
+<script src="updates/notes.js?v=41.5"></script>
 <style id="upd-css">
 #upd,#upd-zoom{--t-pri:var(--blue);--t-pri2:var(--blue-d);--t-ink:var(--navy);--t-soft:var(--pale);--t-line:var(--lb2);--t-bg:#F6F8FA;--mmh-blue:var(--blue);--mmh-navy:var(--navy)}
 
@@ -24682,6 +24682,9 @@ try{
       thử lại 2–60 s mãi; lỗi thật ⇒ chip đỏ (Thử lại / Bỏ). Mỗi lệnh gửi kèm tên việc (expect / parentName) ⇒ số No lệch vẫn đúng việc.
       Thêm việc luôn có Ngày bắt đầu (mặc định hôm nay) + Hạn (mặc định = ngày bắt đầu). Dữ liệu tải lại từ sheet được phủ lại thao tác
       chưa ghi xong ⇒ việc vừa thêm không biến mất. Nhóm Thái giữ cách cũ.
+   ⭐ v41.5 (25/12/2026, Thắng báo "Không tìm thấy Key task toq…"): ① sổ AL (mmh_crm_oqid_<nhóm>) nhớ mã tạm "t"+id ⇒ việc thật ⇒ form mở lúc việc còn mã tạm,
+      lưu sau khi việc đã ghi xong vẫn đúng việc; ② lệnh lỗi KHÔNG chặn cả hàng — chỉ giữ lại lệnh cùng việc / phụ thuộc nó; ③ Key task trùng tên giữa các PIC ⇒ tìm theo cả PIC;
+      ④ lệnh kẹt từ bản cũ tự gửi lại 1 lần khi mở app, không rõ Key task ⇒ cho chọn (keyPick).
    ════════════════════════════════════════════════════════════════════════════════════════ */
 (function(){
 "use strict";
@@ -24723,8 +24726,19 @@ var ACT={ addKey:1, addSub:1, updateKey:1, updateSub:1, updateProgress:1, update
 var TRANS=/__HUB_TIMEOUT__|__HUB_BLOCKED__|timeout|Failed to fetch|NetworkError|Load failed|network|bận|busy|thử lại sau|Lock|Service invoked|too many|quá tải|Internal error|502|503|504/i;
 function on(){ try{ return !!(window.ATS_ON && ATS_ON()); }catch(_){ return false; } }
 function lsk(){ var t="x"; try{ t=curTeamKey(); }catch(_){} return "mmh_crm_oq_"+t+(window.__CRM_TF?"_tf":"")+(window.__CRM_TEST?"_test":""); }
-var Q=[], KEY="", RUN=false, TMR=0, LAST={ at:0, keys:null };
-function load(){ var k=lsk(); if(k===KEY) return; KEY=k; try{ Q=JSON.parse(localStorage.getItem(k)||"[]")||[]; }catch(_){ Q=[]; } }
+var Q=[], KEY="", AL={}, CUR=null, RUN=false, TMR=0, LAST={ at:0, keys:null };
+function alk(){ return KEY.replace("mmh_crm_oq_","mmh_crm_oqid_"); }
+function tmpId(no){ var m=/^t(oq[a-z0-9]+)$/.exec(String(no==null?"":no)); return m?m[1]:""; }
+function load(){
+  var k=lsk(); if(k===KEY) return; KEY=k;
+  try{ Q=JSON.parse(localStorage.getItem(k)||"[]")||[]; }catch(_){ Q=[]; }
+  try{ AL=JSON.parse(localStorage.getItem(alk())||"{}")||{}; }catch(_){ AL={}; }
+  Q.forEach(function(x){ if(x.err && ((x.par&&tmpId(x.par.no))||(x.tgt&&tmpId(x.tgt.no)))){ x.err=""; x.f=0; x.wait=0; } });
+}
+function saveAl(){
+  var ids=Object.keys(AL); if(ids.length>80) ids.sort(function(a,b){ return AL[a].at-AL[b].at; }).slice(0, ids.length-80).forEach(function(i){ delete AL[i]; });
+  try{ localStorage.setItem(alk(), JSON.stringify(AL)); }catch(_){}
+}
 function save(){ try{ if(Q.length) localStorage.setItem(KEY, JSON.stringify(Q)); else localStorage.removeItem(KEY); }catch(_){} paint(); }
 function keys(){ S.other=S.other||{ keys:[], at:0 }; return S.other.keys||(S.other.keys=[]); }
 function isKeyObj(o){ return !!(o && o.subs); }
@@ -24735,20 +24749,22 @@ function stamp(list){ (list||[]).forEach(function(k){ if(k && !k._oq){ if(k._sn=
 function byNo(no){
   no=String(no==null?"":no); var f=null, par=null;
   keys().forEach(function(k){ if(f) return; if(String(k.no)===no){ f=k; return; } (k.subs||[]).forEach(function(s){ if(!f && String(s.no)===no){ f=s; par=k; } }); });
+  if(!f && tmpId(no)){ load(); var a=AL[tmpId(no)]; return a ? find(a) : null; }     /* mã tạm của việc đã ghi xong */
   return f ? { o:f, par:par } : null;
 }
 /* tìm theo đích của lệnh: {oq} (việc chưa ghi) hoặc {no, name, sub} */
 function find(t){
   if(!t) return null;
-  var out=null, want=t.name!=null ? nm(t.name) : null;
+  var out=null, rank=0, want=t.name!=null ? nm(t.name) : null;
   keys().forEach(function(k){
     if(out && out.exact) return;
     var test=function(o, par){
       if(t.oq){ if(o._oq===t.oq) out={ o:o, par:par, exact:true }; return; }
       if(!!t.sub !== !isKeyObj(o)) return;
       if(want!=null && want!=="" && nm(srvName(o))!==want && nm(nameOf(o))!==want) return;
-      if(String(o.no)===String(t.no)) out={ o:o, par:par, exact:true };
-      else if(!out && want) out={ o:o, par:par };
+      var mine=!t.pic || !o.pic || nm(o.pic)===nm(t.pic), same=String(o.no)===String(t.no);
+      if(same && mine) out={ o:o, par:par, exact:true };
+      else { var r=mine?2:same?1:t.pic?0:1; if(want && r>rank){ rank=r; out={ o:o, par:par }; } }
     };
     test(k, null); (k.subs||[]).forEach(function(s){ test(s, k); });
   });
@@ -24813,19 +24829,28 @@ function ready(op){
   if(op.par && op.par.oq) return false;
   return !op.err;
 }
+function sameT(a,b){ return !!(a && b && !a.oq && !b.oq && !!a.sub===!!b.sub && String(a.no)===String(b.no) && nm(a.name)===nm(b.name)); }
+/* lệnh kế tiếp: bỏ qua lệnh lỗi + lệnh phụ thuộc nó (cùng việc ⇒ giữ đúng thứ tự), các việc khác vẫn ghi */
+function next(){
+  for(var i=0;i<Q.length;i++){
+    var x=Q[i]; if(!ready(x)) continue;
+    if(!Q.slice(0,i).some(function(y){ return sameT(y.tgt,x.tgt) || sameT(y.tgt,x.par); })) return x;
+  }
+  return null;
+}
 function sched(ms){ clearTimeout(TMR); TMR=setTimeout(pump, ms); }
 function pump(){
   load();
   if(RUN || !Q.length){ paint(); return; }
   try{ if(!S.user || !S.user.pic) return sched(3000); }catch(_){ return sched(3000); }
   if(navigator.onLine===false) return sched(5000);
-  var op=Q[0];
-  if(!ready(op)){ paint(); return; }
+  var op=next();
+  if(!op){ paint(); return; }
   if(op.wait && Date.now()<op.wait) return sched(op.wait-Date.now()+30);
-  RUN=true; paint();
+  RUN=true; CUR=op; paint();
   var b=Object.assign({}, op.body);
-  if(op.tgt && !op.tgt.oq){ b.no=op.tgt.no; b.expect=op.tgt.name||""; }
-  if(op.par && !op.par.oq){ b.parentNo=op.par.no; b.parentName=op.par.name||""; }
+  if(op.tgt && !op.tgt.oq){ b.no=op.tgt.no; b.expect=op.tgt.name||""; if(op.tgt.pic) b.expectPic=op.tgt.pic; }
+  if(op.par && !op.par.oq){ b.parentNo=op.par.no; b.parentName=op.par.name||""; if(op.par.pic) b.parentPic=op.par.pic; }
   hubCall(b).then(function(r){ RUN=false; result(op, r); }, function(e){ RUN=false; result(op, { ok:false, error:String((e&&e.message)||e||"") , _net:true }); });
 }
 function result(op, r){
@@ -24834,16 +24859,18 @@ function result(op, r){
     Q=Q.filter(function(x){ return x!==op; });
     /* việc vừa thêm: lệnh sau trỏ tới nó ⇒ đổi sang No thật + tên */
     if(/^add/.test(op.a)){
-      var real=String(r.no||""), name=op.a==="addKey" ? op.body.keyTask : op.body.name;
+      var real=String(r.no||""), tk=r.task||{}, name=(op.a==="addKey" ? tk.keyTask||op.body.keyTask : tk.subTask||op.body.name), pic=tk.pic||op.body.pic||"";
+      AL[op.id]={ no:real, name:name, sub:op.a==="addSub", pic:pic, at:Date.now() }; saveAl();
       Q.forEach(function(x){
-        if(x.tgt && x.tgt.oq===op.id) x.tgt={ no:real, name:name, sub:op.a==="addSub" };
-        if(x.par && x.par.oq===op.id) x.par={ no:real, name:name, sub:false };
+        if(x.tgt && x.tgt.oq===op.id) x.tgt={ no:real, name:name, sub:op.a==="addSub", pic:pic };
+        if(x.par && x.par.oq===op.id) x.par={ no:real, name:name, sub:false, pic:pic };
       });
     }
     /* đổi tên: lệnh sau đang trỏ tên cũ ⇒ tên mới */
     var nn=op.a==="updateKey" ? op.body.keyTask : op.a==="updateSub" ? op.body.name : "";
     if(nn && op.tgt && nm(nn)!==nm(op.tgt.name)){
       var old=nm(op.tgt.name);
+      Object.keys(AL).forEach(function(i){ var a=AL[i]; if(nm(a.name)===old && !!a.sub===!!op.tgt.sub && (!op.tgt.pic || nm(a.pic)===nm(op.tgt.pic))) a.name=nn; }); saveAl();
       Q.forEach(function(x){
         if(x.tgt && !x.tgt.oq && nm(x.tgt.name)===old && !!x.tgt.sub===!!op.tgt.sub) x.tgt.name=nn;
         if(!op.tgt.sub && x.par && !x.par.oq && nm(x.par.name)===old) x.par.name=nn;
@@ -24866,7 +24893,7 @@ function result(op, r){
     return sched(op.wait-Date.now()+30);
   }
   op.f=(op.f||0)+1; op.last=msg;
-  if(op.f>=3){ op.err=msg||T("Lỗi máy chủ","Server error"); save(); toast(T("⚠️ Công việc khác chưa lưu được: ","⚠️ Other task not saved: ")+op.err,"err",7000); return; }
+  if(op.f>=3){ op.err=msg||T("Lỗi máy chủ","Server error"); save(); toast(T("⚠️ Công việc khác chưa lưu được: ","⚠️ Other task not saved: ")+op.err,"err",7000); return sched(60); }
   op.wait=Date.now()+3000*op.f; save(); sched(3030*op.f);
 }
 function label(op){
@@ -24884,15 +24911,35 @@ function paint(){
     ? T(bad+" việc chưa lưu được — bấm để xử lý", bad+" task(s) not saved — tap to fix")
     : T("Đang lưu "+Q.length+" công việc vào sheet…","Saving "+Q.length+" task(s) to the sheet…");
 }
+function drop(op){
+  Q=Q.filter(function(x){ return x!==op && !(x.tgt && x.tgt.oq===op.id) && !(x.par && x.par.oq===op.id); }); save();
+  try{ loadOther(true).then(repaint).catch(function(){}); }catch(_){}
+  sched(50);
+}
+/* đầu việc kẹt từ bản cũ, không còn biết thuộc Key task nào ⇒ người dùng chọn (Key task của mình trong tháng đó) */
+function keyPick(op){
+  var ym=String(op.body.start||today()).slice(0,7), L=keys().filter(function(k){ return !k._oq && !k._tf && !k.vSrc && nm(k.pic)===nm(op.body.pic) && String(k.start||"").slice(0,7)===ym; });
+  if(!L.length || typeof openModal!=="function") return false;
+  openModal(T("Đầu việc chưa lưu được","Task not saved"),
+    '<div class="hint" style="margin-bottom:10px">'+T("Chọn Key task cho đầu việc ","Pick the key task for ")+'<b>'+esc(op.body.name||"")+'</b></div><div class="cal-keys">'
+    +L.map(function(k){ return '<button class="cal-key" data-oqk="'+esc(k.no)+'"><b>'+esc(k.keyTask||"")+'</b><span>'+(k.subs||[]).length+' '+T("việc","sub tasks")+'</span></button>'; }).join("")+'</div>',
+    '<button class="btn dg" data-oqx="1">'+T("Bỏ đầu việc này","Discard this task")+'</button><div style="flex:1"></div><button class="btn" onclick="closeModal()">'+T("Đóng","Close")+'</button>');
+  Array.prototype.forEach.call(document.querySelectorAll("[data-oqk]"), function(e){ e.onclick=function(){
+    var h=byNo(e.getAttribute("data-oqk")); if(!h) return;
+    op.par={ no:String(h.o.no), name:srvName(h.o), sub:false, pic:h.o.pic||"" }; op.body.parentNo=op.par.no; op.err=""; op.f=0; op.wait=0; op.body.rid=rid();
+    save(); try{ apply(op); persist(); }catch(_){} closeModal(); setTimeout(repaint,0); sched(50);
+  }; });
+  var x=document.querySelector("[data-oqx]"); if(x) x.onclick=function(){ closeModal(); drop(op); };
+  return true;
+}
 function panel(){
   var bad=Q.filter(function(x){ return x.err; });
   if(!bad.length){ toast(T("Đang ghi "+Q.length+" thao tác vào sheet ALL TASK — có thể tiếp tục làm việc.","Writing "+Q.length+" change(s) to the ALL TASK sheet — you can keep working."),"ok",3500); sched(50); return; }
   var op=bad[0];
+  if(op.par && tmpId(op.par.no) && keyPick(op)) return;
   if(confirm(label(op)+"\n\n"+T("Lỗi: ","Error: ")+op.err+"\n\n"+T("OK = Thử lại · Huỷ = chọn Bỏ","OK = Retry · Cancel = choose Discard"))){ op.err=""; op.f=0; op.wait=0; save(); sched(50); return; }
   if(confirm(T("Bỏ thao tác này (không ghi vào sheet)?","Discard this change (not written to the sheet)?"))){
-    Q=Q.filter(function(x){ return x!==op && !(x.tgt && x.tgt.oq===op.id) && !(x.par && x.par.oq===op.id); }); save();
-    try{ loadOther(true).then(repaint).catch(function(){}); }catch(_){}
-    sched(50);
+    drop(op);
   }
 }
 /* lệnh ghi từ mọi màn hình (Bảng Công việc khác, lịch, Ghi nhanh…) đi qua đây */
@@ -24907,15 +24954,15 @@ hubPost=function(body){
   else { if("start" in b && !b.start) delete b.start; if("planned" in b && !b.planned) delete b.planned; }
   if(a==="addSub"){
     var p=byNo(b.parentNo), po=p && p.o;
-    op.par = po && po._oq ? { oq:po._oq } : { no:String(b.parentNo), name:srvName(po), sub:false };
+    op.par = po && po._oq ? { oq:po._oq } : po ? { no:String(po.no), name:srvName(po), sub:false, pic:po.pic||"" } : { no:String(b.parentNo), name:"", sub:false };
   } else if(a!=="addKey"){
     var h=byNo(b.no), o=h && h.o;
-    op.tgt = o && o._oq ? { oq:o._oq } : { no:String(b.no), name:srvName(o), sub: o ? !isKeyObj(o) : /Sub$/.test(a) };
+    op.tgt = o && o._oq ? { oq:o._oq } : { no:String(o?o.no:b.no), name:srvName(o), sub: o ? !isKeyObj(o) : /Sub$/.test(a), pic:(o&&o.pic)||"" };
     if(o){ b.expectPic=o.pic||""; if(a==="updateProgress"||a==="updateStatus"){ /* backend tự nhận key / sub */ } }
     /* xoá việc chưa kịp ghi ⇒ bỏ luôn lệnh thêm (nếu chưa gửi) */
     if(/^delete/.test(a) && op.tgt.oq){
       var add=Q.filter(function(x){ return x.id===op.tgt.oq; })[0];
-      if(add && !(RUN && Q[0]===add)){
+      if(add && !(RUN && CUR===add)){
         var dead=op.tgt.oq;
         Q=Q.filter(function(x){ return x.id!==dead && !(x.tgt && x.tgt.oq===dead) && !(x.par && x.par.oq===dead); });
         apply(op); persist(); save(); repaint();
@@ -24947,6 +24994,20 @@ if(typeof loadOther==="function"){
     });
   };
 }
+/* form / cập nhật nhanh mở lúc việc còn mã tạm ⇒ vẫn tìm ra việc sau khi đã có No thật */
+["otherFindKey","otherFindSub"].forEach(function(n){
+  var f=window[n]; if(typeof f!=="function") return;
+  window[n]=function(no){ var x=f.apply(this,arguments); if(!x && on() && tmpId(no)){ var h=byNo(no); x=h && (n==="otherFindSub" || isKeyObj(h.o)) ? h.o : null; } return x; };
+});
+["q16Save","q16Del"].forEach(function(n){
+  setTimeout(function(){
+    var f=window[n]; if(typeof f!=="function") return;
+    window[n]=function(){
+      try{ if(on() && Q16 && tmpId(Q16.no)){ if(typeof calItems==="function") calItems(); if(!CAL.map[Q16.id]){ var h=byNo(Q16.no); if(h){ Q16.no=h.o.no; Q16.id="o"+h.o.no; } } } }catch(_){}
+      return f.apply(this,arguments);
+    };
+  }, 0);
+});
 window.OQ={ q:function(){ return Q; }, pump:function(){ sched(10); }, on:on, overlay:overlay };
 window.addEventListener("online", function(){ sched(500); });
 setTimeout(function(){ load(); try{ if(S.other && S.other.keys) stamp(S.other.keys); }catch(_){} paint(); if(Q.length) sched(1500); }, 2500);
@@ -25220,7 +25281,7 @@ window.RHN_CFG={ url:window.TRAINING_HUB_API, key:(typeof TRN_KEY!=="undefined"?
 <script src="rhnotify/rhnotify.js?v=1.2"></script>
 <script src="testflow/testflow.js?v=1.0"></script>
 <script src="tour/tour.js?v=1.1"></script>
-<script src="tour/tours.js?v=41.4"></script>
+<script src="tour/tours.js?v=41.5"></script>
 <script id="v319-i18n">
 /* v31.9 — bổ sung bản dịch EN (nhóm Thái): ô chọn account "N kết quả" */
 (function(){ try{ if(typeof RULES_EN!=="undefined" && RULES_EN.unshift){
