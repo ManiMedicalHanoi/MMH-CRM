@@ -2373,6 +2373,8 @@ var ROLES = {
   "Vinh":      { grp:"Dental Sales",   title:"Dental Sales PIC — Central",   email:"mmh.danang@manimedicalhanoi.com",  ini:"VN", team:"dental" },
   "Khang":     { grp:"Surgical Sales", title:"Surgical Sales PIC — South",   email:"mmh.saigon1@manimedicalhanoi.com", ini:"KH", team:"surgical" },
   "Viet Ha":   { grp:"Surgical Sales", title:"Surgical Sales PIC — North",   email:"mmh.hanoi2@manimedicalhanoi.com",  ini:"VH", team:"surgical" },
+  /* v40.9 — nhân sự Surgical Sales mới · email để trống: repo công khai, đăng nhập bằng phiên email */
+  "Thang":     { grp:"Surgical Sales", title:"Surgical Sales PIC",           email:"", ini:"TG", team:"surgical" },
   /* ⭐ v7.2 — Eyeless Sales */
   "Trang":     { grp:"Eyeless Sales",  title:"Eyeless Sales PIC",            email:"marketing.mmh2@manimedicalhanoi.com", ini:"TR", team:"eyeless" },
   /* ⭐ v18 — Thailand Surgical Sales */
@@ -4039,7 +4041,7 @@ function buildNav(){
     if(t.grp!==lastGrp){ h+='<div class="grp">'+t.grp+'</div>'; lastGrp=t.grp; }
     h+='<button class="nvi" data-t="'+t.id+'" onclick="go(\''+t.id+'\')"><span class="ic">'+t.ic+'</span><span class="lb">'+t.lb+'</span></button>';
   });
-  h+='<div style="flex:1"></div><div style="padding:10px;font-size:10.5px;color:var(--mute);line-height:1.5">MMH CRM v40.8<br>'+
+  h+='<div style="flex:1"></div><div style="padding:10px;font-size:10.5px;color:var(--mute);line-height:1.5">MMH CRM v40.9<br>'+
      (isMgmt()?'<a href="'+DRIVE_FOLDER+'" target="_blank">📁 Folder ảnh Drive</a>':"")+'</div>';
   $("side").innerHTML=h;
   /* ⭐ v4.5 — thanh dưới trượt ngang, đủ mọi mục, bỏ nút "Thêm" */
@@ -11801,7 +11803,7 @@ var TPC_SUGGEST_EN=["Air ticket","Per diem","Hotel","Taxi / Grab","Train / bus t
 function tpEN(){ return !!(window.I18N && I18N.on); }
 /* dự phòng khi Report Hub còn chạy bản cũ (đọc nhầm cột: Equipment ra danh sách tỉnh thành) */
 var TRIP_EQ_FB=["Laptop","Mẫu hàm full","Mẫu hàm rời","Đèn quang trùng hợp","Đèn thực hành","Mini motor","Micro motor","Lèn dọc EQ Condenser","Tay rung rửa sóng âm","Máy rung rửa siêu âm","Gương","Cây trám Composite (vàng)","Cây trám Composite (bạc)","Kẹp gắp","Thám trâm","Dụng cụ trám xanh dương","Dụng cụ trám vàng","Thám trâm 2 đầu khác nhau","Cây đo túi lợi","Máy bơm gutta (lèn nhiệt)","Máy cắt cone","Tay khoan nhanh","Tay khoan chậm khuỷu","Khay Inox - Hình chữ nhật","Khay Inox - Hạt đậu","Giá cắm trâm Mani Endo Guard","Giá cắm trâm Mani Bur Guard","Giá cắm trâm Trung Quốc","Giá cắm mũi khoan","Bộ đặt đam","Máy nội nha","Máy chiếu vật thể","Cây đưa MTA","None"];
-var TRIP_CO_FB=["Nguyen Ha","Dao","Hoa","Tuyen","Vu Phuong","Thuong","Long","Hau","Giang","Phuong","Hoang","Dam Ha","Ngoc","Hang","Sui","Innotech","DDI","Minh Viet","SPI","Dam Viet","Vinh","Bui Trang","Viet Ha","Khang","Thao"];
+var TRIP_CO_FB=["Nguyen Ha","Dao","Hoa","Tuyen","Vu Phuong","Thuong","Long","Hau","Giang","Phuong","Hoang","Dam Ha","Ngoc","Hang","Sui","Innotech","DDI","Minh Viet","SPI","Dam Viet","Vinh","Bui Trang","Viet Ha","Khang","Thang","Thao"];
 var PROV_RE=/^(ha ?noi|hanoi|ho chi minh|hcm|da nang|hai phong|ha giang|cao bang|bac kan|lao cai|tuyen quang|can tho|bangkok)/;
 function tripMasterFix(m){
   m=m||{};
@@ -32561,7 +32563,7 @@ function enOn(){ try{ return FEN||isTH(); }catch(_){ return FEN; } }
 var MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 var LSM="mmh_mts_mode";
 var CFGS={
-  surgical:{ k:"surgical", vi:"Surgical Việt Nam", en:"Surgical Vietnam", tp:"Team Surgical", order:["Viet Ha","Khang"], opp:"fu", od:false, mt:"Surgical",
+  surgical:{ k:"surgical", vi:"Surgical Việt Nam", en:"Surgical Vietnam", tp:"Team Surgical", order:["Viet Ha","Khang","Thang"], opp:"fu", od:false, mt:"Surgical",
              area:{ "Viet Ha":["Miền Bắc → Đà Nẵng cũ","North → old Da Nang"], "Khang":["Quảng Nam cũ → miền Nam · Manipler Đà Nẵng","Old Quang Nam → South · Manipler Da Nang"] } },
   dental:  { k:"dental", vi:"Dental Việt Nam", en:"Dental Vietnam", tp:"Team Dental", order:["Viet","Vinh","Phuong"], opp:"opp", od:true, mt:"Dental", area:{ "Viet":["Miền Bắc","North"], "Vinh":["Miền Trung","Central"], "Phuong":["Miền Nam","South"] } }
 };
