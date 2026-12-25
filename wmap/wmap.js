@@ -165,6 +165,8 @@ function picsNow(){
 }
 function colorOf(p){ var all=[]; try{ Object.keys(window.ROLES||{}).forEach(function(x){ all.push(x); }); }catch(_){} var i=all.indexOf(p); if(i<0) i=hash(p); return PAL[i%PAL.length]; }
 function picOk(p){ if(!SC.mgr) return picEq(p, SC.me); return ST.pic==="*" || picEq(p, ST.pic); }
+/* v41.0: địa bàn dùng chung (PIC_SHARE ở index.html): người đi cùng thấy khách của người đứng tên */
+function accEq(cp,p){ var s=window.PIC_SHARE||{}; return picEq(cp,p) || (!!s[p] && picEq(cp,s[p])); }
 function picEq(a,b){ return nk(a)===nk(b) && !!nk(a); }
 
 /* ───────── TẢI DỮ LIỆU ───────── */
@@ -338,8 +340,8 @@ function model(){
   teamsNow().forEach(function(k){
     var d=DB[k]; if(!d) return;
     (d.accs||[]).forEach(function(a){
-      if(!SC.mgr && !picEq(a.pic, SC.me)) return;
-      if(SC.mgr && ST.pic!=="*" && !picEq(a.pic, ST.pic)) return;
+      if(!SC.mgr && !accEq(a.pic, SC.me)) return;
+      if(SC.mgr && ST.pic!=="*" && !accEq(a.pic, ST.pic)) return;
       var key=accKey(k, a.name, a.prov); if(accs[key]) return;
       accs[key]={ key:key, team:k, code:a.code, name:a.name, type:a.type, prov:a.prov, area:a.area, pic:a.pic, pv:provOf(a.prov, c), vis:[], inCrm:true };
     });
@@ -355,7 +357,7 @@ function model(){
   });
   var fuBy={}, winBy={};
   teamsNow().forEach(function(k){ var d=DB[k]; if(!d) return;
-    (d.fu||[]).forEach(function(f){ if(!picOk(f.pic)) return; var kk=k+"|"+nk(f.acc); (fuBy[kk]=fuBy[kk]||[]).push(f); });
+    (d.fu||[]).forEach(function(f){ if(!picOk(f.pic) && !accEq(f.pic, SC.mgr?ST.pic:SC.me)) return; var kk=k+"|"+nk(f.acc); (fuBy[kk]=fuBy[kk]||[]).push(f); });
     if(k==="surgical") (WINS||[]).forEach(function(w){ var kk=k+"|"+nk(w.acc); (winBy[kk]=winBy[kk]||[]).push(w); }); });
   Object.keys(accs).forEach(function(k){ var a=accs[k]; a.vis.sort(function(x,y){ return y.d.localeCompare(x.d); }); a.mon=a.vis.filter(function(v){ return v.d>=from && v.d<=to; }); a.ll=locate(a);
     var L0=((DB[a.team]||{}).loc||{})[nk(a.name)+"|"+nk(a.prov)]; a.own=(L0&&L0.own)||(/tư nhân|tu nhan|private|clinic|nha khoa|dental|phòng khám|phong kham/i.test(a.type)?"tn":/công|cong lap|public|bệnh viện|hospital|ttyt/i.test(a.type)?"cl":"");

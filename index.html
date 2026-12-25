@@ -4041,7 +4041,7 @@ function buildNav(){
     if(t.grp!==lastGrp){ h+='<div class="grp">'+t.grp+'</div>'; lastGrp=t.grp; }
     h+='<button class="nvi" data-t="'+t.id+'" onclick="go(\''+t.id+'\')"><span class="ic">'+t.ic+'</span><span class="lb">'+t.lb+'</span></button>';
   });
-  h+='<div style="flex:1"></div><div style="padding:10px;font-size:10.5px;color:var(--mute);line-height:1.5">MMH CRM v40.9<br>'+
+  h+='<div style="flex:1"></div><div style="padding:10px;font-size:10.5px;color:var(--mute);line-height:1.5">MMH CRM v41.0<br>'+
      (isMgmt()?'<a href="'+DRIVE_FOLDER+'" target="_blank">📁 Folder ảnh Drive</a>':"")+'</div>';
   $("side").innerHTML=h;
   /* ⭐ v4.5 — thanh dưới trượt ngang, đủ mọi mục, bỏ nút "Thêm" */
@@ -4090,10 +4090,13 @@ function loadCustomerIndex(force){
 }
 /* ⭐ v2: loading không chặn — dùng khung xương thay vòng xoay toàn màn hình */
 function skeleton(html){ $("main").innerHTML='<div class="pg">'+html+'</div>'; }
+/* v41.0 — địa bàn dùng chung: PIC_SHARE[người đi cùng] = người đứng tên địa bàn */
+var PIC_SHARE={ "Thang":"Viet Ha" };
+function picOwns(cp,p){ return cp===p || (!!PIC_SHARE[p] && cp===PIC_SHARE[p]); }
 function myCust(){
   if(S.user.role==="manager"&&!S.filt.pic) return S.custIndex;
   var p=S.filt.pic||S.user.pic;
-  return S.custIndex.filter(function(c){ return c.pic===p; });
+  return S.custIndex.filter(function(c){ return picOwns(c.pic,p); });
 }
 </script>
 
@@ -4840,7 +4843,7 @@ function turnoverByDistributor(months,picOnly){
     if(!segOK[seg.toLowerCase()]) return;
     var d=distributorOf(r.distributor);
     if(!d){ skipped[String(r.distributor||"—")]=1; return; }   /* ngoài 4 NPP ⇒ bỏ */
-    if(picOnly && d.pic!==picOnly) return;
+    if(picOnly && !picOwns(d.pic,picOnly)) return;
     allMonths[String(r.month)]=1;
     if(months && months.length && !inM[String(r.month)]) return;
     var key=d.label;
@@ -4870,7 +4873,7 @@ function productStat(card,months,picOnly){
     if(!pr) noCol=true; else seen[pr]=1;
     if(want && noAcc(pr)!==want) return;
     var d=distributorOf(r.distributor); if(!d) return;
-    if(picOnly && d.pic!==picOnly) return;
+    if(picOnly && !picOwns(d.pic,picOnly)) return;
     if(months && months.length && !inM[String(r.month)]) return;
     budget+=n(r.budget); actual+=n(r.forecast); hit++;
   });
@@ -4920,7 +4923,7 @@ function turnoverBlock(picSel){
 
   var g=turnoverByDistributor(months,picSel||"");
   if(!g.list.length){
-    if(picSel && !distributorList().some(function(d){ return d.pic===picSel; }))
+    if(picSel && !distributorList().some(function(d){ return picOwns(d.pic,picSel); }))
       return '<div class="card pad" style="margin-bottom:14px">'+head+
         '<div class="empty" style="padding:18px 0"><div class="e">👤</div><p><b>'+esc(picSel)+
         '</b> chưa được gán nhà phân phối nào. Bấm “Toàn nhóm” để xem toàn bộ NPP của nhóm.</p></div></div>';
@@ -5237,7 +5240,7 @@ function custFiltered(){
   var hasAdpData=!!tGet("adp"), hasWkData=!!S.cache.weekly;
   var out=[];
   (S.custIndex||[]).forEach(function(c){
-    if(f.pic && c.pic!==f.pic) return;
+    if(f.pic && !picOwns(c.pic,f.pic)) return;
     if(f.type && c.type!==f.type) return;
     if(f.area && c.area!==f.area) return;
     var mx=custMetricOf(c.name);
@@ -5747,7 +5750,7 @@ function accountPickerOld(inputId,hiddenId,onPick){
   el.addEventListener("input",function(){
     var q=el.value.trim().toLowerCase();
     if(q.length<2){ close(); return; }
-    var pool=(S.user.role==="manager")?S.custIndex:S.custIndex.filter(function(c){return c.pic===S.user.pic;});
+    var pool=(S.user.role==="manager")?S.custIndex:S.custIndex.filter(function(c){return picOwns(c.pic,S.user.pic);});
     var hit=pool.filter(function(c){ return (c.name+" "+c.code+" "+c.province).toLowerCase().indexOf(q)>=0; }).slice(0,40);
     if(!pool.length) hit=[];
     box.innerHTML=hit.length?hit.map(function(c,i){
@@ -8370,7 +8373,7 @@ function saveMonthlyDrw(){
 }
 /* ── thêm mới ── */
 /* ⭐ v4.5 — Area cố định theo PIC (sửa bảng này nếu phân vùng thay đổi) */
-var PIC_AREA={ "Viet":"North", "Phuong":"South", "Vinh":"Central", "Viet Ha":"North", "Khang":"South", "Dao":"Thailand", "Miew":"Thailand" };
+var PIC_AREA={ "Viet":"North", "Phuong":"South", "Vinh":"Central", "Viet Ha":"North", "Thang":"North", "Khang":"South", "Dao":"Thailand", "Miew":"Thailand" };
 /* ⭐ v16 — FY suy THẲNG từ tháng (T9 → T8 năm sau). Bản cũ dò trong danh sách FY của
    MASTER LIST: danh sách chưa có FY68 thì đơn tháng 9/2026 bị gán FY67. */
 function fyOfMonth(ym){
@@ -10744,7 +10747,7 @@ function combo(inputId,getItems,onPick,ph){
 /* Combobox chọn account — dùng chung cho mọi form */
 function accountCombo(inputId,hiddenId,onPick){
   combo(inputId,function(){
-    var pool=(S.user.role==="manager"||!S.filt.pic)?S.custIndex:S.custIndex.filter(function(c){return c.pic===S.user.pic;});
+    var pool=(S.user.role==="manager"||!S.filt.pic)?S.custIndex:S.custIndex.filter(function(c){return picOwns(c.pic,S.user.pic);});
     if(!pool.length) pool=S.custIndex;
     return pool.map(function(c){
       return { v:c.name, label:c.name, meta:[c.code,c.type,c.province,c.area,"PIC "+(c.pic||"—")].filter(Boolean).join(" · "), raw:c };
@@ -12938,7 +12941,7 @@ function mtNppList(){
   return out;
 }
 /* ⭐ v18.2 — một PIC có thể phụ trách nhiều NPP (Viet Ha: Hùng Vĩ + MHI · Khang: I-CARE + An Tâm) */
-function mtNppsOfPic(pic){ return mtNppList().filter(function(x){ return x.pic && mtPicEq(x.pic,pic); }).map(function(x){ return x.label; }); }
+function mtNppsOfPic(pic){ pic=PIC_SHARE[pic]||pic; return mtNppList().filter(function(x){ return x.pic && mtPicEq(x.pic,pic); }).map(function(x){ return x.label; }); }
 function mtNppOfPic(pic){ return mtNppsOfPic(pic)[0]||((mtNppList()[0]||{}).label||""); }
 var MT_ALL="@all";
 /* d.npp = "@all" (mặc định: tất cả NPP của PIC) hoặc tên 1 NPP ⇒ { labels, name, all } */
@@ -18387,7 +18390,7 @@ afterWrite=function(tab){ var k=S.kpi; _afterWrite27.apply(this,arguments); if(t
 
 S.na={ rows:null, cfg:{}, me:{}, pending:0, ver:"", f:{ month:"", pic:"", st:"" }, local:{}, err:"" };
 var NA_NPP_LIST={ dental:["Nam Dũng","SPI","Meci","Việt Thái"], surgical:["Hùng Vĩ","I-Care","MHI","An Tâm"], eyeless:["Hùng Vĩ","I-Care"], thai:["Novatech"], thaid:["DDI","Promptdent","VRP"] };
-var NA_NPP_DEF={ Viet:"Nam Dũng", Vinh:"SPI", Phuong:"Meci", "Viet Ha":"Hùng Vĩ", Khang:"I-Care", Miew:"Novatech" };
+var NA_NPP_DEF={ Viet:"Nam Dũng", Vinh:"SPI", Phuong:"Meci", "Viet Ha":"Hùng Vĩ", Thang:"Hùng Vĩ", Khang:"I-Care", Miew:"Novatech" };
 var NA_ST_LB={ Draft:["Nháp · chưa gửi email","Draft · not sent"], Pending:["Chờ quản lý xác nhận","Waiting for approval"], Approved:["Đã xác nhận","Approved"], Rejected:["Bị từ chối","Rejected"] };
 var NA_KIND=[["dist","📧 Xác nhận NPP","📧 Distributor confirmation"],["order","🧾 Chứng từ đơn hàng","🧾 Order document"],["tender","🏛 Thông báo trúng thầu","🏛 Tender award"],["other","📎 Khác","📎 Other"]];
 function naStLb(s){ var x=NA_ST_LB[s]||[s,s]; return TX(x[0],x[1]); }
@@ -22763,6 +22766,7 @@ var KPI_NA=[
   { team:"dental", code:"C1-02", pic:"Vinh", area:["Trung","Central"], what:["Đại lý mới & SKU mới · Dental","New dealers & new SKUs · Dental"] },
   { team:"dental", code:"C1-03", pic:"Phuong", area:["Nam","South"], what:["Đại lý mới & SKU mới · Dental","New dealers & new SKUs · Dental"] },
   { team:"surgical", code:"C1-04", pic:"Viet Ha", area:["Bắc","North"], what:["Khách hàng mới & SKU mới · Surgical","New accounts & new SKUs · Surgical"] },
+  { team:"surgical", code:"C1-04T", pic:"Thang", area:["Bắc","North"], what:["Khách hàng mới & SKU mới · Surgical","New accounts & new SKUs · Surgical"] },
   { team:"surgical", code:"C1-05", pic:"Khang", area:["Nam","South"], what:["Khách hàng mới & SKU mới · Surgical","New accounts & new SKUs · Surgical"] },
   { team:"thai", code:"C2-03", pic:"Miew", area:["Thái Lan","Thailand"], what:["Khách hàng mới & SKU mới · Manipler","New accounts & new SKUs · Manipler"] },
   { team:"thaid", code:"C2-01", pic:"Yong", area:["Thái Lan","Thailand"], what:["Key account mới (DSO · ĐH nha · bệnh viện) · Dental Thái","New key accounts (DSO · dental university · hospital) · Dental Thailand"] }
@@ -26559,7 +26563,7 @@ function otherHtml(L2, mail){
 }
 /* ── Khách hàng: số account, account lâu chưa chăm sóc ── */
 function custStats(pic){
-  var cust=(S.custIndex||[]).filter(function(c){ return mtPicEq(c.pic,pic); }), last={}, ref=wkEnd();
+  var cust=(S.custIndex||[]).filter(function(c){ return mtPicEq(c.pic,pic) || picOwns(c.pic,pic); }), last={}, ref=wkEnd();
   ((S.cache.weekly||{}).rows||[]).forEach(function(w){ if(!/complet/i.test(String(w.status||""))) return; var d=String(w.start||"").slice(0,10); if(!d||d>ref) return; var k=mtAccKey(parseAcc(w.account).name); if(k&&(!last[k]||d>last[k])) last[k]=d; });
   var stale=cust.map(function(c){ var d=last[mtAccKey(c.name)]||""; return { a:c.name, pv:c.province||"", d:d, g:d?Math.round((new Date(ref+"T00:00:00")-new Date(d+"T00:00:00"))/864e5):9999 }; }).filter(function(x){ return x.g>30; }).sort(function(a,b){ return b.g-a.g; });
   return { n:cust.length, stale:stale.length, top:stale.slice(0,6) };
@@ -28002,7 +28006,7 @@ function tePic(){ return String((($("te_pic")||{}).value)||((S.user&&S.user.pic)
 function picOk(p,pic){ if(!pic) return true; var k=nk(pic); return String(p||"").split(/[,;\/&]+/).some(function(x){ return nk(x)===k; }); }
 function pool(){
   var pic=tePic(), acc={}, out=[], seen={};
-  (S.custIndex||[]).forEach(function(c){ if(c && picOk(c.pic,pic)) acc[String(c.code||"")+"|"+nk(c.name)]=c; });
+  (S.custIndex||[]).forEach(function(c){ if(c && (picOk(c.pic,pic) || picOwns(c.pic,pic))) acc[String(c.code||"")+"|"+nk(c.name)]=c; });
   var accBy=function(code,name){ var k=String(code||"")+"|"+nk(name); if(acc[k]) return acc[k]; for(var x in acc){ if(acc[x].code && String(acc[x].code)===String(code||"")) return acc[x]; } return null; };
   (S.cbcRows||[]).forEach(function(c){
     var nm=String(c.contact||"").trim(); if(!nm) return;
@@ -31391,7 +31395,10 @@ if(typeof _toast==="function") window.toast=function(m){
    Đổi phân vùng ⇒ sửa bảng này (Tender Map + backend crm-surgical MMH_TenderFU dùng cùng luật). */
 (function(){
 "use strict";
+/* v41.0 (25/12/2026): Thang phụ trách CHUNG địa bàn với Viet Ha (người dùng: "sẽ chia lại sau") ⇒ PIC_SHARE + dòng pic:"Viet Ha" bên dưới.
+   PIC trên CUSTOMER CODE vẫn là Viet Ha; task / case / buổi giới thiệu ghi tên người làm. Chia lại ⇒ sửa 2 chỗ này + mmh-backend WTR.MATE · FU.MATE + Tender Map TERR. */
 window.PIC_EXTRA = window.PIC_EXTRA || {
+  "Thang": [{ team:"surgical", pic:"Viet Ha", lbl:["Chung địa bàn với Viet Ha","Shared with Viet Ha"] }],
   "Khang": [{ team:"surgical", prov:["da nang","quang nam"], prod:/manipler/i, lbl:["Manipler · Đà Nẵng","Manipler · Da Nang"] }]
 };
 function nk(s){ return (typeof noAcc==="function"?noAcc(s):String(s||"")).toLowerCase().replace(/[^a-z0-9]+/g," ").trim(); }
@@ -31406,7 +31413,7 @@ function extraOf(c, pic){
   var R=rules(pic); if(!R.length) return null;
   if(c.pic && picMatch(c.pic,pic)) return null;
   var p=" "+nk(c.province)+" ";
-  for(var i=0;i<R.length;i++) if(R[i].prov.some(function(x){ return p.indexOf(" "+x+" ")>=0; })) return R[i];
+  for(var i=0;i<R.length;i++) if(R[i].pic ? picMatch(c.pic,R[i].pic) : R[i].prov.some(function(x){ return p.indexOf(" "+x+" ")>=0; })) return R[i];
   return null;
 }
 window.picExtraOf=extraOf;
@@ -31427,8 +31434,8 @@ if(typeof _ac==="function"){
     combo(inputId,function(){
       var all=S.custIndex||[];
       var mine=all.filter(function(c){ return c && c.pic===me; });
-      if(!mine.length) mine=all;
       var ext=all.filter(function(c){ return mine.indexOf(c)<0 && extraOf(c,me); });
+      if(!mine.length && !ext.length) mine=all;
       function it(c,r){ return { v:c.name, label:c.name, raw:c,
         meta:[c.code,c.type,c.province,c.area,"PIC "+(c.pic||"—"),r?L2(r.lbl):""].filter(Boolean).join(" · ") }; }
       return mine.map(function(c){ return it(c,null); }).concat(ext.map(function(c){ return it(c,extraOf(c,me)); }));
@@ -31444,7 +31451,9 @@ if(typeof _mt==="function"){
   window.myTerritories=myTerritories=function(){
     var r=_mt.apply(this,arguments);
     if(!on()) return r;
-    var me=S.user.pic, add=(S.custIndex||[]).filter(function(c){ return r.indexOf(c)<0 && extraOf(c,me); });
+    var me=S.user.pic, ext=(S.custIndex||[]).filter(function(c){ return extraOf(c,me); });
+    if(ext.length && r.length===(S.custIndex||[]).length) return (S.custIndex||[]).filter(function(c){ return !c.pic || picMatch(c.pic,me) || ext.indexOf(c)>=0; });   /* hàm gốc trả cả danh mục khi chưa có địa bàn riêng */
+    var add=ext.filter(function(c){ return r.indexOf(c)<0; });
     return add.length ? r.concat(add) : r;
   };
 }
@@ -31978,7 +31987,7 @@ try{ if(S.user) buildNav(); }catch(e){}
      nút "Working Map" trên thanh trên cùng (điện thoại: Thêm ▸ Working Map). Phạm vi xem: WM.cfg.SCOPE. API test: window.WM -->
 <link rel="stylesheet" href="wmap/wmap.css?v=2.2">
 <script src="wmap/products.js?v=2.0"></script>
-<script src="wmap/wmap.js?v=2.5"></script>
+<script src="wmap/wmap.js?v=2.6"></script>
 <script id="v372-js">
 /* ⭐ v37.2 (17/11/2026) — Báo cáo công tác (nhóm VN): người báo cáo TỰ GỬI email từ hộp thư của mình (tripmail/tripmail.js GIỐNG HỆT MMH-Report).
    Backend Report Hub (mmh-backend ReportHub_Trip_Mail v13.0): tripReport mailMode=self ⇒ lưu + trả `mail`. Nhóm Thái (TH_Trip.gs) giữ cách cũ. */
@@ -32564,7 +32573,7 @@ var MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"
 var LSM="mmh_mts_mode";
 var CFGS={
   surgical:{ k:"surgical", vi:"Surgical Việt Nam", en:"Surgical Vietnam", tp:"Team Surgical", order:["Viet Ha","Khang","Thang"], opp:"fu", od:false, mt:"Surgical",
-             area:{ "Viet Ha":["Miền Bắc → Đà Nẵng cũ","North → old Da Nang"], "Khang":["Quảng Nam cũ → miền Nam · Manipler Đà Nẵng","Old Quang Nam → South · Manipler Da Nang"] } },
+             area:{ "Viet Ha":["Miền Bắc → Đà Nẵng cũ","North → old Da Nang"], "Thang":["Miền Bắc → Đà Nẵng cũ, chung với Viet Ha","North → old Da Nang, shared with Viet Ha"], "Khang":["Quảng Nam cũ → miền Nam · Manipler Đà Nẵng","Old Quang Nam → South · Manipler Da Nang"] } },
   dental:  { k:"dental", vi:"Dental Việt Nam", en:"Dental Vietnam", tp:"Team Dental", order:["Viet","Vinh","Phuong"], opp:"opp", od:true, mt:"Dental", area:{ "Viet":["Miền Bắc","North"], "Vinh":["Miền Trung","Central"], "Phuong":["Miền Nam","South"] } }
 };
 function T(){ try{ return CFGS[curTeamKey()]||null; }catch(_){ return null; } }

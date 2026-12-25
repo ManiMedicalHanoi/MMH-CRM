@@ -452,3 +452,6 @@ Kiến trúc & quy ước giống MMH Report Hub (repo `ManiMedicalHanoi/MMH-Rep
   Kiểm thử: `NODE_PATH=$(npm root -g) node tools/t408.js [--mobile] [--team surgical] [--shots <thư mục>]`.
 - **v40.9 (25/12/2026)**: thêm nhân sự Surgical VN mới **Thắng** (tên PIC `Thang`): `ROLES` (email để trống), `CFGS.surgical.order`, `TRIP_CO_FB`, `manager/app.js` v1.2 (`ROSTER` + `saysThang`: "Thang" bỏ dấu trùng chữ "tháng" ⇒ chỉ nhận là tên khi có dấu "Thắng" hoặc không đứng cạnh chữ chỉ thời gian).
   Chưa gán địa bàn (`PIC_AREA`, `area` của CFGS, `terrOf`) và NPP — chờ người dùng chốt. Danh sách chỗ cần sửa khi thêm người: CLAUDE.md của mmh-backend, mục 25/12/2026.
+- **v41.0 (25/12/2026) — Thắng chung địa bàn + KPI với Viet Ha (người dùng chốt, sẽ chia lại sau)**: `PIC_SHARE = {Thang:"Viet Ha"}` + `picOwns(cp, pic)` (cạnh `myCust`) ⇒ Thắng thấy / chọn khách, NPP của Viet Ha (danh sách Địa bàn, chọn account, Turnover theo NPP, Working Map `accEq`);
+  `PIC_EXTRA.Thang` = nhãn "Chung địa bàn với Viet Ha". PIC trên CUSTOMER CODE không đổi, task / case / buổi giới thiệu ghi tên người làm. Lọc khách theo PIC ở chỗ mới ⇒ dùng `picOwns`, không so `c.pic===`.
+  KPI: khối Thắng ở tab KPI file CRM Surgical (mã đuôi T, xem CLAUDE.md mmh-backend 25/12/2026). Chia lại địa bàn ⇒ danh sách chỗ sửa cũng ở đó.
