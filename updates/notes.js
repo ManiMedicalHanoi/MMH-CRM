@@ -7,6 +7,15 @@
 function E(u){ u.en={ title:u.title, items:u.items.map(function(i){ return { title:i.title, text:i.text }; }) }; return u; }
 window.MMH_UPDATES = [
   E({
+    id:"2026-12-25-v41.1", version:"v41.1", date:"2026-12-25",
+    title:"Mark your leave on CRM",
+    summary:"Dental, Surgical and Eyeless (Vietnam): mark days off on the calendar. Days off count as planned days when the weekly report is sent.",
+    items:[
+      { type:"new", icon:"✓", title:"Leave button", text:"Calendar ▸ <b>Nghỉ phép</b> (phone: bottom of the calendar or More): pick the first and last day off and an optional note. The days show on the calendar; click a card to change or remove it. Team leaders and managers can enter leave for a team member." },
+      { type:"imp", icon:"✓", title:"Weekly report", text:"Days off have their own section in the weekly report (this week and next week) and count as <b>planned</b> in the check that every working day has a task. The list of missing days now has a <b>Nghỉ phép</b> button for each day. If the whole next week is leave, no field-visit plan is asked." }
+    ]
+  }),
+  E({
     id:"2026-12-23-v40.8", version:"v40.8", date:"2026-12-23",
     title:"Weekly report needs a task on every working day + daily activity e-mail",
     summary:"Dental and Surgical (Vietnam): the weekly report can only be sent when every working day of this week and next week has at least 1 task on CRM. Team leaders get a daily activity e-mail every morning.",
