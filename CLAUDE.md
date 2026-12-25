@@ -450,3 +450,5 @@ Kiến trúc & quy ước giống MMH Report Hub (repo `ManiMedicalHanoi/MMH-Rep
   Công việc khác, thuyết trình, công tác) ⇒ còn ngày trống ⇒ KHÔNG gửi, hộp `#v408-dg` "Vui lòng nhập kế hoạch công việc cho các ngày: …" + nút **Thêm task** từng ngày (`calAdd(iso)`) + **Kiểm tra lại**. Máy chủ cũng tự chặn (`DAY_GAPS`) khi app cũ gửi.
   Lỗi mạng / máy chủ cũ ⇒ gửi như cũ. Nhóm khác (máy chủ trả `on:false`) không đổi. Cùng đợt: email **Báo cáo hoạt động ngày** sáng hôm sau (mmh-backend `tools/visit/daily.py`: Surgical To Giang · Dental To Tuyen).
   Kiểm thử: `NODE_PATH=$(npm root -g) node tools/t408.js [--mobile] [--team surgical] [--shots <thư mục>]`.
+- **v40.9 (25/12/2026)**: thêm nhân sự Surgical VN mới **Thắng** (tên PIC `Thang`): `ROLES` (email để trống), `CFGS.surgical.order`, `TRIP_CO_FB`, `manager/app.js` v1.2 (`ROSTER` + `saysThang`: "Thang" bỏ dấu trùng chữ "tháng" ⇒ chỉ nhận là tên khi có dấu "Thắng" hoặc không đứng cạnh chữ chỉ thời gian).
+  Chưa gán địa bàn (`PIC_AREA`, `area` của CFGS, `terrOf`) và NPP — chờ người dùng chốt. Danh sách chỗ cần sửa khi thêm người: CLAUDE.md của mmh-backend, mục 25/12/2026.

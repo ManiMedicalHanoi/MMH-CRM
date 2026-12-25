@@ -23,7 +23,7 @@ var TEAMS = {
               url:"https://script.google.com/macros/s/AKfycbwEvi4Y2rnLKwR0JKaqJKNCiHgyS6SEY473dEM9meSGHZ8B6b4tVka5jB4ppEAEPPHQ/exec" }
 };
 /* nhân sự Sales từng nhóm (chỉ tên — như ROLES của CRM); người mới tự thêm từ dữ liệu */
-var ROSTER = { dental:["Viet","Phuong","Vinh"], surgical:["Viet Ha","Khang"], eyeless:["Trang"], thai:["Dao","Miew"], thaid:["Yong","Man","Sui"] };
+var ROSTER = { dental:["Viet","Phuong","Vinh"], surgical:["Viet Ha","Khang","Thang"], eyeless:["Trang"], thai:["Dao","Miew"], thaid:["Yong","Man","Sui"] };
 var TTL = 5*60000, GAP = 15;
 
 /* ───────── tiện ích ───────── */
@@ -203,6 +203,12 @@ var RX = {
   visit:  / dia ban| di tham| tham | visit| gap khach| hoat dong| activit| goi dien| cuoc goi| lam gi| khach /,
   over:   / tong hop| tong quan| tinh hinh| tom tat| overview| summary| status| tat ca| moi nhom| cac nhom/
 };
+/* v1.2 (25/12/2026) — PIC "Thang" (Thắng) bỏ dấu trùng chữ "tháng": có dấu ⇒ chỉ nhận "thắng"; gõ không dấu ⇒ bỏ qua khi đứng cạnh chữ chỉ thời gian */
+function saysThang(text){
+  var t=" "+String(text||"").normalize("NFC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim()+" ";
+  if(t.indexOf(" thắng ")>=0) return true;
+  return / thang (?!\d|nay |này |truoc |trước |sau |toi |tới |roi |rồi |qua |vua |vừa |gan |gần )/.test(t.replace(/ (trong|theo|hang|hằng|hàng|moi|mỗi|ca|cả|dau|đầu|cuoi|cuối|giua|giữa|bao cao|ke hoach|kpi|tong hop|\d+) thang /g," "));
+}
 function parse(text){
   var s=nw(text), q={ text:text, topic:"", per:null, team:"", pic:"", f:{} };
   /* nhóm */
@@ -215,6 +221,7 @@ function parse(text){
   /* người: tên dài trước ("Viet Ha" trước "Viet") */
   var names=[]; SCOPE.forEach(function(k){ names=names.concat(ROSTER[k], (DB[k]&&DB[k].pics)||[]); });
   uniq(names).sort(function(a, b){ return nk(b).length-nk(a).length; }).some(function(p){
+    if(nk(p)==="thang"){ if(saysThang(text)){ q.pic=p; return true; } return false; }
     var re=new RegExp(nw(p).replace(/ /g, "\\s").replace(/\\s$/,"")+"\\s"); if(re.test(s)){ q.pic=p; return true; } return false; });
   /* thời gian */
   var m;
