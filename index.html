@@ -4041,7 +4041,7 @@ function buildNav(){
     if(t.grp!==lastGrp){ h+='<div class="grp">'+t.grp+'</div>'; lastGrp=t.grp; }
     h+='<button class="nvi" data-t="'+t.id+'" onclick="go(\''+t.id+'\')"><span class="ic">'+t.ic+'</span><span class="lb">'+t.lb+'</span></button>';
   });
-  h+='<div style="flex:1"></div><div style="padding:10px;font-size:10.5px;color:var(--mute);line-height:1.5">MMH CRM v41.1<br>'+
+  h+='<div style="flex:1"></div><div style="padding:10px;font-size:10.5px;color:var(--mute);line-height:1.5">MMH CRM v41.2<br>'+
      (isMgmt()?'<a href="'+DRIVE_FOLDER+'" target="_blank">📁 Folder ảnh Drive</a>':"")+'</div>';
   $("side").innerHTML=h;
   /* ⭐ v4.5 — thanh dưới trượt ngang, đủ mọi mục, bỏ nút "Thêm" */
@@ -21027,7 +21027,7 @@ window.QS2={ open:qsOpen };
 </script>
 
 <!-- ⭐ v30.3 — THÔNG BÁO CẬP NHẬT (chép từ Report Hub): dữ liệu updates/notes.js · tự hiện 7 ngày · nút "Có gì mới" trên thanh trên cùng -->
-<script src="updates/notes.js?v=41.1"></script>
+<script src="updates/notes.js?v=41.2"></script>
 <style id="upd-css">
 #upd,#upd-zoom{--t-pri:var(--blue);--t-pri2:var(--blue-d);--t-ink:var(--navy);--t-soft:var(--pale);--t-line:var(--lb2);--t-bg:#F6F8FA;--mmh-blue:var(--blue);--mmh-navy:var(--navy)}
 
@@ -25217,7 +25217,7 @@ window.RHN_CFG={ url:window.TRAINING_HUB_API, key:(typeof TRN_KEY!=="undefined"?
 <script src="rhnotify/rhnotify.js?v=1.2"></script>
 <script src="testflow/testflow.js?v=1.0"></script>
 <script src="tour/tour.js?v=1.1"></script>
-<script src="tour/tours.js?v=41.1"></script>
+<script src="tour/tours.js?v=41.2"></script>
 <script id="v319-i18n">
 /* v31.9 — bổ sung bản dịch EN (nhóm Thái): ô chọn account "N kết quả" */
 (function(){ try{ if(typeof RULES_EN!=="undefined" && RULES_EN.unshift){
@@ -34364,6 +34364,8 @@ if(mo) V30.more=function(){ var r=mo.apply(this,arguments);
 #v408-dg .v408-r b{flex:1;font-weight:600;color:var(--t-ink,#003047)}
 #v408-dg .v408-r button{border:1px solid var(--t-pri,#3A5CAA);background:#fff;color:var(--t-pri,#3A5CAA);border-radius:8px;padding:5px 12px;font:inherit;font-size:12.5px;cursor:pointer}
 #v408-dg .v408-r button:hover{background:var(--t-soft,#F0F7FF)}
+#v408-dg .v408-r small{display:block;font-weight:400;font-size:12px;color:#5E738C}
+#v408-dg .v408-r small i{font-style:normal;color:#A8433F;font-weight:600}
 #v408-dg .v408-n{font-size:12.5px;color:#5E738C;margin-top:12px;line-height:1.55}
 </style>
 <script id="v408-js">
@@ -34371,57 +34373,89 @@ if(mo) V30.more=function(){ var r=mo.apply(this,arguments);
    Dental + Surgical VN: bấm gửi báo cáo tuần (gửi chính thức của mình / gửi thay 1 PIC) ⇒ chờ hàng đợi lưu xong ⇒ máy chủ dayGaps (mmh-backend ▸ MMH_DayGap.gs:
    lịch làm việc MMH, tuần này + tuần sau; task = lượt Báo cáo tuần trừ TBD / huỷ, Công việc khác, thuyết trình, công tác) ⇒ còn ngày trống ⇒ KHÔNG gửi,
    hộp "Vui lòng nhập kế hoạch công việc cho các ngày: …" + nút Thêm task từng ngày (calAdd). Máy chủ cũng tự chặn (code DAY_GAPS) khi app cũ gửi.
-   Đặt TRƯỚC khối v39.1 (SELFMAIL) ⇒ cửa sổ Google vẫn mở ngay lúc bấm. Nhóm khác (máy chủ trả on:false) gửi như cũ. */
+   Đặt TRƯỚC khối v39.1 (SELFMAIL) ⇒ cửa sổ Google vẫn mở ngay lúc bấm. Máy chủ trả on:false ⇒ gửi như cũ.
+   v41.2 (26/12/2026, Giám đốc yêu cầu): MỌI nhóm (thêm Eyeless, 2 nhóm Thái — tiếng Anh) + việc tuần này chưa cập nhật kết quả / tiến độ (`upd`, máy chủ MMH_ReportReady.gs) cũng chưa gửi được. */
 (function(){
 "use strict";
 var OK={};
 function E(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
 var DOW=["Chủ nhật","Thứ Hai","Thứ Ba","Thứ Tư","Thứ Năm","Thứ Sáu","Thứ Bảy"];
-function lab(iso){ var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(iso||""); if(!m) return iso; var d=new Date(+m[1],+m[2]-1,+m[3],12); return DOW[d.getDay()]+" "+m[3]+"/"+m[2]; }
+var DOWE=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+function EN(){ try{ return !!I18N.on||isTH(); }catch(_){ return false; } }
+function T(v,e){ return EN()?e:v; }
+function lvOn(){ try{ return !!(window.V411&&V411.ok()); }catch(_){ return false; } }
+function bad(r){ return !!(r&&r.on&&(r.n>0||(r.upd&&r.upd.length))); }
+var WHY={ res:["chưa có kết quả","no result"], pct:["chưa cập nhật tiến độ","progress not updated"], old:["tuần này chưa cập nhật","not updated this week"], st:["chưa cập nhật trạng thái, kết quả","status and result not updated"] };
+function lab(iso){ var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(iso||""); if(!m) return iso; var d=new Date(+m[1],+m[2]-1,+m[3],12); return (EN()?DOWE:DOW)[d.getDay()]+" "+m[3]+"/"+m[2]; }
 function busyQ(){ var n=0; try{ n+=WQ.pending().length; }catch(_){} try{ n+=((window.OQ&&OQ.q())||[]).length; }catch(_){} try{ n+=V411.pending(); }catch(_){} return n; }
 /* chờ task vừa thêm lưu xong (≤ 25 giây) để máy chủ thấy đủ */
 function settle(){ return new Promise(function(res){ var t0=Date.now(); (function tick(){ if(!busyQ()||Date.now()-t0>25000) return res(); setTimeout(tick,800); })(); }); }
 function check(pic,from,to){ return apiGet("dayGaps",{ pic:pic, from:from, to:to, week:"1" }); }
 function show(r,again,option){
   var grp=function(t,a){ return a&&a.length?'<div class="v408-g">'+t+'</div>'+a.map(function(d){
-      return '<div class="v408-r"><b>'+E(lab(d))+'</b><button type="button" data-d="'+E(d)+'">Thêm task</button>'+(window.V411?'<button type="button" data-lv="'+E(d)+'">Nghỉ phép</button>':'')+'</div>'; }).join(""):""; };
-  var days=(r.cur||[]).concat(r.next||[]).map(lab).join(", ");
-  var body='<div id="v408-dg"><div class="v408-box"><div class="v408-h">Chưa thể gửi báo cáo tuần</div>Vui lòng nhập kế hoạch công việc cho các ngày: <b>'+E(days)+'</b>.</div>'
-    +grp("Tuần này",r.cur)+grp("Tuần sau (kế hoạch)",r.next)
-    +'<div class="v408-n">Mỗi ngày làm việc (theo lịch làm việc MMH) cần ít nhất 1 task: đi địa bàn, gọi điện, nhắn tin, công việc khác, thuyết trình hoặc công tác. '
-    +'Dòng account TBD và task đã huỷ không tính. Ngày nghỉ thì bấm <b>Nghỉ phép</b> ở ngày đó. Thêm xong bấm <b>Kiểm tra lại</b>.</div></div>';
-  openModal("Kế hoạch công việc chưa đủ ngày",body,'<button class="btn" onclick="closeModal()">Đóng</button><button class="btn pri" id="v408-re">Kiểm tra lại</button>',true);
+      return '<div class="v408-r"><b>'+E(lab(d))+'</b><button type="button" data-d="'+E(d)+'">'+T("Thêm task","Add task")+'</button>'+(lvOn()?'<button type="button" data-lv="'+E(d)+'">Nghỉ phép</button>':'')+'</div>'; }).join(""):""; };
+  var gap=(r.cur||[]).concat(r.next||[]), U=r.upd||[], say=[];
+  if(U.length) say.push('<b>'+(r.nu||U.length)+'</b>'+T(" việc của tuần này chưa cập nhật kết quả, tiến độ."," tasks of this week need an update of result and progress."));
+  if(gap.length) say.push(T("Vui lòng nhập kế hoạch công việc cho các ngày: ","Please add a plan for: ")+'<b>'+E(gap.map(lab).join(", "))+'</b>.');
+  var body='<div id="v408-dg"><div class="v408-box"><div class="v408-h">'+T("Chưa thể gửi báo cáo tuần","The weekly report cannot be sent yet")+'</div>'+say.join("<br>")+'</div>'
+    +(U.length?'<div class="v408-g">'+T("Việc tuần này cần cập nhật","Tasks of this week to update")+'</div>'+U.map(function(u,i){
+        return '<div class="v408-r"><b>'+E(u.name)+'<small>'+E((u.d?lab(u.d)+" · ":"")+(u.key||""))+' · <i>'+T.apply(null,WHY[u.why]||WHY.res)+'</i></small></b><button type="button" data-u="'+i+'">'+T("Cập nhật","Update")+'</button></div>'; }).join(""):"")
+    +grp(T("Tuần này","This week"),r.cur)+grp(T("Tuần sau (kế hoạch)","Next week (plan)"),r.next)
+    +'<div class="v408-n">'+(gap.length?T("Mỗi ngày làm việc (theo lịch làm việc MMH) cần ít nhất 1 task: đi địa bàn, gọi điện, nhắn tin, công việc khác, thuyết trình hoặc công tác. Dòng account TBD và task đã huỷ không tính. ","Every working day (MMH working calendar) needs at least 1 task: visit, call, message, other task, presentation or business trip. TBD accounts and cancelled tasks do not count. ")
+      +(lvOn()?T("Ngày nghỉ thì bấm <b>Nghỉ phép</b> ở ngày đó. ",""):T("Ngày nghỉ thì thêm công việc khác tên <b>Nghỉ phép</b>. ","For a day off, add an other task named <b>Leave</b>. ")):"")
+      +T("Bổ sung xong, gửi lại báo cáo hoặc bấm <b>Kiểm tra lại</b>.","When done, send the report again or click <b>Check again</b>.")+'</div></div>';
+  openModal(T("Báo cáo tuần chưa đủ thông tin","Weekly report is incomplete"),body,'<button class="btn" onclick="closeModal()">'+T("Đóng","Close")+'</button><button class="btn pri" id="v408-re">'+T("Kiểm tra lại","Check again")+'</button>',true);
   var box=document.getElementById("v408-dg");
   if(box) box.querySelectorAll("button[data-d]").forEach(function(b){ b.onclick=function(){ var d=b.getAttribute("data-d"); closeModal(); setTimeout(function(){ try{ (window.calAdd||calAdd)(d); }catch(e){ try{ formWeekly(null); }catch(_){} } },60); }; });
+  if(box) box.querySelectorAll("button[data-u]").forEach(function(b){ b.onclick=function(){ upd(U[+b.getAttribute("data-u")],r,again,option); }; });
   /* v41.1 — Nghỉ phép ngay tại ngày trống: lưu xong tự kiểm lại, đủ ngày ⇒ hỏi gửi */
   var who=(S.rpPic||S.user.pic), from=S.rpFrom, to=S.rpTo;
   if(box) box.querySelectorAll("button[data-lv]").forEach(function(b){ b.onclick=function(){ var d=b.getAttribute("data-lv"); closeModal(); setTimeout(function(){ V411.open({ from:d, pic:who, after:function(){ recheck(who,from,to,again,option); } }); },60); }; });
   var re=document.getElementById("v408-re"); if(re) re.onclick=function(){ closeModal(); again(); };
 }
+/* mở đúng việc cần cập nhật; đóng khung sửa ⇒ quay lại danh sách (việc vừa mở đưa ra khỏi danh sách, máy chủ kiểm lại khi gửi) */
+function upd(u,r,again,option){
+  closeModal();
+  var ok=false;
+  try{
+    if(u.k==="visit"){ openTask(+u.row); ok=true; }
+    else {
+      var it=null; ((S.other&&S.other.keys)||[]).some(function(k){ return (k.subs||[]).some(function(x){ if(String(x.no)!==String(u.no)||String(x.subTask||x.name||"").trim()!==String(u.name||"").trim()) return false;
+        it={ id:"v408-"+u.no, kind:"o", st:x.start||"", en:x.revised||x.planned||"", d:x.revised||x.planned||x.start||"", pic:x.pic||k.pic, title:x.subTask||x.name, sub:k.keyTask||"", status:x.status, pct:+x.progress||0, done:false, cancel:false, od:false, key:false, ro:false, s:x, k:k }; return true; }); });
+      if(it){ try{ CAL.map=CAL.map||{}; CAL.map[it.id]=it; }catch(_){} calQuick(it); ok=true; }
+    }
+  }catch(e){ ok=false; }
+  if(!ok) return toast(T("Không mở được việc này. Bấm ⟳ để đọc lại rồi mở từ lịch.","Cannot open this task. Please reload and open it from the calendar."),"warn");
+  var t0=Date.now(), t=setInterval(function(){
+    if(Date.now()-t0<900||document.querySelector("#ov.on,#ov2.on,#drw.on")) return;
+    clearInterval(t); if(S.tab!=="report") return;
+    r.upd=(r.upd||[]).filter(function(x){ return x!==u; }); r.nu=Math.max(0,(r.nu||1)-1);
+    if(bad(r)) show(r,again,option); else recheck(S.rpPic||S.user.pic,S.rpFrom,S.rpTo,again,option);
+  },400);
+}
 function recheck(who,from,to,again,option){
-  busy(true,"Đang kiểm tra lại các ngày làm việc…");
+  busy(true,T("Đang kiểm tra lại các ngày làm việc…","Checking again…"));
   settle().then(function(){ return check(who,from,to); }).then(function(r){
     busy(false);
-    if(r && r.on && r.n>0) return show(r,again,option);
+    if(bad(r)) return show(r,again,option);
     var k=curTeamKey()+"|"+who+"|"+from; OK[k]=1; setTimeout(function(){ delete OK[k]; },90000);
-    openModal("Đã đủ kế hoạch các ngày làm việc",'<div id="v408-ok" style="font-size:14px;line-height:1.6">Mọi ngày làm việc của tuần này và tuần sau đã có task hoặc nghỉ phép. Có thể gửi báo cáo tuần.</div>',
-      '<button class="btn" onclick="closeModal()">Để sau</button><button class="btn pri" id="v408-go">Gửi báo cáo tuần</button>');
+    openModal(T("Đã đủ kế hoạch các ngày làm việc","Ready to send"),'<div id="v408-ok" style="font-size:14px;line-height:1.6">'+T('Việc tuần này đã cập nhật, kế hoạch tuần sau đủ ngày. Có thể gửi báo cáo tuần.','Tasks are updated and every working day has a plan. You can send the weekly report.')+'</div>',
+      '<button class="btn" onclick="closeModal()">'+T("Để sau","Later")+'</button><button class="btn pri" id="v408-go">'+T("Gửi báo cáo tuần","Send weekly report")+'</button>');
     var g=document.getElementById("v408-go"); if(g) g.onclick=function(){ closeModal(); window.sendReport(option||"team",true); };
-  }).catch(function(){ busy(false); toast("Chưa kiểm tra lại được. Bấm gửi báo cáo lần nữa để thử lại.","warn",6000); });
+  }).catch(function(){ busy(false); toast(T("Chưa kiểm tra lại được. Bấm gửi báo cáo lần nữa để thử lại.","Could not check again. Please send the report again to retry."),"warn",6000); });
 }
 var _send=window.sendReport||sendReport;
 window.sendReport=sendReport=function(option,confirmed){
   var self=this, args=arguments;
   if(!confirmed || S.rpKind!=="week" || (option!=="team" && option!=="pic")) return _send.apply(self,args);
   var tk=""; try{ tk=curTeamKey(); }catch(_){}
-  if(tk!=="dental" && tk!=="surgical") return _send.apply(self,args);
   var who=(S.rpPic||S.user.pic), key=tk+"|"+who+"|"+S.rpFrom;
   if(OK[key]) return _send.apply(self,args);
   var go=function(){
-    busy(true,"Đang kiểm tra kế hoạch các ngày làm việc…");
+    busy(true,T("Đang kiểm tra kế hoạch các ngày làm việc…","Checking tasks and working days…"));
     settle().then(function(){ return check(who,S.rpFrom,S.rpTo); }).then(function(r){
       busy(false);
-      if(r && r.on && r.n>0) return show(r,go,option);
+      if(bad(r)) return show(r,go,option);
       OK[key]=1; setTimeout(function(){ delete OK[key]; },90000);
       _send.apply(self,args);
     }).catch(function(){ busy(false); OK[key]=1; setTimeout(function(){ delete OK[key]; },90000); _send.apply(self,args); });   /* máy chủ cũ / lỗi mạng ⇒ gửi như cũ (máy chủ mới vẫn tự chặn) */
