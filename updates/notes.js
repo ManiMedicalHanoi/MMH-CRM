@@ -7,6 +7,15 @@
 function E(u){ u.en={ title:u.title, items:u.items.map(function(i){ return { title:i.title, text:i.text }; }) }; return u; }
 window.MMH_UPDATES = [
   E({
+    id:"2026-12-26-v41.4", version:"v41.4", date:"2026-12-26",
+    title:"Weekly report: no task left out, always Monday to Sunday",
+    summary:"Tasks with a revised deadline now appear in the weekly report, and the report period is always a full week.",
+    items:[
+      { type:"fix", icon:"✓", title:"Tasks with a revised deadline", text:"An other task whose deadline was moved was missing from <b>This week</b> and <b>Next week</b>, because the report used the old deadline. The report now uses the revised deadline." },
+      { type:"fix", icon:"✓", title:"Report period", text:"Pick any date in <b>Send report</b>: the period becomes Monday to Sunday of that week. <b>Next week</b> in the e-mail is now the same week that CRM checks before sending." }
+    ]
+  }),
+  E({
     id:"2026-12-26-v41.3", version:"v41.3", date:"2026-12-26",
     title:"Ongoing tasks: add the result of each week",
     summary:"A task carried over from last week needs a result for this week before the weekly report can be sent. The update date is added for you.",
