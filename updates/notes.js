@@ -7,6 +7,17 @@
 function E(u){ u.en={ title:u.title, items:u.items.map(function(i){ return { title:i.title, text:i.text }; }) }; return u; }
 window.MMH_UPDATES = [
   E({
+    id:"2026-12-26-v41.5", version:"v41.5", date:"2026-12-26",
+    title:"Regular meetings are ready to use, and anyone can assign a task to anyone",
+    summary:"Vietnam teams: Meeting 1, Meeting 2 and the MMH Monthly Meeting are created for you every month. One note-taker writes the meeting note and every member sees it. <b>Do not create a key task or sub-task for these meetings.</b> All teams, including Thailand: use the Follow list to assign and follow tasks.",
+    items:[
+      { type:"new", icon:"✓", title:"Meetings are already in your list", text:"Other tasks and the calendar already contain your team's Meeting 1 (mid-month), Meeting 2 (end of month) and the MMH Monthly Meeting (start of month). The meeting is counted in the weekly report of everyone who attended." },
+      { type:"new", icon:"✓", title:"Note-taker: one note for the whole team", text:"On the meeting day, open the meeting, write the note (all members are already selected), then choose the person in charge and type the name of each follow-up task, and save. Click the e-mail button to notify everyone with a task." },
+      { type:"imp", icon:"✓", title:"Team meeting (Dental, Surgical)", text:"The automatic summary of forecast, tenders, field visits and presentations stays as reference. Notes are now written in one meeting note instead of a box in every part." },
+      { type:"new", icon:"✓", title:"Follow list", text:"Click <b>Follow list</b> on the top bar (phone: More) to see tasks assigned to you and follow-ups from meetings. Update the due date, progress and result there. Use <b>New task</b> to assign a task to any colleague; if a date is not possible, click <b>Propose new due date</b>. Tasks that are due or overdue are reminded every morning." }
+    ]
+  }),
+  E({
     id:"2026-12-26-v41.4", version:"v41.4", date:"2026-12-26",
     title:"Weekly report: no task left out, always Monday to Sunday",
     summary:"Tasks with a revised deadline now appear in the weekly report, and the report period is always a full week.",
