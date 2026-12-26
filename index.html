@@ -4041,7 +4041,7 @@ function buildNav(){
     if(t.grp!==lastGrp){ h+='<div class="grp">'+t.grp+'</div>'; lastGrp=t.grp; }
     h+='<button class="nvi" data-t="'+t.id+'" onclick="go(\''+t.id+'\')"><span class="ic">'+t.ic+'</span><span class="lb">'+t.lb+'</span></button>';
   });
-  h+='<div style="flex:1"></div><div style="padding:10px;font-size:10.5px;color:var(--mute);line-height:1.5">MMH CRM v41.2<br>'+
+  h+='<div style="flex:1"></div><div style="padding:10px;font-size:10.5px;color:var(--mute);line-height:1.5">MMH CRM v41.3<br>'+
      (isMgmt()?'<a href="'+DRIVE_FOLDER+'" target="_blank">📁 Folder ảnh Drive</a>':"")+'</div>';
   $("side").innerHTML=h;
   /* ⭐ v4.5 — thanh dưới trượt ngang, đủ mọi mục, bỏ nút "Thêm" */
@@ -21027,7 +21027,7 @@ window.QS2={ open:qsOpen };
 </script>
 
 <!-- ⭐ v30.3 — THÔNG BÁO CẬP NHẬT (chép từ Report Hub): dữ liệu updates/notes.js · tự hiện 7 ngày · nút "Có gì mới" trên thanh trên cùng -->
-<script src="updates/notes.js?v=41.2"></script>
+<script src="updates/notes.js?v=41.3"></script>
 <style id="upd-css">
 #upd,#upd-zoom{--t-pri:var(--blue);--t-pri2:var(--blue-d);--t-ink:var(--navy);--t-soft:var(--pale);--t-line:var(--lb2);--t-bg:#F6F8FA;--mmh-blue:var(--blue);--mmh-navy:var(--navy)}
 
@@ -34385,7 +34385,7 @@ function EN(){ try{ return !!I18N.on||isTH(); }catch(_){ return false; } }
 function T(v,e){ return EN()?e:v; }
 function lvOn(){ try{ return !!(window.V411&&V411.ok()); }catch(_){ return false; } }
 function bad(r){ return !!(r&&r.on&&(r.n>0||(r.upd&&r.upd.length))); }
-var WHY={ res:["chưa có kết quả","no result"], pct:["chưa cập nhật tiến độ","progress not updated"], old:["tuần này chưa cập nhật","not updated this week"], st:["chưa cập nhật trạng thái, kết quả","status and result not updated"] };
+var WHY={ res:["chưa có kết quả","no result"], pct:["chưa cập nhật tiến độ","progress not updated"], old:["chưa ghi kết quả tuần này","no result for this week"], st:["chưa cập nhật trạng thái, kết quả","status and result not updated"] };
 function lab(iso){ var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(iso||""); if(!m) return iso; var d=new Date(+m[1],+m[2]-1,+m[3],12); return (EN()?DOWE:DOW)[d.getDay()]+" "+m[3]+"/"+m[2]; }
 function busyQ(){ var n=0; try{ n+=WQ.pending().length; }catch(_){} try{ n+=((window.OQ&&OQ.q())||[]).length; }catch(_){} try{ n+=V411.pending(); }catch(_){} return n; }
 /* chờ task vừa thêm lưu xong (≤ 25 giây) để máy chủ thấy đủ */
@@ -34413,6 +34413,15 @@ function show(r,again,option){
   if(box) box.querySelectorAll("button[data-lv]").forEach(function(b){ b.onclick=function(){ var d=b.getAttribute("data-lv"); closeModal(); setTimeout(function(){ V411.open({ from:d, pic:who, after:function(){ recheck(who,from,to,again,option); } }); },60); }; });
   var re=document.getElementById("v408-re"); if(re) re.onclick=function(){ closeModal(); again(); };
 }
+/* v41.3 — việc kéo dài từ tuần trước: thêm sẵn dòng "[Cập nhật dd/mm] " dưới kết quả cũ để ghi kết quả tuần này; chưa gõ gì mà bấm Lưu ⇒ nhắc */
+function stamp(){
+  var ta=document.getElementById("q16_result"), b=document.getElementById("q16_save"); if(!ta) return;
+  var t=todayISO(), st="["+T("Cập nhật","Update")+" "+t.slice(8,10)+"/"+t.slice(5,7)+"] ";
+  if(ta.value.indexOf(st.trim())<0) ta.value=(ta.value.trim()?ta.value.trim()+"\n":"")+st;
+  var hint=document.createElement("div"); hint.className="hint"; hint.id="v413-h"; hint.textContent=T("Ghi kết quả của tuần này sau dòng "+st.trim(),"Type this week's result after "+st.trim()); ta.parentNode.insertBefore(hint,ta);
+  setTimeout(function(){ ta.focus(); ta.setSelectionRange(ta.value.length,ta.value.length); ta.scrollTop=ta.scrollHeight; },60);
+  if(b) b.addEventListener("click",function(e){ var r=ta.value.slice(ta.value.indexOf(st.trim())+st.trim().length).replace(/^[\s:]+/,""); if(ta.value.indexOf(st.trim())<0||r.length>=3) return; e.preventDefault(); e.stopImmediatePropagation(); ta.focus(); toast(T("Vui lòng ghi kết quả của tuần này.","Please type this week's result."),"warn"); },true);
+}
 /* mở đúng việc cần cập nhật; đóng khung sửa ⇒ quay lại danh sách (việc vừa mở đưa ra khỏi danh sách, máy chủ kiểm lại khi gửi) */
 function upd(u,r,again,option){
   closeModal();
@@ -34422,7 +34431,7 @@ function upd(u,r,again,option){
     else {
       var it=null; ((S.other&&S.other.keys)||[]).some(function(k){ return (k.subs||[]).some(function(x){ if(String(x.no)!==String(u.no)||String(x.subTask||x.name||"").trim()!==String(u.name||"").trim()) return false;
         it={ id:"v408-"+u.no, kind:"o", st:x.start||"", en:x.revised||x.planned||"", d:x.revised||x.planned||x.start||"", pic:x.pic||k.pic, title:x.subTask||x.name, sub:k.keyTask||"", status:x.status, pct:+x.progress||0, done:false, cancel:false, od:false, key:false, ro:false, s:x, k:k }; return true; }); });
-      if(it){ try{ CAL.map=CAL.map||{}; CAL.map[it.id]=it; }catch(_){} calQuick(it); ok=true; }
+      if(it){ try{ CAL.map=CAL.map||{}; CAL.map[it.id]=it; }catch(_){} calQuick(it); ok=true; if(u.why==="old") stamp(); }
     }
   }catch(e){ ok=false; }
   if(!ok) return toast(T("Không mở được việc này. Bấm ⟳ để đọc lại rồi mở từ lịch.","Cannot open this task. Please reload and open it from the calendar."),"warn");

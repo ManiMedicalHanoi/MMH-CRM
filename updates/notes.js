@@ -7,6 +7,14 @@
 function E(u){ u.en={ title:u.title, items:u.items.map(function(i){ return { title:i.title, text:i.text }; }) }; return u; }
 window.MMH_UPDATES = [
   E({
+    id:"2026-12-26-v41.3", version:"v41.3", date:"2026-12-26",
+    title:"Ongoing tasks: add the result of each week",
+    summary:"A task carried over from last week needs a result for this week before the weekly report can be sent. The update date is added for you.",
+    items:[
+      { type:"imp", icon:"✓", title:"Weekly result with the update date", text:"When the report is incomplete, click <b>Update</b> on an other task marked <b>no result for this week</b>: CRM adds a line with today's date under the earlier result, for example <b>[Update 25/12]</b>. Type this week's result after it and save. Changing only the % or the status is not enough." }
+    ]
+  }),
+  E({
     id:"2026-12-26-v41.2", version:"v41.2", date:"2026-12-26",
     title:"Weekly report: update this week's tasks and plan next week before sending",
     summary:"All teams: the weekly report can be sent only when this week's tasks are updated and next week has a task on every working day. E-mail and PDF now have the same layout for every team.",

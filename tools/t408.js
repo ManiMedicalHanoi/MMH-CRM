@@ -35,7 +35,8 @@ const TEAM=A.includes("--team")?A[A.indexOf("--team")+1]:"dental", PIC={surgical
   await p.evaluate(()=>document.querySelector('#v408-dg button[data-u="0"]').click()); await p.waitForTimeout(900);
   ok(await p.evaluate(()=>{ const d=document.querySelector("#drw.on"); return !!d&&/BV Thử/.test(d.innerText); }),"Cập nhật lượt đi địa bàn ⇒ mở đúng việc"); await p.evaluate(()=>closeDrw(true)); await p.waitForTimeout(1800);
   ok(await p.evaluate(()=>document.querySelectorAll("#v408-dg button[data-u]").length)===1,"đóng ⇒ quay lại danh sách, còn 1 việc");
-  await p.evaluate(()=>document.querySelector('#v408-dg button[data-u="0"]').click()); await p.waitForTimeout(700); ok(await p.evaluate(()=>document.querySelector("#ov.on #q16_name")&&document.querySelector("#q16_name").value==="Việc Y"),"Cập nhật công việc khác ⇒ mở đúng việc"); await p.evaluate(()=>closeModal()); await p.waitForTimeout(1600);
+  await p.evaluate(()=>document.querySelector('#v408-dg button[data-u="0"]').click()); await p.waitForTimeout(700); ok(await p.evaluate(()=>document.querySelector("#ov.on #q16_name")&&document.querySelector("#q16_name").value==="Việc Y"),"Cập nhật công việc khác ⇒ mở đúng việc");
+  const st=TH?"[Update 25/12]":"[Cập nhật 25/12]"; ok(await p.inputValue("#q16_result")==="a\n"+st+" ","việc kéo dài ⇒ thêm sẵn dòng ngày cập nhật"); await p.click("#q16_save"); await p.waitForTimeout(300); ok(await p.evaluate(()=>!!document.querySelector("#ov.on #q16_save")),"chưa ghi kết quả tuần này ⇒ chưa lưu"); await p.evaluate(()=>closeModal()); await p.waitForTimeout(1600);
   UPD=[];
   /* bấm Thêm task ngày đầu ⇒ hộp chọn loại việc của đúng ngày */
   await p.evaluate(()=>document.querySelector("#v408-dg button[data-d]").click()); await p.waitForTimeout(600);
