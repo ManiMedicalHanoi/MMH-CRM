@@ -47,6 +47,10 @@ const TEAM=A.includes("--team")?A[A.indexOf("--team")+1]:"dental", PIC={surgical
   GAPS={cur:[],next:[]};
   await p.evaluate(()=>sendReport("team",true)); await p.waitForTimeout(3500);
   console.log("Lần 2 đã gọi:", CALLS.filter(x=>/dayGaps|weeklyReport/.test(x)), "· hộp còn mở:", await p.evaluate(()=>!!document.getElementById("v408-dg")));
+  /* v41.4 — hạn đã dời (Revised) + kỳ báo cáo trọn tuần */
+  const rw=await p.evaluate(()=>{ const pic=S.user.pic, k=S.other; S.other={keys:[{no:"31",keyTask:"Others 11/2026",type:"Sales",pic,subs:[{no:"31.5",subTask:"Dời hạn",pic,start:"2026-11-02",planned:"2026-11-30",revised:"2026-12-29",status:"In Progress",progress:90}]}]};
+    const o=rpOtherPayload()[pic]; S.other=k; rpWeekSet("2026-12-24"); const w=S.rpFrom+">"+S.rpTo; renderReport(); return {c:o.cur.length,n:o.next.length,d:(((o.next[0]||{}).subs||[])[0]||{}).planned,w,ro:document.getElementById("rp-to").readOnly}; });
+  ok(rw.c===1&&rw.n===1&&rw.d==="2026-12-29","việc đã dời hạn có trong tuần này + tuần sau"); ok(rw.w==="2026-12-21>2026-12-27"&&rw.ro,"kỳ báo cáo luôn thứ Hai → Chủ nhật");
   const ovf=await p.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth+2);
   console.log("Tràn ngang:",ovf,"· Lỗi JS:",errs.slice(0,6));
   ok(CALLS.includes("weeklyReport")&&!ovf&&!errs.length,"đủ thông tin ⇒ gửi được, không tràn ngang, không lỗi JS");

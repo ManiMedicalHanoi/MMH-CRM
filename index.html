@@ -2861,7 +2861,7 @@ function otherPct(x){ var v=n(x&&x.progress); return v<=1?Math.round(v*100):Math
 function otherInRange(x,r){
   if(!r||!r.from||!r.to) return true;
   var a=String(x.start||"").slice(0,10);
-  var b=String(x.planned||x.revised||x.actual||"").slice(0,10)||a;
+  var b=String(x.revised||x.planned||x.actual||"").slice(0,10)||a;   /* v41.4 — hạn đã dời (Revised) đứng trước hạn cũ */
   if(!a&&!b) return true;
   if(!a) a=b;
   if(!b) b=a;
@@ -4041,7 +4041,7 @@ function buildNav(){
     if(t.grp!==lastGrp){ h+='<div class="grp">'+t.grp+'</div>'; lastGrp=t.grp; }
     h+='<button class="nvi" data-t="'+t.id+'" onclick="go(\''+t.id+'\')"><span class="ic">'+t.ic+'</span><span class="lb">'+t.lb+'</span></button>';
   });
-  h+='<div style="flex:1"></div><div style="padding:10px;font-size:10.5px;color:var(--mute);line-height:1.5">MMH CRM v41.4<br>'+
+  h+='<div style="flex:1"></div><div style="padding:10px;font-size:10.5px;color:var(--mute);line-height:1.5">MMH CRM v41.5<br>'+
      (isMgmt()?'<a href="'+DRIVE_FOLDER+'" target="_blank">📁 Folder ảnh Drive</a>':"")+'</div>';
   $("side").innerHTML=h;
   /* ⭐ v4.5 — thanh dưới trượt ngang, đủ mọi mục, bỏ nút "Thêm" */
@@ -9166,6 +9166,9 @@ function pgReport(){
   if(!S.cache.weekly) loadTerritoryAll(true).then(function(){ if(S.tab==="report") renderReport(); });
   if(!tGet("monthly")) ensureTab("monthly",{},function(r,ready){ if(ready&&S.tab==="report") renderReport(); });
 }
+/* v41.4 — báo cáo tuần luôn trọn thứ Hai → Chủ nhật: chọn ngày bất kỳ ⇒ tuần chứa ngày đó. Khoảng ngày tự gõ (vd. 21/12 → 30/12) từng làm
+   "tuần sau" trên email lệch sang tuần khác với tuần hệ thống kiểm kế hoạch. */
+function rpWeekSet(v){ v=String(v||"").slice(0,10); if(!/^\d{4}-\d{2}-\d{2}$/.test(v)) return; S.rpFrom=mondayOf(v); S.rpTo=addDays(S.rpFrom,6); }
 function rpPics(){
   var mgr=S.user.role==="manager";
   if(!mgr) return [S.user.pic];
@@ -9195,8 +9198,8 @@ function renderReport(){
   var cfg = kind==="week"
     ? '<div class="card pad" style="margin-bottom:12px"><div class="ct"><span class="dot"></span>Kỳ báo cáo tuần</div>'+
       '<div class="row" style="align-items:flex-end;margin:0">'+
-        '<div class="fld" style="margin:0"><label>Từ ngày (thứ Hai)</label><input class="inp" type="date" value="'+S.rpFrom+'" onchange="S.rpFrom=this.value;renderReport()"></div>'+
-        '<div class="fld" style="margin:0"><label>Đến ngày (Chủ nhật)</label><input class="inp" type="date" value="'+S.rpTo+'" onchange="S.rpTo=this.value;renderReport()"></div>'+
+        '<div class="fld" style="margin:0"><label>Từ ngày (thứ Hai)</label><input class="inp" type="date" id="rp-from" value="'+S.rpFrom+'" onchange="rpWeekSet(this.value);renderReport()"></div>'+
+        '<div class="fld" style="margin:0"><label>Đến ngày (Chủ nhật)</label><input class="inp" type="date" id="rp-to" value="'+S.rpTo+'" readonly tabindex="-1" style="pointer-events:none;opacity:.7"></div>'+
         '<div style="flex:none;display:flex;gap:7px"><button class="btn sm" onclick="S.rpFrom=addDays(S.rpFrom,-7);S.rpTo=addDays(S.rpTo,-7);renderReport()">◀</button>'+
         '<button class="btn sm" onclick="S.rpFrom=mondayOf(todayISO());S.rpTo=addDays(S.rpFrom,6);renderReport()">Tuần này</button>'+
         '<button class="btn sm" onclick="S.rpFrom=addDays(S.rpFrom,7);S.rpTo=addDays(S.rpTo,7);renderReport()">▶</button></div>'+
@@ -9273,7 +9276,7 @@ function rpPreviewRows(from,to){
     function push(x,isKey){
       if(!inPic[noAcc(x.pic||"").trim()]) return;
       var a=String(x.start||"").slice(0,10);
-      var b=String(x.planned||x.revised||x.actual||"").slice(0,10)||a;
+      var b=String(x.revised||x.planned||x.actual||"").slice(0,10)||a;   /* v41.4 — hạn đã dời (Revised) đứng trước hạn cũ */
       if(!a&&!b) return;
       if(!a) a=b; if(!b) b=a;
       if(a>b){ var t=a; a=b; b=t; }
@@ -9281,7 +9284,7 @@ function rpPreviewRows(from,to){
       rows.push({ src:"Công việc khác", pic:x.pic, key:k.keyTask||"—",
         sub:isKey?"(key task)":(x.subTask||"—"), start:String(x.start||"").slice(0,10),
         plan:"", pct:otherPct(x), status:x.status||"To Do", result:x.result||"",
-        due:String(x.planned||"").slice(0,10), no:x.no });
+        due:String(x.revised||x.planned||"").slice(0,10), no:x.no });
     }
     if(subs.length) subs.forEach(function(x){ push(x,false); });
     else push(k,true);
@@ -9343,7 +9346,7 @@ function inRp(r,f,t){ return spanHit(r.start, r.finish, f, t); }   /* ⭐ v19 */
    ══════════════════════════════════════════════════════════════ */
 function rpFit(x,from,to){
   var a=String(x.start||"").slice(0,10);
-  var b=String(x.planned||x.revised||x.actual||"").slice(0,10)||a;
+  var b=String(x.revised||x.planned||x.actual||"").slice(0,10)||a;   /* v41.4 — hạn đã dời (Revised) đứng trước hạn cũ */
   if(!a&&!b) return false;
   if(!a) a=b; if(!b) b=a;
   if(a>b){ var t=a; a=b; b=t; }
@@ -9373,7 +9376,7 @@ function rpOtherBlock(list,isPlan){
       (!isPlan&&k.result?'<div class="rp-t">'+nl2br(String(k.result).slice(0,600))+'</div>':"")+
       (g.subs.length?'<div class="rp-subs">'+g.subs.map(function(x){
           var p=otherPct(x);
-          return '<div class="rp-subi"><span class="rp-d">'+(x.planned?fmtVN(x.planned):"—")+'</span>'+
+          return '<div class="rp-subi"><span class="rp-d">'+((x.revised||x.planned)?fmtVN(x.revised||x.planned):"—")+'</span>'+
             '<b>'+esc(x.subTask||"—")+'</b>'+
             '<span class="tag t-n">'+esc(x.pic||"—")+'</span>'+
             pctTag(p+'% · '+String(x.status||"To Do"), p/100)+
@@ -9388,7 +9391,7 @@ function rpOtherPayload(){
       return { no:g.key.no, type:g.key.type||"", keyTask:g.key.keyTask||"", pic:g.key.pic||"",
         status:g.key.status||"", progress:otherPct(g.key), result:g.key.result||"",
         subs:g.subs.map(function(x){ return { no:x.no, subTask:x.subTask||"", pic:x.pic||"",
-          status:x.status||"", progress:otherPct(x), start:x.start||"", planned:x.planned||"", result:x.result||"" }; }) };
+          status:x.status||"", progress:otherPct(x), start:x.start||"", planned:x.revised||x.planned||"", result:x.result||"" }; }) };
     });
   }
   var out={};
@@ -21027,7 +21030,7 @@ window.QS2={ open:qsOpen };
 </script>
 
 <!-- ⭐ v30.3 — THÔNG BÁO CẬP NHẬT (chép từ Report Hub): dữ liệu updates/notes.js · tự hiện 7 ngày · nút "Có gì mới" trên thanh trên cùng -->
-<script src="updates/notes.js?v=41.4"></script>
+<script src="updates/notes.js?v=41.5"></script>
 <style id="upd-css">
 #upd,#upd-zoom{--t-pri:var(--blue);--t-pri2:var(--blue-d);--t-ink:var(--navy);--t-soft:var(--pale);--t-line:var(--lb2);--t-bg:#F6F8FA;--mmh-blue:var(--blue);--mmh-navy:var(--navy)}
 
@@ -25217,7 +25220,7 @@ window.RHN_CFG={ url:window.TRAINING_HUB_API, key:(typeof TRN_KEY!=="undefined"?
 <script src="rhnotify/rhnotify.js?v=1.2"></script>
 <script src="testflow/testflow.js?v=1.0"></script>
 <script src="tour/tour.js?v=1.1"></script>
-<script src="tour/tours.js?v=41.4"></script>
+<script src="tour/tours.js?v=41.5"></script>
 <script id="v319-i18n">
 /* v31.9 — bổ sung bản dịch EN (nhóm Thái): ô chọn account "N kết quả" */
 (function(){ try{ if(typeof RULES_EN!=="undefined" && RULES_EN.unshift){
@@ -33538,7 +33541,7 @@ function mixHtml(){
 /* ───────── vẽ khung ───────── */
 function sec(i,s,body){ var h=MS.sec&&MS.sec!==i?' style="display:none"':"";
   return '<section class="mts-sec" id="mts-s'+i+'"'+h+'><h3><span class="no">'+i+'</span>'+E(L(s.vi,s.en))+'<small id="mts-h-'+s.k+'"></small></h3>'+body+'</section>'; }
-/* v41.4 (26/12/2026, người dùng yêu cầu): các phần chỉ là TỔNG HỢP TỰ ĐỘNG để tham khảo; ghi chú + giao việc nằm trong 1 meeting note (hopdk/hopdk.js, khung #v414-mt đầu trang).
+/* v41.5 (26/12/2026, người dùng yêu cầu): các phần chỉ là TỔNG HỢP TỰ ĐỘNG để tham khảo; ghi chú + giao việc nằm trong 1 meeting note (hopdk/hopdk.js, khung #v414-mt đầu trang).
    Ghi chú theo từng phần của các biên bản cũ: chỉ xem, hiện khi có chữ. */
 function noteCol(k){
   var d=draft(), o=[], add=function(lb,v){ v=String(v||"").trim(); if(v) o.push('<div class="mts-box"><label>'+E(lb)+'</label><div class="v414-old">'+E(v)+'</div></div>'); };
@@ -36033,7 +36036,7 @@ window.V411={ open:open, save:save, sum:sum, list:list, load:load, view:view, in
 })();
 </script>
 <style id="v414-css">
-/* v41.4 (26/12/2026) — Họp định kỳ + Việc cần follow */
+/* v41.5 (26/12/2026) — Họp định kỳ + Việc cần follow */
 #asgBtn{display:inline-flex;align-items:center;gap:5px}
 #asgBtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #asgBtn .n{min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:#C0392B;color:#fff;font-size:10.5px;line-height:16px;text-align:center}
@@ -36048,7 +36051,7 @@ window.V411={ open:open, save:save, sum:sum, list:list, load:load, view:view, in
 .mts-grid.v414-1{grid-template-columns:minmax(0,1fr)}
 </style>
 <script id="v414-js">
-/* ⭐ v41.4 (26/12/2026, Giám đốc + người dùng yêu cầu) — HỌP ĐỊNH KỲ (hopdk/hopdk.js) + VIỆC CẦN FOLLOW, GIAO VIỆC CHO NHAU (giaoviec/giaoviec.js), GIỐNG HỆT MMH-Report.
+/* ⭐ v41.5 (26/12/2026, Giám đốc + người dùng yêu cầu) — HỌP ĐỊNH KỲ (hopdk/hopdk.js) + VIỆC CẦN FOLLOW, GIAO VIỆC CHO NHAU (giaoviec/giaoviec.js), GIỐNG HỆT MMH-Report.
    · Dental ⇒ họp Dental Sales + công ty · Surgical ⇒ Surgical Sales + công ty · Eyeless ⇒ Marketing + công ty; nhóm Thái không có họp định kỳ (vẫn có Việc cần follow, tiếng Anh).
    · Key task ảo (__hdk, vSrc "meet") ghép vào S.other.keys lúc vẽ ⇒ có ở Công việc khác, Lịch, Báo cáo tuần; không ghi vào ALL TASK. Bấm vào ⇒ HOPDK.open.
    · Trang Họp nhóm: xem khối v382-js (mnHtml / mtsRef). Nút #asgBtn thay khối v40.1 (window.V401 giữ tên cho tour). */

@@ -1,4 +1,4 @@
-/* Kiểm thử v41.4 — Họp định kỳ + Việc cần follow trên CRM, với ĐÚNG mã máy chủ RH_Meeting.gs / RH_MeetFollow.gs / RH_CrmAssign.gs (kho mmh-backend cạnh repo, chạy trong vm).
+/* Kiểm thử v41.5 — Họp định kỳ + Việc cần follow trên CRM, với ĐÚNG mã máy chủ RH_Meeting.gs / RH_MeetFollow.gs / RH_CrmAssign.gs (kho mmh-backend cạnh repo, chạy trong vm).
    Chạy: NODE_PATH=$(npm root -g) node tools/t414.js [--mobile] [--shots <thư mục>] · thoát mã 1 nếu có mục hỏng. */
 const { chromium } = require("playwright"), path=require("path"), A=process.argv.slice(2), MOB=A.includes("--mobile"), SH=A.includes("--shots")?A[A.indexOf("--shots")+1]:"";
 let bad=0,n=0; const ok=(c,t,x)=>{ n++; if(!c) bad++; console.log((c?"✓ ":"✗ ")+t+(c||x===undefined?"":" → "+JSON.stringify(x).slice(0,700))); };
