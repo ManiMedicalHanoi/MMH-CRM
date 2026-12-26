@@ -7,6 +7,16 @@
 function E(u){ u.en={ title:u.title, items:u.items.map(function(i){ return { title:i.title, text:i.text }; }) }; return u; }
 window.MMH_UPDATES = [
   E({
+    id:"2026-12-26-v41.2", version:"v41.2", date:"2026-12-26",
+    title:"Weekly report: update this week's tasks and plan next week before sending",
+    summary:"All teams: the weekly report can be sent only when this week's tasks are updated and next week has a task on every working day. E-mail and PDF now have the same layout for every team.",
+    items:[
+      { type:"new", icon:"✓", title:"This week's tasks must be updated", text:"Visits up to today need a result and a final status (Completed, Cancel or Stop). Other tasks need a result and progress; a task carried over from last week needs at least one update this week. CRM lists each missing task with an <b>Update</b> button." },
+      { type:"imp", icon:"✓", title:"Next week's plan for every team", text:"Eyeless, Thailand Surgical and Thailand Dental now have the same check as Dental and Surgical: a working day next week with no task blocks sending. Thailand teams: for a day off, add an other task named <b>Leave</b>." },
+      { type:"imp", icon:"✓", title:"One report layout", text:"The weekly report e-mail and PDF use the same 7 columns for every team, with full names, and one header row on each PDF page." }
+    ]
+  }),
+  E({
     id:"2026-12-25-v41.1", version:"v41.1", date:"2026-12-25",
     title:"Mark your leave on CRM",
     summary:"Dental, Surgical and Eyeless (Vietnam): mark days off on the calendar. Days off count as planned days when the weekly report is sent.",
