@@ -3518,7 +3518,7 @@ var HELP_CHAPTERS = [
     ["Xem nhanh trước khi gửi","Bảng xem trước liệt kê toàn bộ việc tuần này và kế hoạch tuần sau: địa bàn, ngày, tiến độ, kết quả. <b>Dòng nền đỏ là quá hạn</b> — xử lý trước khi gửi."],
     ["Hộp kiểm Công việc khác","Cho biết sẽ gửi kèm bao nhiêu Key task và đầu việc con. Số 0 nghĩa là bạn chưa cập nhật tab Công việc khác."],
     ["Kiểm tra kế hoạch tuần mới","Nếu tuần sau chưa có dòng đi địa bàn nào, app sẽ hỏi trước khi cho gửi. Quay lại thêm kế hoạch, hoặc chọn TBD."],
-    ["Gửi thử cho tôi","<b>Luôn gửi thử trước.</b> Email và file PDF y hệt bản chính thức nhưng chỉ vào hộp thư của bạn."],
+    ["Gửi thử cho tôi","Email và file PDF y hệt bản chính thức nhưng chỉ vào hộp thư của bạn. Báo cáo tuần cần cập nhật đủ thì mới gửi thử được."],
     ["Gửi chính thức","Báo cáo đi tới cả nhóm, CC quản lý. Nội dung email gồm ① Đi địa bàn tuần này ② Công việc khác tuần này ③ Kế hoạch tuần sau ④ Công việc khác tuần sau, kèm PDF khổ ngang."],
     ["Tải PDF","Nếu chỉ cần file để nộp riêng, chọn <b>Tải PDF</b>, không gửi email cho ai."]
   ],
@@ -4041,7 +4041,7 @@ function buildNav(){
     if(t.grp!==lastGrp){ h+='<div class="grp">'+t.grp+'</div>'; lastGrp=t.grp; }
     h+='<button class="nvi" data-t="'+t.id+'" onclick="go(\''+t.id+'\')"><span class="ic">'+t.ic+'</span><span class="lb">'+t.lb+'</span></button>';
   });
-  h+='<div style="flex:1"></div><div style="padding:10px;font-size:10.5px;color:var(--mute);line-height:1.5">MMH CRM v41.5<br>'+
+  h+='<div style="flex:1"></div><div style="padding:10px;font-size:10.5px;color:var(--mute);line-height:1.5">MMH CRM v41.6<br>'+
      (isMgmt()?'<a href="'+DRIVE_FOLDER+'" target="_blank">📁 Folder ảnh Drive</a>':"")+'</div>';
   $("side").innerHTML=h;
   /* ⭐ v4.5 — thanh dưới trượt ngang, đủ mọi mục, bỏ nút "Thêm" */
@@ -21030,7 +21030,7 @@ window.QS2={ open:qsOpen };
 </script>
 
 <!-- ⭐ v30.3 — THÔNG BÁO CẬP NHẬT (chép từ Report Hub): dữ liệu updates/notes.js · tự hiện 7 ngày · nút "Có gì mới" trên thanh trên cùng -->
-<script src="updates/notes.js?v=41.5"></script>
+<script src="updates/notes.js?v=41.6"></script>
 <style id="upd-css">
 #upd,#upd-zoom{--t-pri:var(--blue);--t-pri2:var(--blue-d);--t-ink:var(--navy);--t-soft:var(--pale);--t-line:var(--lb2);--t-bg:#F6F8FA;--mmh-blue:var(--blue);--mmh-navy:var(--navy)}
 
@@ -25220,7 +25220,7 @@ window.RHN_CFG={ url:window.TRAINING_HUB_API, key:(typeof TRN_KEY!=="undefined"?
 <script src="rhnotify/rhnotify.js?v=1.2"></script>
 <script src="testflow/testflow.js?v=1.0"></script>
 <script src="tour/tour.js?v=1.1"></script>
-<script src="tour/tours.js?v=41.5"></script>
+<script src="tour/tours.js?v=41.6"></script>
 <script id="v319-i18n">
 /* v31.9 — bổ sung bản dịch EN (nhóm Thái): ô chọn account "N kết quả" */
 (function(){ try{ if(typeof RULES_EN!=="undefined" && RULES_EN.unshift){
@@ -34380,7 +34380,8 @@ if(mo) V30.more=function(){ var r=mo.apply(this,arguments);
    hộp "Vui lòng nhập kế hoạch công việc cho các ngày: …" + nút Thêm task từng ngày (calAdd). Máy chủ cũng tự chặn (code DAY_GAPS) khi app cũ gửi.
    Đặt TRƯỚC khối v39.1 (SELFMAIL) ⇒ cửa sổ Google vẫn mở ngay lúc bấm. Máy chủ trả on:false ⇒ gửi như cũ.
    v41.2 (26/12/2026, Giám đốc yêu cầu): MỌI nhóm (thêm Eyeless, 2 nhóm Thái — tiếng Anh) + việc tuần này chưa cập nhật kết quả / tiến độ (`upd`, máy chủ MMH_ReportReady.gs) cũng chưa gửi được.
-   v41.5 (27/12/2026, Giám đốc yêu cầu): Tải PDF báo cáo tuần cũng qua bước kiểm này (option download; máy chủ tự chặn cả app cũ). */
+   v41.5 (27/12/2026, Giám đốc yêu cầu): Tải PDF báo cáo tuần cũng qua bước kiểm này (option download; máy chủ tự chặn cả app cũ).
+   v41.6 (27/12/2026, Giám đốc yêu cầu): Gửi thử cho tôi cũng qua bước kiểm này (option self); chỉ chế độ thử của Admin (__CRM_TEST) gửi thử không kiểm. */
 (function(){
 "use strict";
 var OK={};
@@ -34396,6 +34397,8 @@ function lab(iso){ var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(iso||""); if(!m) return
 function busyQ(){ var n=0; try{ n+=WQ.pending().length; }catch(_){} try{ n+=((window.OQ&&OQ.q())||[]).length; }catch(_){} try{ n+=V411.pending(); }catch(_){} return n; }
 /* chờ task vừa thêm lưu xong (≤ 25 giây) để máy chủ thấy đủ */
 function settle(){ return new Promise(function(res){ var t0=Date.now(); (function tick(){ if(!busyQ()||Date.now()-t0>25000) return res(); setTimeout(tick,800); })(); }); }
+/* nhóm VN: gửi thử luôn là báo cáo của chính mình (máy chủ bỏ qua người đang chọn) */
+function whoOf(option){ return option==="self"&&!isTH()?S.user.pic:(S.rpPic||S.user.pic); }
 function check(pic,from,to){ return apiGet("dayGaps",{ pic:pic, from:from, to:to, week:"1" }); }
 function show(r,again,option){
   var grp=function(t,a){ return a&&a.length?'<div class="v408-g">'+t+'</div>'+a.map(function(d){
@@ -34415,7 +34418,7 @@ function show(r,again,option){
   if(box) box.querySelectorAll("button[data-d]").forEach(function(b){ b.onclick=function(){ var d=b.getAttribute("data-d"); closeModal(); setTimeout(function(){ try{ (window.calAdd||calAdd)(d); }catch(e){ try{ formWeekly(null); }catch(_){} } },60); }; });
   if(box) box.querySelectorAll("button[data-u]").forEach(function(b){ b.onclick=function(){ upd(U[+b.getAttribute("data-u")],r,again,option); }; });
   /* v41.1 — Nghỉ phép ngay tại ngày trống: lưu xong tự kiểm lại, đủ ngày ⇒ hỏi gửi */
-  var who=(S.rpPic||S.user.pic), from=S.rpFrom, to=S.rpTo;
+  var who=whoOf(option), from=S.rpFrom, to=S.rpTo;
   if(box) box.querySelectorAll("button[data-lv]").forEach(function(b){ b.onclick=function(){ var d=b.getAttribute("data-lv"); closeModal(); setTimeout(function(){ V411.open({ from:d, pic:who, after:function(){ recheck(who,from,to,again,option); } }); },60); }; });
   var re=document.getElementById("v408-re"); if(re) re.onclick=function(){ closeModal(); again(); };
 }
@@ -34445,7 +34448,7 @@ function upd(u,r,again,option){
     if(Date.now()-t0<900||document.querySelector("#ov.on,#ov2.on,#drw.on")) return;
     clearInterval(t); if(S.tab!=="report") return;
     r.upd=(r.upd||[]).filter(function(x){ return x!==u; }); r.nu=Math.max(0,(r.nu||1)-1);
-    if(bad(r)) show(r,again,option); else recheck(S.rpPic||S.user.pic,S.rpFrom,S.rpTo,again,option);
+    if(bad(r)) show(r,again,option); else recheck(whoOf(option),S.rpFrom,S.rpTo,again,option);
   },400);
 }
 function recheck(who,from,to,again,option){
@@ -34455,16 +34458,16 @@ function recheck(who,from,to,again,option){
     if(bad(r)) return show(r,again,option);
     var k=curTeamKey()+"|"+who+"|"+from; OK[k]=1; setTimeout(function(){ delete OK[k]; },90000);
     openModal(T("Đã đủ kế hoạch các ngày làm việc","Ready to send"),'<div id="v408-ok" style="font-size:14px;line-height:1.6">'+(option==="download"?T('Việc tuần này đã cập nhật, kế hoạch tuần sau đủ ngày. Có thể tải PDF báo cáo tuần.','Tasks are updated and every working day has a plan. You can download the weekly report PDF.'):T('Việc tuần này đã cập nhật, kế hoạch tuần sau đủ ngày. Có thể gửi báo cáo tuần.','Tasks are updated and every working day has a plan. You can send the weekly report.'))+'</div>',
-      '<button class="btn" onclick="closeModal()">'+T("Để sau","Later")+'</button><button class="btn pri" id="v408-go">'+(option==="download"?T("Tải PDF","Download PDF"):T("Gửi báo cáo tuần","Send weekly report"))+'</button>');
+      '<button class="btn" onclick="closeModal()">'+T("Để sau","Later")+'</button><button class="btn pri" id="v408-go">'+(option==="download"?T("Tải PDF","Download PDF"):option==="self"?T("Gửi thử cho tôi","Send me a test"):T("Gửi báo cáo tuần","Send weekly report"))+'</button>');
     var g=document.getElementById("v408-go"); if(g) g.onclick=function(){ closeModal(); window.sendReport(option||"team",true); };
   }).catch(function(){ busy(false); toast(T("Chưa kiểm tra lại được. Bấm lại nút vừa rồi để thử lại.","Could not check again. Please click the button again to retry."),"warn",6000); });
 }
 var _send=window.sendReport||sendReport;
 window.sendReport=sendReport=function(option,confirmed){
   var self=this, args=arguments;
-  if(!confirmed || S.rpKind!=="week" || (option!=="team" && option!=="pic" && option!=="download")) return _send.apply(self,args);
+  if(!confirmed || S.rpKind!=="week" || !(option==="self"?!window.__CRM_TEST:/^(team|pic|download)$/.test(option))) return _send.apply(self,args);
   var tk=""; try{ tk=curTeamKey(); }catch(_){}
-  var who=(S.rpPic||S.user.pic), key=tk+"|"+who+"|"+S.rpFrom;
+  var who=whoOf(option), key=tk+"|"+who+"|"+S.rpFrom;
   if(OK[key]) return _send.apply(self,args);
   var go=function(){
     busy(true,T("Đang kiểm tra kế hoạch các ngày làm việc…","Checking tasks and working days…"));
