@@ -7,7 +7,7 @@ const TEAM=A.includes("--team")?A[A.indexOf("--team")+1]:"dental", PIC={surgical
   const b=await chromium.launch(); const ctx=await b.newContext(MOB?{viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2}:{viewport:{width:1440,height:900},deviceScaleFactor:SH?2:1});
   await ctx.addInitScript(()=>{ const T=new Date("2026-12-25T09:00:00+07:00").getTime(), D=Date; window.Date=class extends D{ constructor(...a){ super(...(a.length?a:[T+(D.now()-window.__t0)])); } static now(){ return T+(D.now()-window.__t0); } }; window.__t0=D.now(); });
   const p=await ctx.newPage();
-  const errs=[]; p.on("pageerror",e=>errs.push(e.message));
+  const errs=[], WHO=[]; p.on("pageerror",e=>errs.push(e.message));
   await p.addInitScript(([pic,team])=>{ localStorage.setItem("mmh_tk",JSON.stringify({tk:"xxxxxxxxxxxx.sig",exp:Date.now()+864e5,user:{pic:pic,email:"x@manimedicalhanoi.com",local:"x",level:"pic",admin:false}}));
     localStorage.setItem("mmh_auth_later","2026-12-25"); localStorage.setItem("mmh_team",team); sessionStorage.setItem("mmh_wm_seen","1"); }, [PIC,TEAM]);
   await p.route(/fonts|cdnjs|drive\.google|googleusercontent|accounts\.google|gstatic/,r=>r.fulfill({body:""}));
@@ -20,7 +20,7 @@ const TEAM=A.includes("--team")?A[A.indexOf("--team")+1]:"dental", PIC={surgical
     if(a==="bundle") o={ok:true,picList:[{pic:PIC}],master:{pic:[PIC],fy:["FY68"]},fyList:["FY68"],fyCurrent:"FY68"};
     if(a==="visitFeed") o={ok:true,rows:[ROW]};
     if(a==="weekly") o={ok:true,keyTasks:[{no:"1",keyTask:"Báo cáo",type:"Sales",pic:PIC,status:"In Progress",subs:[{no:"1.1",subTask:"Việc Y",name:"Việc Y",pic:PIC,start:"2026-12-01",planned:"2026-12-31",status:"In Progress",progress:30,result:"a"}]}]};
-    if(a==="dayGaps"){ const n=GAPS.cur.length+GAPS.next.length; o={ok:true,on:true,pic:u.searchParams.get("pic"),cur:GAPS.cur,next:GAPS.next,n:n,upd:UPD,nu:UPD.length}; }
+    if(a==="dayGaps"){ WHO.push(u.searchParams.get("pic")); const n=GAPS.cur.length+GAPS.next.length; o={ok:true,on:true,pic:u.searchParams.get("pic"),cur:GAPS.cur,next:GAPS.next,n:n,upd:UPD,nu:UPD.length}; }
     if(a==="weeklyReport") o={ok:true,message:"Đã gửi báo cáo tuần",otherCount:0};
     r.fulfill({contentType:cb?"application/javascript":"application/json",headers:{"access-control-allow-origin":"*"},body:cb?cb+"("+JSON.stringify(o)+");":JSON.stringify(o)}); });
   await p.goto("file://"+path.resolve(__dirname,"../index.html")); await p.waitForTimeout(7000);
@@ -47,6 +47,12 @@ const TEAM=A.includes("--team")?A[A.indexOf("--team")+1]:"dental", PIC={surgical
   await p.evaluate(()=>sendReport("download",true)); await p.waitForTimeout(2500);
   const dl=await p.evaluate(()=>(document.getElementById("v408-dg")||{}).innerText||""); if(SH) await p.screenshot({path:SH+"/408-pdf"+(MOB?"-m":"")+".png"});
   ok((TH?/PDF cannot be downloaded yet/:/Chưa thể tải PDF/).test(dl)&&!CALLS.includes("weeklyReport"),"còn thiếu ⇒ không tải được PDF");
+  /* v41.6 — Gửi thử cũng bị chặn khi còn thiếu */
+  await p.evaluate(()=>{ closeModal(); window.__p0=S.rpPic; S.rpPic="Người khác"; sendReport("self",true); }); await p.waitForTimeout(2500);
+  ok(await p.evaluate(()=>!!document.querySelector("#ov.on #v408-dg"))&&!CALLS.includes("weeklyReport"),"còn thiếu ⇒ không gửi thử được");
+  ok(WHO[WHO.length-1]===(TH?"Người khác":PIC),"gửi thử xét đúng người"); await p.evaluate(()=>{ closeModal(); S.rpPic=window.__p0; window.__CRM_TEST=1; sendReport("self",true); }); await p.waitForTimeout(2500);
+  ok(!(await p.evaluate(()=>!!document.querySelector("#ov.on #v408-dg"))),"chế độ thử của Admin ⇒ không kiểm"); await p.evaluate(()=>{ delete window.__CRM_TEST; }); CALLS.length=0;
+  await p.evaluate(()=>sendReport("download",true)); await p.waitForTimeout(2500);
   GAPS={cur:[],next:[]}; await p.evaluate(()=>document.getElementById("v408-re").click()); await p.waitForTimeout(3000);
   ok(CALLS.filter(x=>x==="weeklyReport").length===1&&!(await p.evaluate(()=>{ const x=document.querySelector("#ov.on"); return !!x&&!!x.querySelector("#v408-dg"); })),"đủ ⇒ tải PDF được"); CALLS.length=0;
   await p.evaluate(()=>{ S.rpFrom="2026-12-28"; S.rpTo="2027-01-03"; S._tbdOk=S._tbdFin=S.rpFrom+"|"+S.user.pic; });

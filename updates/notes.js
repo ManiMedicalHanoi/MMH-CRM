@@ -7,6 +7,14 @@
 function E(u){ u.en={ title:u.title, items:u.items.map(function(i){ return { title:i.title, text:i.text }; }) }; return u; }
 window.MMH_UPDATES = [
   E({
+    id:"2026-12-27-v41.6", version:"v41.6", date:"2026-12-27",
+    title:"Weekly report: the test copy also needs complete information",
+    summary:"Send me a test now follows the same check as sending the weekly report.",
+    items:[
+      { type:"imp", icon:"✓", title:"The test copy checks the report first", text:"All teams: if a task of this week has no update or next week has a working day without a plan, <b>Send me a test</b> shows the missing items and no e-mail is sent. Complete them, then click <b>Check again</b>. The monthly report is not affected." }
+    ]
+  }),
+  E({
     id:"2026-12-27-v41.5", version:"v41.5", date:"2026-12-27",
     title:"Weekly report: the PDF also needs complete information",
     summary:"Download PDF now follows the same check as sending the weekly report, and the sender always receives a copy of the e-mail.",
