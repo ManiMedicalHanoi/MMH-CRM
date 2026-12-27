@@ -7,6 +7,15 @@
 function E(u){ u.en={ title:u.title, items:u.items.map(function(i){ return { title:i.title, text:i.text }; }) }; return u; }
 window.MMH_UPDATES = [
   E({
+    id:"2026-12-27-v41.5", version:"v41.5", date:"2026-12-27",
+    title:"Weekly report: the PDF also needs complete information",
+    summary:"Download PDF now follows the same check as sending the weekly report, and the sender always receives a copy of the e-mail.",
+    items:[
+      { type:"imp", icon:"✓", title:"Download PDF checks the report first", text:"All teams: if a task of this week has no update or next week has a working day without a plan, <b>Download PDF</b> shows the missing items instead of a file. Complete them, then click <b>Check again</b>. The monthly report is not affected." },
+      { type:"imp", icon:"✓", title:"A copy for the sender", text:"When you send the weekly or monthly report, you receive the same e-mail in your own company mailbox, so you can see exactly what your managers see." }
+    ]
+  }),
+  E({
     id:"2026-12-26-v41.4", version:"v41.4", date:"2026-12-26",
     title:"Weekly report: no task left out, always Monday to Sunday",
     summary:"Tasks with a revised deadline now appear in the weekly report, and the report period is always a full week.",

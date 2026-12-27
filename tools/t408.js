@@ -43,12 +43,19 @@ const TEAM=A.includes("--team")?A[A.indexOf("--team")+1]:"dental", PIC={surgical
   console.log("Thêm task mở:", await p.evaluate(()=>(document.getElementById("mTitle")||{}).textContent));
   if(SH) await p.screenshot({path:SH+"/408-add"+(MOB?"-m":"")+".png"});
   await p.evaluate(()=>closeModal()); await p.waitForTimeout(300);
-  /* đã nhập đủ ⇒ Kiểm tra lại ⇒ gửi */
-  GAPS={cur:[],next:[]};
+  /* v41.5 — Tải PDF cũng bị chặn khi còn thiếu; đủ rồi thì gọi máy chủ dựng file */
+  await p.evaluate(()=>sendReport("download",true)); await p.waitForTimeout(2500);
+  const dl=await p.evaluate(()=>(document.getElementById("v408-dg")||{}).innerText||""); if(SH) await p.screenshot({path:SH+"/408-pdf"+(MOB?"-m":"")+".png"});
+  ok((TH?/PDF cannot be downloaded yet/:/Chưa thể tải PDF/).test(dl)&&!CALLS.includes("weeklyReport"),"còn thiếu ⇒ không tải được PDF");
+  GAPS={cur:[],next:[]}; await p.evaluate(()=>document.getElementById("v408-re").click()); await p.waitForTimeout(3000);
+  ok(CALLS.filter(x=>x==="weeklyReport").length===1&&!(await p.evaluate(()=>{ const x=document.querySelector("#ov.on"); return !!x&&!!x.querySelector("#v408-dg"); })),"đủ ⇒ tải PDF được"); CALLS.length=0;
+  await p.evaluate(()=>{ S.rpFrom="2026-12-28"; S.rpTo="2027-01-03"; S._tbdOk=S._tbdFin=S.rpFrom+"|"+S.user.pic; });
+  if(TEAM==="thai") ok(await p.evaluate(()=>/copy to your own/.test(mailTargets().cc.join())),"người gửi thấy mình trong danh sách nhận");
+  /* đã nhập đủ ⇒ gửi */
   await p.evaluate(()=>sendReport("team",true)); await p.waitForTimeout(3500);
   console.log("Lần 2 đã gọi:", CALLS.filter(x=>/dayGaps|weeklyReport/.test(x)), "· hộp còn mở:", await p.evaluate(()=>!!document.getElementById("v408-dg")));
   /* v41.4 — hạn đã dời (Revised) + kỳ báo cáo trọn tuần */
-  const rw=await p.evaluate(()=>{ const pic=S.user.pic, k=S.other; S.other={keys:[{no:"31",keyTask:"Others 11/2026",type:"Sales",pic,subs:[{no:"31.5",subTask:"Dời hạn",pic,start:"2026-11-02",planned:"2026-11-30",revised:"2026-12-29",status:"In Progress",progress:90}]}]};
+  const rw=await p.evaluate(()=>{ S.rpFrom="2026-12-21"; S.rpTo="2026-12-27"; const pic=S.user.pic, k=S.other; S.other={keys:[{no:"31",keyTask:"Others 11/2026",type:"Sales",pic,subs:[{no:"31.5",subTask:"Dời hạn",pic,start:"2026-11-02",planned:"2026-11-30",revised:"2026-12-29",status:"In Progress",progress:90}]}]};
     const o=rpOtherPayload()[pic]; S.other=k; rpWeekSet("2026-12-24"); const w=S.rpFrom+">"+S.rpTo; renderReport(); return {c:o.cur.length,n:o.next.length,d:(((o.next[0]||{}).subs||[])[0]||{}).planned,w,ro:document.getElementById("rp-to").readOnly}; });
   ok(rw.c===1&&rw.n===1&&rw.d==="2026-12-29","việc đã dời hạn có trong tuần này + tuần sau"); ok(rw.w==="2026-12-21>2026-12-27"&&rw.ro,"kỳ báo cáo luôn thứ Hai → Chủ nhật");
   const ovf=await p.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth+2);
