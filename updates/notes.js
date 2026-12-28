@@ -7,6 +7,15 @@
 function E(u){ u.en={ title:u.title, items:u.items.map(function(i){ return { title:i.title, text:i.text }; }) }; return u; }
 window.MMH_UPDATES = [
   E({
+    id:"2026-12-28-v41.7", version:"v41.7", date:"2026-12-28",
+    title:"Faster data loading, and nothing is lost when your sign-in expires",
+    summary:"The CRM server answers faster, and entries waiting on your device are sent after you sign in again.",
+    items:[
+      { type:"imp", icon:"✓", title:"Faster to open and refresh", text:"The server now prepares the data in the background, so opening the CRM, refreshing and searching take less waiting. Changes typed directly in the Google Sheet also appear in the CRM within about one or two minutes, including changes to a single cell." },
+      { type:"imp", icon:"✓", title:"Entries stay on your device if your sign-in expires", text:"Tasks, photos, orders and other tasks that have not been sent yet are kept on your phone or computer. Sign in with your company e-mail and the CRM sends them automatically." }
+    ]
+  }),
+  E({
     id:"2026-12-27-v41.6", version:"v41.6", date:"2026-12-27",
     title:"Weekly report: the test copy also needs complete information",
     summary:"Send me a test now follows the same check as sending the weekly report.",
