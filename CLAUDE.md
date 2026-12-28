@@ -484,3 +484,4 @@ Kiến trúc & quy ước giống MMH Report Hub (repo `ManiMedicalHanoi/MMH-Rep
   Cùng bản, sửa 2 lỗi cũ trong `index.html`: ① lượt gặp MỚI bị ghi ngày kết thúc của task vừa xem (khối v34.3 `cfg()` đọc form đã đóng, khung chỉ bị ẩn) ⇒ bị coi là quá hạn, có thể trừ KBI oan; nay chỉ đọc form đang hiện + `apiPost` không cho `finish` sớm hơn `start`;
   ② `noMap()` (v33.6) dựng lại bảng số đơn ở từng dòng làm chậm trang Đơn hàng. `wmap.js` thêm `WM.oppForm(a,id)`.
   Kiểm thử: `NODE_PATH=$(npm root -g) node tools/t420.js [--mobile] [--w 360]` (dữ liệu bịa, tự chạy máy chủ http) · `tools/tour_check.js` chạy hết mọi bài > 85 giây ⇒ truyền từng nhóm id, chạy song song.
+- **v42.1 (28/12/2026)**: Management của Report Hub đã gộp vào Back Office ⇒ Mang tài sản ra ngoài (`URL_MG`, lệnh `ao*`) gọi backend backoffice; `rpstat.js` v1.4 + `testflow.js` v1.1 bỏ nguồn Management. Không đổi giao diện nên không có mục thông báo.
