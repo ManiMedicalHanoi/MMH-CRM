@@ -7,6 +7,15 @@
 function E(u){ u.en={ title:u.title, items:u.items.map(function(i){ return { title:i.title, text:i.text }; }) }; return u; }
 window.MMH_UPDATES = [
   E({
+    id:"2026-12-28-v42.2", version:"v42.2", date:"2026-12-28",
+    title:"Vietnam Sales: tasks from Back Office now appear in the CRM",
+    summary:"Tasks that Back Office assigns to you are in <b>Công việc khác</b>, on the calendar and on <b>Trang Sales</b>. Update them here; there is no need to open Report Hub.",
+    items:[
+      { type:"new", icon:"✓", title:"See and update Back Office tasks", text:"Open <b>Công việc khác</b> or the calendar. Tasks marked <b>Back Office</b> were assigned by that department. Enter the result, progress and status: Back Office sees the update in its own file. These tasks are also included in your weekly report." },
+      { type:"new", icon:"✓", title:"Ask for a later deadline", text:"Choose a later date and the app opens <b>Xin gia hạn</b>. Add the reason and send. The deadline changes after the request is approved. Bringing a deadline forward takes effect at once." }
+    ]
+  }),
+  E({
     id:"2026-12-28-v42.0", version:"v42.0", date:"2026-12-28",
     title:"Dental and Surgical Vietnam: new Sales home",
     summary:"Visits, customer photos, tender priorities and monthly KPIs are on one screen. Data entry forms and photo rules stay the same.",
