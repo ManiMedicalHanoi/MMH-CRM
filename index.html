@@ -1940,13 +1940,21 @@ function gasAuthMsg(){
          "không nhận được dữ liệu.\n\nCách xử lý: mở app bằng cửa sổ ẩn danh, hoặc trong "+
          "Chrome chọn đúng một tài khoản rồi tải lại trang.";
 }
+/* ⭐ v41.7 — máy chủ CRM trả code AUTH + crm:1 (hết phiên / chưa đăng nhập): coi như lỗi TẠM, giống mất mạng ⇒ mọi hàng chờ (task, ảnh, đơn hàng,
+   công việc khác, nghỉ phép) giữ nguyên trên máy, không tính là lần gửi hỏng; mời đăng nhập, đăng nhập xong tự gửi tiếp. */
+function crmLoginMsg(){ return (typeof TX==="function")?TX("Cần đăng nhập lại — nội dung vẫn giữ trên máy","Please sign in again — your entries are kept on this device"):"Cần đăng nhập lại — nội dung vẫn giữ trên máy"; }
+function crmNeedLogin(d){
+  if(!d || d.ok!==false || d.code!=="AUTH" || !d.crm) return false;
+  try{ localStorage.setItem("mmh_crm_lock","1"); if(window.AUTH && AUTH.need) AUTH.need(); }catch(_){}
+  return true;
+}
 function jsonp(params,timeoutMs){
   return new Promise(function(res,rej){
     var cb="__mmh_"+Date.now()+"_"+(++_seq);
     var s=document.createElement("script");
     var t=setTimeout(function(){ done(); rej(new Error("__TIMEOUT__")); }, timeoutMs||45000);
     function done(){ clearTimeout(t); try{ delete window[cb]; }catch(e){ window[cb]=undefined; } if(s.parentNode) s.parentNode.removeChild(s); }
-    window[cb]=function(d){ done(); res(d); };
+    window[cb]=function(d){ done(); if(crmNeedLogin(d)) return rej(new Error(crmLoginMsg())); res(d); };   /* ⭐ v41.7 */
     params.callback=cb;
     if(S.user&&S.user.pic&&!("pic" in params)) params.pic=S.user.pic;
     var qs=Object.keys(params).map(function(k){ return encodeURIComponent(k)+"="+encodeURIComponent(params[k]==null?"":params[k]); }).join("&");
@@ -1961,9 +1969,10 @@ function jsonp(params,timeoutMs){
       fetch(url.replace(/([?&])callback=[^&]*/,"$1_j=1"),{method:"GET",credentials:"omit"})
         .then(function(r){ return r.text(); })
         .then(function(t){
-          var m=String(t||"").replace(/^[^{[]*/,"").replace(/\);?\s*$/,"");
-          try{ res(JSON.parse(m)); }
-          catch(e){ rej(new Error(gasAuthMsg())); }
+          var m=String(t||"").replace(/^[^{[]*/,"").replace(/\);?\s*$/,""), d=null;
+          try{ d=JSON.parse(m); }
+          catch(e){ rej(new Error(gasAuthMsg())); return; }
+          if(crmNeedLogin(d)) rej(new Error(crmLoginMsg())); else res(d);
         })
         .catch(function(){ rej(new Error(gasAuthMsg())); });
     };
@@ -2019,8 +2028,10 @@ function postBody(body){
     if(ok){
       return fetch(gasUrl(),{ method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:payload, redirect:"follow" })
         .then(function(r){ return r.json(); })
-        .then(function(j){ if(j&&j.ok===false) throw new Error(j.error||"Lỗi"); return j; });
+        .then(function(j){ if(crmNeedLogin(j)) throw new Error(crmLoginMsg()); if(j&&j.ok===false) throw new Error(j.error||"Lỗi"); return j; });
     }
+    /* ⭐ v41.7 — cách gửi này không đọc được trả lời: máy chủ đã đòi đăng nhập mà máy chưa có phiên ⇒ không gửi, kẻo tưởng đã lưu */
+    try{ if(localStorage.getItem("mmh_crm_lock")==="1" && window.AUTH && !AUTH.tk()){ AUTH.need(); throw new Error(crmLoginMsg()); } }catch(e){ if(e&&e.message===crmLoginMsg()) throw e; }
     return fetch(gasUrl(),{ method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:payload })
       .then(function(){ return { ok:true, opaque:true }; });
   });
@@ -2295,11 +2306,13 @@ function verApply(vers,mine){
     .then(function(){ softRepaint(); });
   return changed;
 }
+/* ⭐ v41.7 — máy chủ nhờ (due:1, tối đa 1 máy / phút) ⇒ gọi ngầm acTick: dò Sheet sửa tay + cất sẵn dữ liệu. Không chờ, lỗi thì thôi. */
+function crmTick(j){ if(!j || !j.due || window.__CRM_SB || window.__CRM_TF || window.__CRM_TEST) return; setTimeout(function(){ try{ jsonp({action:"acTick"},170000).catch(function(){}); }catch(_){} },400); }
 function verPoll(){
   if(_verBusy||document.hidden||!S.user||!S.user.pic||GATE) return;
   _verBusy=true;
-  apiGet("version",{}).then(function(j){
-    _verBusy=false; S._verOkAt=Date.now();
+  apiGet("version",{nt:1}).then(function(j){
+    _verBusy=false; S._verOkAt=Date.now(); crmTick(j);
     var v=String((j&&j.ver)||"");
     if(!v) return;
     var first=!S.verSeen;
@@ -2678,7 +2691,7 @@ function hubJsonp(params,timeoutMs){
     }, timeoutMs||HUB_TIMEOUT);
     function done(){ clearTimeout(t); try{ delete window[cb]; }catch(e){ window[cb]=undefined; }
                      if(el.parentNode) el.parentNode.removeChild(el); }
-    window[cb]=function(d){ if(settled) return; settled=true; done(); res(d); };
+    window[cb]=function(d){ if(settled) return; settled=true; done(); if(crmNeedLogin(d)) return rej(new Error(crmLoginMsg())); res(d); };   /* ⭐ v41.7 */
     params=params||{}; params.callback=cb;
     var qs=Object.keys(params).map(function(k){ return encodeURIComponent(k)+"="+encodeURIComponent(params[k]==null?"":params[k]); }).join("&");
     var url=hubUrl()+"?"+qs;                          /* ⭐ v18 — Thailand: backend của chính file Thái */
@@ -4041,7 +4054,7 @@ function buildNav(){
     if(t.grp!==lastGrp){ h+='<div class="grp">'+t.grp+'</div>'; lastGrp=t.grp; }
     h+='<button class="nvi" data-t="'+t.id+'" onclick="go(\''+t.id+'\')"><span class="ic">'+t.ic+'</span><span class="lb">'+t.lb+'</span></button>';
   });
-  h+='<div style="flex:1"></div><div style="padding:10px;font-size:10.5px;color:var(--mute);line-height:1.5">MMH CRM v41.6<br>'+
+  h+='<div style="flex:1"></div><div style="padding:10px;font-size:10.5px;color:var(--mute);line-height:1.5">MMH CRM v41.7<br>'+
      (isMgmt()?'<a href="'+DRIVE_FOLDER+'" target="_blank">📁 Folder ảnh Drive</a>':"")+'</div>';
   $("side").innerHTML=h;
   /* ⭐ v4.5 — thanh dưới trượt ngang, đủ mọi mục, bỏ nút "Thêm" */
@@ -10444,7 +10457,8 @@ function startSync(){
       res();
     }
     setTimeout(function(){ fin(false,""); },8000);
-    apiGet("version",{}).then(function(j){
+    apiGet("version",{nt:1}).then(function(j){
+      crmTick(j);
       var v=String((j&&j.ver)||"");
       if(j&&j.vers) S.verMap=j.vers;        /* ⭐ v14 — mốc so sánh cho các lần dò sau */
       fin(!!(v && meta.ver && meta.ver===v && bc._pic===myPic), v);
@@ -19637,6 +19651,7 @@ var AUTH=window.AUTH={
           .then(function(t){
             t=String(t||"").trim();
             if(t.slice(0,cb.length+24).indexOf(cb+"(")<0) throw new Error("not jsonp");
+            if(t.length<600 && /"code":"AUTH"/.test(t) && /"crm":1/.test(t)) try{ AUTH.need(); }catch(_){}   /* ⭐ v41.7 */
             if(NOF[base]){ delete NOF[base]; try{ sessionStorage.setItem("mmh_gas_nofetch", JSON.stringify(NOF)); }catch(_){} }
             if(typeof window[cb]!=="function") return;              /* đã hết giờ chờ / đã huỷ */
             var s=document.createElement("script"); s.text=t; (document.head||document.documentElement).appendChild(s);
@@ -19968,10 +19983,24 @@ AUTH.open=function(){
   nudge(false);
   ovForm=form(ov.querySelector(".au-host"),{ onDone:function(pic){
     if(pic!==((S.user&&S.user.pic)||"")){ enterAs(pic); return; }
-    setTimeout(function(){ AUTH.close(); toast("Đã xác thực email — lần sau mở CRM tự đăng nhập.","ok"); if(window.KPI) KPI.reload(); }, 500);
+    setTimeout(function(){ AUTH.close(); NEEDAT=0; AUTH.resume(); toast("Đã xác thực email — lần sau mở CRM tự đăng nhập.","ok"); if(window.KPI) KPI.reload(); }, 500);
   }});
   ov.classList.add("show");
 };
+/* ⭐ v41.7 — máy chủ báo cần đăng nhập: mở khung nhập email 1 lần / 2 phút, nói rõ còn bao nhiêu mục đang giữ trên máy */
+var NEEDAT=0;
+AUTH.need=function(){
+  if(Date.now()-NEEDAT<120000 || !(window.S && S.user && S.user.pic)) return; NEEDAT=Date.now();
+  var a=AUTH.tk(); if(a) AUTH.clear();
+  var n=0; try{ n=AUTH.waiting(); }catch(_){}
+  setTimeout(function(){ try{ AUTH.open(); var bx=document.querySelector("#au-ov .au-box"), h=bx&&bx.querySelector(".au-h"), t=bx&&bx.querySelector(".au-s");
+      if(h) h.textContent=TX("Đăng nhập lại để dùng tiếp","Sign in again to continue");
+      if(t && n) t.textContent=TX(n+" mục chưa gửi vẫn nằm trên máy này. Đăng nhập xong app tự gửi tiếp.",n+(n>1?" entries are":" entry is")+" kept on this device and will be sent after you sign in."); }catch(_){}
+    toast(n?TX("Phiên đăng nhập đã hết. "+n+" mục chưa gửi vẫn nằm trên máy, đăng nhập xong app tự gửi tiếp.","Your sign-in has expired. "+n+(n>1?" entries are":" entry is")+" kept on this device and will be sent after you sign in.")
+           :TX("Phiên đăng nhập đã hết. Nhập email để dùng tiếp.","Your sign-in has expired. Enter your email to continue."),"warn",12000); }, 200);
+};
+AUTH.waiting=function(){ var n=0; [function(){ return WQ.list().length; },function(){ return OB.list().length; },function(){ return OQ.q().length; },function(){ return thoQueue().length; }].forEach(function(f){ try{ n+=f()||0; }catch(_){} }); return n; };
+AUTH.resume=function(){ [function(){ WQ.retry(); },function(){ obFlush(); },function(){ OQ.q().forEach(function(x){ x.err=""; x.f=0; x.wait=0; }); OQ.pump(); },function(){ thoRetry(); },function(){ verPoll(); }].forEach(function(f){ try{ f(); }catch(_){} }); };
 AUTH.close=function(){ var ov=$("au-ov"); if(ov) ov.classList.remove("show"); if(ovForm) ovForm.stop(); };
 function nudge(on){
   var n=$("au-nudge");
@@ -21030,7 +21059,7 @@ window.QS2={ open:qsOpen };
 </script>
 
 <!-- ⭐ v30.3 — THÔNG BÁO CẬP NHẬT (chép từ Report Hub): dữ liệu updates/notes.js · tự hiện 7 ngày · nút "Có gì mới" trên thanh trên cùng -->
-<script src="updates/notes.js?v=41.6"></script>
+<script src="updates/notes.js?v=41.7"></script>
 <style id="upd-css">
 #upd,#upd-zoom{--t-pri:var(--blue);--t-pri2:var(--blue-d);--t-ink:var(--navy);--t-soft:var(--pale);--t-line:var(--lb2);--t-bg:#F6F8FA;--mmh-blue:var(--blue);--mmh-navy:var(--navy)}
 
@@ -23139,6 +23168,7 @@ function pump(){
 }
 function drop(it, msg){ if(RUN && RUN.it===it) RUN=false; Q=Q.filter(function(x){ return x.id!==it.id; }); if(it.blob) bdel(it.blob); save(); paint(); if(msg) toast(msg,"warn",7000); setTimeout(pump,50); }
 function done(it, r){
+  if(crmNeedLogin(r)) return fail(it, crmLoginMsg());   /* ⭐ v41.7 — hết phiên: giữ nguyên trên máy, đăng nhập xong gửi tiếp */
   /* ⭐ v31.6 — dòng trên sheet đã đổi (task bị xoá / dời): không gửi lại mù quáng — báo đỏ + tải lại dữ liệu */
   if(r && r.ok===false && r.stale){ it.n=(it.n||0)+1; it.err=String(r.error||TX("Dòng đã đổi — tải lại","The row changed — reload")); save(); paint(); try{ loadTerritoryAll(true); }catch(_){} setTimeout(pump,50); return; }
   if(r && r.ok===false){ return fail(it, String(r.error||TX("Lỗi máy chủ","Server error")), !TRANSIENT.test(String(r.error||""))); }
