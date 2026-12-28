@@ -7,6 +7,15 @@
 function E(u){ u.en={ title:u.title, items:u.items.map(function(i){ return { title:i.title, text:i.text }; }) }; return u; }
 window.MMH_UPDATES = [
   E({
+    id:"2026-12-29-v42.5", version:"v42.5", date:"2026-12-29",
+    title:"Meeting note: tick several people for one follow-up task",
+    summary:"Vietnam teams: type the task once and tick everyone in charge. Each person gets their own task.",
+    items:[
+      { type:"imp", icon:"✓", title:"Type the task, tick the people", text:"In the meeting note, click <b>+ Thêm việc</b>, type the task name and tick one or more people, then save. Each person fills in their own due date, progress and result." },
+      { type:"new", icon:"✓", title:"Split a follow-up task", text:"Open the task, click <b>+ Thêm đầu việc</b> and tick each part when it is done." }
+    ]
+  }),
+  E({
     id:"2026-12-29-v42.4", version:"v42.4", date:"2026-12-29",
     title:"Sales home: quick report, full Add menu, winning brands",
     summary:"Send the weekly report from the calendar, add contacts and customer training from the + button, and see which brand is winning each product.",
