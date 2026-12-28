@@ -7,7 +7,7 @@
 function E(u){ u.en={ title:u.title, items:u.items.map(function(i){ return { title:i.title, text:i.text }; }) }; return u; }
 window.MMH_UPDATES = [
   E({
-    id:"2026-12-28-v42.1", version:"v42.1", date:"2026-12-28",
+    id:"2026-12-28-v42.3", version:"v42.3", date:"2026-12-28",
     title:"Sales home: quick report, full Add menu, winning brands",
     summary:"Send the weekly report from the calendar, add contacts and customer training from the + button, and see which brand is winning each product.",
     items:[
@@ -15,7 +15,18 @@ window.MMH_UPDATES = [
       { type:"new", icon:"✓", title:"Contacts and customer training in the + button", text:"The <b>+</b> button now has three groups: field visits, customers and other work. <b>Người liên hệ</b> and, for Dental, <b>Đào tạo khách</b> are new there. All of them open the forms you already use." },
       { type:"imp", icon:"✓", title:"Stay on the customer after saving", text:"After you save a new customer or a contact, the customer opens right away with the new information. Tap a contact to edit it." },
       { type:"new", icon:"✓", title:"Winning brands on every card", text:"Next to each product you see the logo or short name of the brand that won. <b>Đã hết</b> means the contract has ended and no newer result is available." },
-      { type:"new", icon:"✓", title:"Share of each brand", text:"Tap the brands to open the hospital's tender details with the share of each brand by quantity." }
+      { type:"new", icon:"✓", title:"Share of each brand", text:"Tap the brands to open the hospital's tender details with the share of each brand by quantity." },
+      { type:"fix", icon:"✓", title:"MMH CRM and MMH Report are two separate apps again", text:"Chrome treated the two installed apps as one, so the MMH CRM icon could open Report Hub. If yours still does: open that window, choose <b>⋮</b> then <b>Uninstall</b> (leave the box that clears browsing data unticked), open the CRM link in Chrome and click <b>Cài app</b>." },
+      { type:"fix", icon:"✓", title:"Installed app: normal text and photo sizes", text:"In the installed app, bold text could break onto its own line and some photos were shrunk. The installed app now looks the same as the browser." }
+    ]
+  }),
+  E({
+    id:"2026-12-28-v42.2", version:"v42.2", date:"2026-12-28",
+    title:"Vietnam Sales: tasks from Back Office now appear in the CRM",
+    summary:"Tasks that Back Office assigns to you are in <b>Công việc khác</b>, on the calendar and on <b>Trang Sales</b>. Update them here; there is no need to open Report Hub.",
+    items:[
+      { type:"new", icon:"✓", title:"See and update Back Office tasks", text:"Open <b>Công việc khác</b> or the calendar. Tasks marked <b>Back Office</b> were assigned by that department. Enter the result, progress and status: Back Office sees the update in its own file. These tasks are also included in your weekly report." },
+      { type:"new", icon:"✓", title:"Ask for a later deadline", text:"Choose a later date and the app opens <b>Xin gia hạn</b>. Add the reason and send. The deadline changes after the request is approved. Bringing a deadline forward takes effect at once." }
     ]
   }),
   E({

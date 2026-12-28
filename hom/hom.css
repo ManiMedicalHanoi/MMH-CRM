@@ -166,10 +166,10 @@ i.won,.rbar .won{background:#1E7B4F}i.bid,.rbar .bid{background:#3A5CAA}i.exp,.r
 /* v42.0: thanh KPI trên máy tính không đẩy tiêu đề; tên dài thì cắt gọn */
 .kpr em{max-width:150px;overflow:hidden;text-overflow:ellipsis}#top h1{flex:none}@media(min-width:1000px){#top .kpr{min-width:0;flex:0 1 auto}}
 @media(min-width:1000px){.t3 .c3{max-height:calc(100% - 40px);display:flex;flex-direction:column}.t3 .c3>.mks,.t3 .c3>.inf{overflow:auto;min-height:0}.t3 .c3>:not(.mks,.inf){flex:none}}
-/* v42.1: hãng đang trúng theo từng loại hàng */
+/* v42.3: hãng đang trúng theo từng loại hàng */
 .kft{align-items:flex-end}.bls{display:grid;gap:6px;flex:1;min-width:0;text-align:left;justify-items:start;padding:2px 0;border-radius:10px}.hgr{display:flex;align-items:center;gap:12px;min-width:0;max-width:100%}.hgr>img{width:54px;height:30px;object-fit:contain;flex:none;mix-blend-mode:multiply}.lgs{display:flex;flex-wrap:wrap;align-items:center;gap:5px;min-width:0}.bls .sm{padding-left:66px}.lg{display:inline-flex;align-items:center;gap:5px;height:25px;padding:0 6px;border:1px solid var(--line);border-radius:7px;background:#fff;font-size:12.5px;font-weight:600;color:var(--navy);white-space:nowrap;flex:none}.lg img,.mks .lg img,#pop .mks .lg img{width:auto;height:auto;max-height:15px;max-width:62px;object-fit:contain;mix-blend-mode:normal;flex:none;display:block}.lg b{font-size:12px;font-weight:600;color:var(--ink)}.lgs>i{font-style:normal;font-size:12.5px;font-weight:600;color:var(--sub)}.lgs>em{font-style:normal;font-size:12.5px;color:var(--sub);white-space:nowrap}.mks .lgs,.ur .lgs{margin-top:3px}
 @media(max-width:420px){.bls .lg{padding:0 5px}.bls .lg img{max-width:52px}.bls .lgs{gap:4px}}
-/* v42.1: nút Thêm chia nhóm, nút Báo cáo cạnh Ngày / Tuần, người liên hệ sửa ngay */
+/* v42.3: nút Thêm chia nhóm, nút Báo cáo cạnh Ngày / Tuần, người liên hệ sửa ngay */
 .adh{padding:14px 2px 8px;color:var(--sub);font-size:var(--f1);font-weight:600}.adh:first-child{padding-top:2px}
 .whr{padding:6px 0;border-bottom:1px solid var(--line)}.whr>button{text-align:left;min-height:60px;flex:1;min-width:0}
 @media(max-width:999px){.sgw{gap:6px}.seg button{padding:0 12px}.rpb{padding:0 11px;gap:6px}}
