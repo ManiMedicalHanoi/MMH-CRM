@@ -7,6 +7,16 @@
 function E(u){ u.en={ title:u.title, items:u.items.map(function(i){ return { title:i.title, text:i.text }; }) }; return u; }
 window.MMH_UPDATES = [
   E({
+    id:"2026-12-28-v41.8", version:"v41.8", date:"2026-12-28",
+    title:"Surgical Vietnam: Viet Ha and Thang have their own territories from 4 January 2027",
+    summary:"Each customer in the North has one person in charge from 4 January 2027. Visit history stays under the person who made the visit.",
+    items:[
+      { type:"new", icon:"✓", title:"One person in charge of each customer", text:"From <b>4 January 2027</b>, customer lists, Working Map and account selection show only your own customers. Hanoi is divided by hospital, and each other province belongs to one person. Until 3 January, Viet Ha and Thang still share the North." },
+      { type:"imp", icon:"✓", title:"History is unchanged", text:"Past visits, orders and presentations stay under the person who recorded them. Open a customer to see its full history." },
+      { type:"imp", icon:"✓", title:"Manipler in Da Nang", text:"Khang is in charge of Manipler in Da Nang with the distributor An Tam. Knives and sutures in Da Nang move to Thang from 4 January 2027." }
+    ]
+  }),
+  E({
     id:"2026-12-28-v41.7", version:"v41.7", date:"2026-12-28",
     title:"Faster data loading, and nothing is lost when your sign-in expires",
     summary:"The CRM server answers faster, and entries waiting on your device are sent after you sign in again.",
