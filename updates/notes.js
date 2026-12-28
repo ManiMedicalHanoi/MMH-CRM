@@ -7,14 +7,79 @@
 function E(u){ u.en={ title:u.title, items:u.items.map(function(i){ return { title:i.title, text:i.text }; }) }; return u; }
 window.MMH_UPDATES = [
   E({
-    id:"2026-12-26-v41.5", version:"v41.5", date:"2026-12-26",
+    id:"2026-12-29-v42.3", version:"v42.3", date:"2026-12-29",
     title:"Regular meetings are ready to use, and anyone can assign a task to anyone",
     summary:"Vietnam teams: Meeting 1, Meeting 2 and the MMH Monthly Meeting are created for you every month. One note-taker writes the meeting note and every member sees it. <b>Do not create a key task or sub-task for these meetings.</b> All teams, including Thailand: use the Follow list to assign and follow tasks.",
     items:[
-      { type:"new", icon:"✓", title:"Meetings are already in your list", text:"Other tasks and the calendar already contain your team's Meeting 1 (mid-month), Meeting 2 (end of month) and the MMH Monthly Meeting (start of month). The meeting is counted in the weekly report of everyone who attended." },
+      { type:"new", icon:"✓", title:"Meetings are already in your list", text:"Other tasks, the calendar and <b>Trang Sales</b> already contain your team's Meeting 1 (mid-month), Meeting 2 (end of month) and the MMH Monthly Meeting (start of month). The meeting is counted in the weekly report of everyone who attended." },
       { type:"new", icon:"✓", title:"Note-taker: one note for the whole team", text:"On the meeting day, open the meeting, write the note (all members are already selected), then choose the person in charge and type the name of each follow-up task, and save. Click the e-mail button to notify everyone with a task." },
       { type:"imp", icon:"✓", title:"Team meeting (Dental, Surgical)", text:"The automatic summary of forecast, tenders, field visits and presentations stays as reference. Notes are now written in one meeting note instead of a box in every part." },
       { type:"new", icon:"✓", title:"Follow list", text:"Click <b>Follow list</b> on the top bar (phone: More) to see tasks assigned to you and follow-ups from meetings. Update the due date, progress and result there. Use <b>New task</b> to assign a task to any colleague; if a date is not possible, click <b>Propose new due date</b>. Tasks that are due or overdue are reminded every morning." }
+    ]
+  }),
+  E({
+    id:"2026-12-28-v42.2", version:"v42.2", date:"2026-12-28",
+    title:"Vietnam Sales: tasks from Back Office now appear in the CRM",
+    summary:"Tasks that Back Office assigns to you are in <b>Công việc khác</b>, on the calendar and on <b>Trang Sales</b>. Update them here; there is no need to open Report Hub.",
+    items:[
+      { type:"new", icon:"✓", title:"See and update Back Office tasks", text:"Open <b>Công việc khác</b> or the calendar. Tasks marked <b>Back Office</b> were assigned by that department. Enter the result, progress and status: Back Office sees the update in its own file. These tasks are also included in your weekly report." },
+      { type:"new", icon:"✓", title:"Ask for a later deadline", text:"Choose a later date and the app opens <b>Xin gia hạn</b>. Add the reason and send. The deadline changes after the request is approved. Bringing a deadline forward takes effect at once." }
+    ]
+  }),
+  E({
+    id:"2026-12-28-v42.0", version:"v42.0", date:"2026-12-28",
+    title:"Dental and Surgical Vietnam: new Sales home",
+    summary:"Visits, customer photos, tender priorities and monthly KPIs are on one screen. Data entry forms and photo rules stay the same.",
+    items:[
+      { type:"new", icon:"✓", title:"Today and the whole week", text:"The app opens on <b>Trang Sales</b>: customers of the day with photo, plan, last visit and products in use. Tap <b>Tuần</b> to see the week, including days without a plan, and change the date of a visit." },
+      { type:"new", icon:"✓", title:"Customer priorities by tender", text:"<b>Ưu tiên</b> lists hospitals in your own area whose contracts end soon or are open for bidding, with market size by product and MANI's current share." },
+      { type:"new", icon:"✓", title:"KPIs by month", text:"Choose any month or <b>Cả năm</b>. Distributor sales are split by distributor and compared with the yearly target." },
+      { type:"imp", icon:"✓", title:"Same forms, same rules", text:"Taking a photo, completing a visit, orders and new accounts open the forms you already use. To return to the previous layout, tap <b>Giao diện cũ</b>. The <b>Trang Sales</b> button brings the new home back." },
+      { type:"fix", icon:"✓", title:"Correct finish date for new visits", text:"A new visit could receive the finish date of the task opened just before it, and was then listed as overdue. This no longer happens." }
+    ]
+  }),
+  E({
+    id:"2026-12-28-v41.9", version:"v41.9", date:"2026-12-28",
+    title:"Surgical Vietnam: 27 customers have updated names",
+    summary:"27 northern hospitals now use their current names. Visit history, contacts and the person in charge are unchanged.",
+    items:[
+      { type:"imp", icon:"✓", title:"Current hospital names", text:"For example, the former Bac Giang Provincial General Hospital is now <b>Bệnh viện Đa khoa Bắc Ninh số 1 (ĐK tỉnh Bắc Giang cũ)</b>. Past visits, presentations and contacts follow the new name automatically." }
+    ]
+  }),
+  E({
+    id:"2026-12-28-v41.8", version:"v41.8", date:"2026-12-28",
+    title:"Surgical Vietnam: Viet Ha and Thang have their own territories from 4 January 2027",
+    summary:"Each customer in the North has one person in charge from 4 January 2027. Visit history stays under the person who made the visit.",
+    items:[
+      { type:"new", icon:"✓", title:"One person in charge of each customer", text:"From <b>4 January 2027</b>, customer lists, Working Map and account selection show only your own customers. Hanoi is divided by hospital, and each other province belongs to one person. Until 3 January, Viet Ha and Thang still share the North." },
+      { type:"imp", icon:"✓", title:"History is unchanged", text:"Past visits, orders and presentations stay under the person who recorded them. Open a customer to see its full history." },
+      { type:"imp", icon:"✓", title:"Manipler in Da Nang", text:"Khang is in charge of Manipler in Da Nang with the distributor An Tam. Knives and sutures in Da Nang move to Thang from 4 January 2027." }
+    ]
+  }),
+  E({
+    id:"2026-12-28-v41.7", version:"v41.7", date:"2026-12-28",
+    title:"Faster data loading, and nothing is lost when your sign-in expires",
+    summary:"The CRM server answers faster, and entries waiting on your device are sent after you sign in again.",
+    items:[
+      { type:"imp", icon:"✓", title:"Faster to open and refresh", text:"The server now prepares the data in the background, so opening the CRM, refreshing and searching take less waiting. Changes typed directly in the Google Sheet also appear in the CRM within about one or two minutes, including changes to a single cell." },
+      { type:"imp", icon:"✓", title:"Entries stay on your device if your sign-in expires", text:"Tasks, photos, orders and other tasks that have not been sent yet are kept on your phone or computer. Sign in with your company e-mail and the CRM sends them automatically." }
+    ]
+  }),
+  E({
+    id:"2026-12-27-v41.6", version:"v41.6", date:"2026-12-27",
+    title:"Weekly report: the test copy also needs complete information",
+    summary:"Send me a test now follows the same check as sending the weekly report.",
+    items:[
+      { type:"imp", icon:"✓", title:"The test copy checks the report first", text:"All teams: if a task of this week has no update or next week has a working day without a plan, <b>Send me a test</b> shows the missing items and no e-mail is sent. Complete them, then click <b>Check again</b>. The monthly report is not affected." }
+    ]
+  }),
+  E({
+    id:"2026-12-27-v41.5", version:"v41.5", date:"2026-12-27",
+    title:"Weekly report: the PDF also needs complete information",
+    summary:"Download PDF now follows the same check as sending the weekly report, and the sender always receives a copy of the e-mail.",
+    items:[
+      { type:"imp", icon:"✓", title:"Download PDF checks the report first", text:"All teams: if a task of this week has no update or next week has a working day without a plan, <b>Download PDF</b> shows the missing items instead of a file. Complete them, then click <b>Check again</b>. The monthly report is not affected." },
+      { type:"imp", icon:"✓", title:"A copy for the sender", text:"When you send the weekly or monthly report, you receive the same e-mail in your own company mailbox, so you can see exactly what your managers see." }
     ]
   }),
   E({

@@ -1,10 +1,10 @@
 /* ═══════════════════════════════════════════════════════════════════════════
- * rpstat.js v1.3 (17/11/2026 · chỉ tính BÁO CÁO TUẦN: phải gửi trong ngày làm việc cuối của tuần, trước đó = Gửi sớm; KPI tháng / quý bỏ khỏi luật vì PIC tự gửi;
+ * rpstat.js v1.4 (28/12/2026 · bỏ nguồn Management, đã gộp vào Back Office; nhật ký cũ đã chép sang) · v1.3 (17/11/2026 · chỉ tính BÁO CÁO TUẦN: phải gửi trong ngày làm việc cuối của tuần, trước đó = Gửi sớm; KPI tháng / quý bỏ khỏi luật vì PIC tự gửi;
  *   lịch 2027 từ backend) · v1.2 (09/11/2026 · thêm CRM Thailand Dental; v1.1 02/11/2026 · hạn KPI theo quy trình MMHSOP_009) — GIỐNG HỆT ở MMH-Report và MMH-CRM (sửa 1 nơi ⇒ chép sang nơi kia)
  *
  * ① XUẤT THỐNG KÊ GỬI BÁO CÁO (RPSTAT.open) — Admin / Director / HOD hoặc quyền "rps" (Phân quyền người dùng)
  *    · Đọc nhật ký gửi báo cáo (action rpLog, sheet ẩn _MMH_REPORT_LOG — backend MMH_ReportLog.gs) ở 8 backend:
- *      Report Hub (Marketing · Back Office · Management), CRM (Dental · Surgical · Eyeless · Thailand Surgical · Thailand Dental).
+ *      Report Hub (Marketing · Back Office), CRM (Dental · Surgical · Eyeless · Thailand Surgical · Thailand Dental).
  *    · Mỗi PIC · loại báo cáo · kỳ ⇒ lấy LẦN GỬI GẦN NHẤT so với hạn nộp (lịch làm việc MMH VN / TH do backend trả về):
  *      báo cáo tuần = gửi TRONG ngày làm việc cuối của tuần (00:00 → 23:59): sớm hơn = "Gửi sớm", sau 23:59 = "Muộn".
  *      (v1.3: Báo cáo KPI tháng FM01 / quý FM02 KHÔNG tính nữa — PIC tự gửi từ hộp thư.)
@@ -20,7 +20,6 @@ var KPI = "https://script.google.com/macros/s/AKfycbx58htPcvaOk5R4lC91hWcT3GHWTT
 var SRC = [
   { k:"marketing",  lb:"Report Hub · Marketing",   u:"https://script.google.com/macros/s/AKfycbzn-5chMgO7lQPKmot8P7UkP9C40MdCPtiTTa4H1gcKepVsnr1IYfcB7sSdK1_jrZYY/exec" },
   { k:"backoffice", lb:"Report Hub · Back Office", u:"https://script.google.com/macros/s/AKfycbxWT_M07dwPD77zgzouJpJn4R64n6T6l57sVvsU3I2RgtN6JZcMrRR9eoovKE_DuFuN_g/exec" },
-  { k:"management", lb:"Report Hub · Management",  u:"https://script.google.com/macros/s/AKfycbzKQYH154xD3JQSiNQCNJuReFB2VjH3W1_r6zOqnmkV9cP7__mi0ukTn_hDWxX_WHgs/exec" },
   { k:"crm-dental", lb:"CRM Dental",   u:"https://script.google.com/macros/s/AKfycbyzmhECZZfbOZUyXOK5O70ukwTgQ9DHp70MN-HUAL0wMpOptdTTbaGcvMEmcnCrCji6/exec" },
   { k:"crm-surgical", lb:"CRM Surgical", u:"https://script.google.com/macros/s/AKfycbxxckrqwkfhE0fszm1XVdpYyEHU_PCKQWMKE_2wBnMTgoJCZ-1nRZ_fhOCPXXsVfEE/exec" },
   { k:"crm-eyeless", lb:"CRM Eyeless",  u:"https://script.google.com/macros/s/AKfycbxsoTRbRWZRaf-z7-xRy_oIkM-Yv1HoCOjVRO-K6oRRh3Dr7MMg4v53K0qqpMfZ_K5IAg/exec" },

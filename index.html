@@ -1521,6 +1521,7 @@ document.addEventListener("DOMContentLoaded",function(){ try{ i18nApply(); }catc
 <div id="busy"><div class="spin"></div><div class="t" id="busyTxt">Đang xử lý…</div></div>
 <div id="toast"></div>
 
+<script src="wmap/terr.js?v=1.0"></script>
 <script>
 /* ═══════════════════════════════════════════════════════════════════
    MMH CRM — Frontend v22  (v22: Họp tuần bố cục mới: 4 mục họp, xem từng mục, số liệu tự động bên trái · ghi chú họp bên phải ·
@@ -1940,13 +1941,21 @@ function gasAuthMsg(){
          "không nhận được dữ liệu.\n\nCách xử lý: mở app bằng cửa sổ ẩn danh, hoặc trong "+
          "Chrome chọn đúng một tài khoản rồi tải lại trang.";
 }
+/* ⭐ v41.7 — máy chủ CRM trả code AUTH + crm:1 (hết phiên / chưa đăng nhập): coi như lỗi TẠM, giống mất mạng ⇒ mọi hàng chờ (task, ảnh, đơn hàng,
+   công việc khác, nghỉ phép) giữ nguyên trên máy, không tính là lần gửi hỏng; mời đăng nhập, đăng nhập xong tự gửi tiếp. */
+function crmLoginMsg(){ return (typeof TX==="function")?TX("Cần đăng nhập lại — nội dung vẫn giữ trên máy","Please sign in again — your entries are kept on this device"):"Cần đăng nhập lại — nội dung vẫn giữ trên máy"; }
+function crmNeedLogin(d){
+  if(!d || d.ok!==false || d.code!=="AUTH" || !d.crm) return false;
+  try{ localStorage.setItem("mmh_crm_lock","1"); if(window.AUTH && AUTH.need) AUTH.need(); }catch(_){}
+  return true;
+}
 function jsonp(params,timeoutMs){
   return new Promise(function(res,rej){
     var cb="__mmh_"+Date.now()+"_"+(++_seq);
     var s=document.createElement("script");
     var t=setTimeout(function(){ done(); rej(new Error("__TIMEOUT__")); }, timeoutMs||45000);
     function done(){ clearTimeout(t); try{ delete window[cb]; }catch(e){ window[cb]=undefined; } if(s.parentNode) s.parentNode.removeChild(s); }
-    window[cb]=function(d){ done(); res(d); };
+    window[cb]=function(d){ done(); if(crmNeedLogin(d)) return rej(new Error(crmLoginMsg())); res(d); };   /* ⭐ v41.7 */
     params.callback=cb;
     if(S.user&&S.user.pic&&!("pic" in params)) params.pic=S.user.pic;
     var qs=Object.keys(params).map(function(k){ return encodeURIComponent(k)+"="+encodeURIComponent(params[k]==null?"":params[k]); }).join("&");
@@ -1961,9 +1970,10 @@ function jsonp(params,timeoutMs){
       fetch(url.replace(/([?&])callback=[^&]*/,"$1_j=1"),{method:"GET",credentials:"omit"})
         .then(function(r){ return r.text(); })
         .then(function(t){
-          var m=String(t||"").replace(/^[^{[]*/,"").replace(/\);?\s*$/,"");
-          try{ res(JSON.parse(m)); }
-          catch(e){ rej(new Error(gasAuthMsg())); }
+          var m=String(t||"").replace(/^[^{[]*/,"").replace(/\);?\s*$/,""), d=null;
+          try{ d=JSON.parse(m); }
+          catch(e){ rej(new Error(gasAuthMsg())); return; }
+          if(crmNeedLogin(d)) rej(new Error(crmLoginMsg())); else res(d);
         })
         .catch(function(){ rej(new Error(gasAuthMsg())); });
     };
@@ -2019,8 +2029,10 @@ function postBody(body){
     if(ok){
       return fetch(gasUrl(),{ method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:payload, redirect:"follow" })
         .then(function(r){ return r.json(); })
-        .then(function(j){ if(j&&j.ok===false) throw new Error(j.error||"Lỗi"); return j; });
+        .then(function(j){ if(crmNeedLogin(j)) throw new Error(crmLoginMsg()); if(j&&j.ok===false) throw new Error(j.error||"Lỗi"); return j; });
     }
+    /* ⭐ v41.7 — cách gửi này không đọc được trả lời: máy chủ đã đòi đăng nhập mà máy chưa có phiên ⇒ không gửi, kẻo tưởng đã lưu */
+    try{ if(localStorage.getItem("mmh_crm_lock")==="1" && window.AUTH && !AUTH.tk()){ AUTH.need(); throw new Error(crmLoginMsg()); } }catch(e){ if(e&&e.message===crmLoginMsg()) throw e; }
     return fetch(gasUrl(),{ method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:payload })
       .then(function(){ return { ok:true, opaque:true }; });
   });
@@ -2295,11 +2307,13 @@ function verApply(vers,mine){
     .then(function(){ softRepaint(); });
   return changed;
 }
+/* ⭐ v41.7 — máy chủ nhờ (due:1, tối đa 1 máy / phút) ⇒ gọi ngầm acTick: dò Sheet sửa tay + cất sẵn dữ liệu. Không chờ, lỗi thì thôi. */
+function crmTick(j){ if(!j || !j.due || window.__CRM_SB || window.__CRM_TF || window.__CRM_TEST) return; setTimeout(function(){ try{ jsonp({action:"acTick"},170000).catch(function(){}); }catch(_){} },400); }
 function verPoll(){
   if(_verBusy||document.hidden||!S.user||!S.user.pic||GATE) return;
   _verBusy=true;
-  apiGet("version",{}).then(function(j){
-    _verBusy=false; S._verOkAt=Date.now();
+  apiGet("version",{nt:1}).then(function(j){
+    _verBusy=false; S._verOkAt=Date.now(); crmTick(j);
     var v=String((j&&j.ver)||"");
     if(!v) return;
     var first=!S.verSeen;
@@ -2374,7 +2388,7 @@ var ROLES = {
   "Khang":     { grp:"Surgical Sales", title:"Surgical Sales PIC — South",   email:"mmh.saigon1@manimedicalhanoi.com", ini:"KH", team:"surgical" },
   "Viet Ha":   { grp:"Surgical Sales", title:"Surgical Sales PIC — North",   email:"mmh.hanoi2@manimedicalhanoi.com",  ini:"VH", team:"surgical" },
   /* v40.9 — nhân sự Surgical Sales mới · email để trống: repo công khai, đăng nhập bằng phiên email */
-  "Thang":     { grp:"Surgical Sales", title:"Surgical Sales PIC",           email:"", ini:"TG", team:"surgical" },
+  "Thang":     { grp:"Surgical Sales", title:"Surgical Sales PIC — North",   email:"", ini:"TG", team:"surgical" },
   /* ⭐ v7.2 — Eyeless Sales */
   "Trang":     { grp:"Eyeless Sales",  title:"Eyeless Sales PIC",            email:"marketing.mmh2@manimedicalhanoi.com", ini:"TR", team:"eyeless" },
   /* ⭐ v18 — Thailand Surgical Sales */
@@ -2678,7 +2692,7 @@ function hubJsonp(params,timeoutMs){
     }, timeoutMs||HUB_TIMEOUT);
     function done(){ clearTimeout(t); try{ delete window[cb]; }catch(e){ window[cb]=undefined; }
                      if(el.parentNode) el.parentNode.removeChild(el); }
-    window[cb]=function(d){ if(settled) return; settled=true; done(); res(d); };
+    window[cb]=function(d){ if(settled) return; settled=true; done(); if(crmNeedLogin(d)) return rej(new Error(crmLoginMsg())); res(d); };   /* ⭐ v41.7 */
     params=params||{}; params.callback=cb;
     var qs=Object.keys(params).map(function(k){ return encodeURIComponent(k)+"="+encodeURIComponent(params[k]==null?"":params[k]); }).join("&");
     var url=hubUrl()+"?"+qs;                          /* ⭐ v18 — Thailand: backend của chính file Thái */
@@ -2976,6 +2990,7 @@ function otherSetStatus(no,val){
 /* ── form thêm / sửa ── */
 function formOtherKey(no){
   var k=no?otherFindKey(no):null, isNew=!k;
+  if(k&&window.BOX&&BOX.lock(k)) return toast("Key task này do Back Office phụ trách. Bấm vào đầu việc của bạn để cập nhật.","warn");
   if(k&&!canEditOther(k.pic)) return toast("🔒 Chỉ "+(k.pic||"PIC phụ trách")+" mới sửa được","warn");
   var picOpts=isMgrView()?(S.master.pic||[]):[S.user.pic];
   var h='<div class="fld"><label>Loại công việc <span class="rq">*</span></label>'
@@ -3266,13 +3281,13 @@ function otherTable(keys){
       '<th>KẾT QUẢ / LINK</th><th style="width:56px">PIC</th><th style="width:82px">DEADLINE</th>'+
       '<th style="width:112px">TRẠNG THÁI</th></tr></thead><tbody>'+
     keys.map(function(k){
-      var can=!k.__hdk&&canEditOther(k.pic), pct=otherPct(k), subs=k.subs||[];
+      var can=!k.__hdk&&canEditOther(k.pic)&&!(window.BOX&&BOX.lock(k)), pct=otherPct(k), subs=k.subs||[];
       var done=subs.filter(function(x){ return /complet/i.test(String(x.status||"")); }).length;
       var open=!!S.otherOpen[String(k.no)], late=rhLate(k);
       var rows='<tr data-key="'+esc(k.no)+'" class="rh-k'+(late?" late":"")+'">'+
         '<td class="ctr"><button class="rh-cv'+(open?" on":"")+'" onclick="toggleOther(\''+esc(k.no)+'\')">›</button></td>'+
         '<td class="ctr rh-no">'+esc(k.__hdk?HOPDK.shortNo(k.no):k.no)+'</td>'+
-        '<td><span class="rh-type">'+esc(k.type||"—")+'</span>'+
+        '<td><span class="rh-type">'+esc(k.type||"—")+'</span>'+(k._bo?'<span class="box-t">Back Office</span>':'')+
           '<div class="rh-t'+(can?" can":"")+'"'+(can?' onclick="formOtherKey(\''+esc(k.no)+'\')"':"")+'>'+esc(k.keyTask||k.subTask||"—")+
             (late?' <span class="tag t-r">QUÁ HẠN</span>':"")+
             (k.priority?' <span class="tag t-y">⭐</span>':"")+'</div></td>'+
@@ -3321,11 +3336,11 @@ function bindRhDblClick(){
   });
 }
 function otherKeyCard(k){
-  var can=!k.__hdk&&canEditOther(k.pic), pct=otherPct(k);
+  var can=!k.__hdk&&canEditOther(k.pic)&&!(window.BOX&&BOX.lock(k)), pct=otherPct(k);
   var subs=k.subs||[];
   var done=subs.filter(function(x){ return /complet/i.test(String(x.status||"")); }).length;
   return '<div class="card pad ot-key">'+
-    '<div class="ot-h"><span class="tag t-b">'+esc(k.type||"—")+'</span>'+
+    '<div class="ot-h"><span class="tag t-b">'+esc(k.type||"—")+'</span>'+(k._bo?'<span class="box-t">Back Office</span>':'')+
       '<span class="tag t-n">'+esc(k.pic||"—")+'</span>'+
       otherStatusTag(k.status,pct)+
       (k.priority?'<span class="tag t-y">⭐ Ưu tiên</span>':"")+
@@ -3518,7 +3533,7 @@ var HELP_CHAPTERS = [
     ["Xem nhanh trước khi gửi","Bảng xem trước liệt kê toàn bộ việc tuần này và kế hoạch tuần sau: địa bàn, ngày, tiến độ, kết quả. <b>Dòng nền đỏ là quá hạn</b> — xử lý trước khi gửi."],
     ["Hộp kiểm Công việc khác","Cho biết sẽ gửi kèm bao nhiêu Key task và đầu việc con. Số 0 nghĩa là bạn chưa cập nhật tab Công việc khác."],
     ["Kiểm tra kế hoạch tuần mới","Nếu tuần sau chưa có dòng đi địa bàn nào, app sẽ hỏi trước khi cho gửi. Quay lại thêm kế hoạch, hoặc chọn TBD."],
-    ["Gửi thử cho tôi","<b>Luôn gửi thử trước.</b> Email và file PDF y hệt bản chính thức nhưng chỉ vào hộp thư của bạn."],
+    ["Gửi thử cho tôi","Email và file PDF y hệt bản chính thức nhưng chỉ vào hộp thư của bạn. Báo cáo tuần cần cập nhật đủ thì mới gửi thử được."],
     ["Gửi chính thức","Báo cáo đi tới cả nhóm, CC quản lý. Nội dung email gồm ① Đi địa bàn tuần này ② Công việc khác tuần này ③ Kế hoạch tuần sau ④ Công việc khác tuần sau, kèm PDF khổ ngang."],
     ["Tải PDF","Nếu chỉ cần file để nộp riêng, chọn <b>Tải PDF</b>, không gửi email cho ai."]
   ],
@@ -4041,7 +4056,7 @@ function buildNav(){
     if(t.grp!==lastGrp){ h+='<div class="grp">'+t.grp+'</div>'; lastGrp=t.grp; }
     h+='<button class="nvi" data-t="'+t.id+'" onclick="go(\''+t.id+'\')"><span class="ic">'+t.ic+'</span><span class="lb">'+t.lb+'</span></button>';
   });
-  h+='<div style="flex:1"></div><div style="padding:10px;font-size:10.5px;color:var(--mute);line-height:1.5">MMH CRM v41.5<br>'+
+  h+='<div style="flex:1"></div><div style="padding:10px;font-size:10.5px;color:var(--mute);line-height:1.5">MMH CRM v42.3<br>'+
      (isMgmt()?'<a href="'+DRIVE_FOLDER+'" target="_blank">📁 Folder ảnh Drive</a>':"")+'</div>';
   $("side").innerHTML=h;
   /* ⭐ v4.5 — thanh dưới trượt ngang, đủ mọi mục, bỏ nút "Thêm" */
@@ -4090,9 +4105,18 @@ function loadCustomerIndex(force){
 }
 /* ⭐ v2: loading không chặn — dùng khung xương thay vòng xoay toàn màn hình */
 function skeleton(html){ $("main").innerHTML='<div class="pg">'+html+'</div>'; }
-/* v41.0 — địa bàn dùng chung: PIC_SHARE[người đi cùng] = người đứng tên địa bàn */
+/* v41.8 (28/12/2026) — Viet Ha / Thang: luật chia ở wmap/terr.js (GIỐNG HỆT mmh-backend MMH_Terr.gs).
+   Khách hàng: chung tới 03/01/2027; từ 04/01/2027 theo cột PIC của CUSTOMER CODE (máy chủ tự đổi sáng hôm đó; chưa đổi xong ⇒ tạm chung).
+   Nhà phân phối (Hùng Vĩ, MHI): vẫn chung ⇒ dùng nppOwns, không dùng picOwns. */
 var PIC_SHARE={ "Thang":"Viet Ha" };
-function picOwns(cp,p){ return cp===p || (!!PIC_SHARE[p] && cp===PIC_SHARE[p]); }
+function custShared(list){
+  if(typeof terrOn_!=="function" || !terrOn_()) return true;
+  var L=list||S.custIndex||[];
+  if(custShared.ref!==L || custShared.n!==L.length){ custShared.ref=L; custShared.n=L.length; custShared.v=!L.some(function(c){ return c && PIC_SHARE[c.pic]; }); }
+  return custShared.v;
+}
+function picOwns(cp,p){ return cp===p || (!!PIC_SHARE[p] && cp===PIC_SHARE[p] && custShared()); }
+function nppOwns(cp,p){ return cp===p || (!!PIC_SHARE[p] && cp===PIC_SHARE[p]); }
 function myCust(){
   if(S.user.role==="manager"&&!S.filt.pic) return S.custIndex;
   var p=S.filt.pic||S.user.pic;
@@ -4843,7 +4867,7 @@ function turnoverByDistributor(months,picOnly){
     if(!segOK[seg.toLowerCase()]) return;
     var d=distributorOf(r.distributor);
     if(!d){ skipped[String(r.distributor||"—")]=1; return; }   /* ngoài 4 NPP ⇒ bỏ */
-    if(picOnly && !picOwns(d.pic,picOnly)) return;
+    if(picOnly && !nppOwns(d.pic,picOnly)) return;
     allMonths[String(r.month)]=1;
     if(months && months.length && !inM[String(r.month)]) return;
     var key=d.label;
@@ -4873,7 +4897,7 @@ function productStat(card,months,picOnly){
     if(!pr) noCol=true; else seen[pr]=1;
     if(want && noAcc(pr)!==want) return;
     var d=distributorOf(r.distributor); if(!d) return;
-    if(picOnly && !picOwns(d.pic,picOnly)) return;
+    if(picOnly && !nppOwns(d.pic,picOnly)) return;
     if(months && months.length && !inM[String(r.month)]) return;
     budget+=n(r.budget); actual+=n(r.forecast); hit++;
   });
@@ -4923,7 +4947,7 @@ function turnoverBlock(picSel){
 
   var g=turnoverByDistributor(months,picSel||"");
   if(!g.list.length){
-    if(picSel && !distributorList().some(function(d){ return picOwns(d.pic,picSel); }))
+    if(picSel && !distributorList().some(function(d){ return nppOwns(d.pic,picSel); }))
       return '<div class="card pad" style="margin-bottom:14px">'+head+
         '<div class="empty" style="padding:18px 0"><div class="e">👤</div><p><b>'+esc(picSel)+
         '</b> chưa được gán nhà phân phối nào. Bấm “Toàn nhóm” để xem toàn bộ NPP của nhóm.</p></div></div>';
@@ -10444,7 +10468,8 @@ function startSync(){
       res();
     }
     setTimeout(function(){ fin(false,""); },8000);
-    apiGet("version",{}).then(function(j){
+    apiGet("version",{nt:1}).then(function(j){
+      crmTick(j);
       var v=String((j&&j.ver)||"");
       if(j&&j.vers) S.verMap=j.vers;        /* ⭐ v14 — mốc so sánh cho các lần dò sau */
       fin(!!(v && meta.ver && meta.ver===v && bc._pic===myPic), v);
@@ -11291,7 +11316,7 @@ function calItems(){
       var od=!isT && !done && !!en && en<today;
       var pct=otherPct(s); if(sk==="done") pct=100;
       var it={ id:(isT?"t":"o")+s.no, kind:isT?"t":"o", st:stD, en:en, pic:s.pic||k.pic,
-        title:(o.key?(k.keyTask||""):(s.subTask||s.name||"")), sub:o.key?"Key task":(k.keyTask||""),
+        title:(o.key?(k.keyTask||""):(s.subTask||s.name||"")), sub:(k._bo?"Back Office · ":"")+(o.key?"Key task":(k.keyTask||"")),
         status:s.status||"To Do", pct:pct, done:sk==="done", cancel:sk==="cancel", od:od, key:o.key,
         ro: isT || (!!s.vSrc) || !canEditOther(s.pic||k.pic), s:s, k:k,
         color: isT?CAL_COL.t:calStColor(s.status, od) };
@@ -11744,7 +11769,7 @@ function calAddOther(iso){
   var mine=((S.other&&S.other.keys)||[]).filter(function(k){
     if(!otherTypeOk(k.type)||isVisitingKey(k)||calIsTrip(k)||k.vSrc) return false;
     if(!otherTeamOk(k)) return false;
-    if(!canEditOther(k.pic)) return false;
+    if(k._bo||!canEditOther(k.pic)) return false;
     var sk=calStatusKey(k.status); if(sk==="done"||sk==="cancel") return false;
     return true;
   }).sort(function(a,b){ return String(b.start||"").localeCompare(String(a.start||"")); }).slice(0,40);
@@ -14632,7 +14657,7 @@ function caoKeys(withDone){
   return ((S.other&&S.other.keys)||[]).filter(function(k){
     if(!otherTypeOk(k.type)||isVisitingKey(k)||calIsTrip(k)||k.vSrc) return false;
     if(!otherTeamOk(k)) return false;
-    if(!canEditOther(k.pic)) return false;
+    if(k._bo||!canEditOther(k.pic)) return false;
     var sk=calStatusKey(k.status);
     if(sk==="cancel") return false;
     if(sk==="done" && !withDone) return false;
@@ -19637,6 +19662,7 @@ var AUTH=window.AUTH={
           .then(function(t){
             t=String(t||"").trim();
             if(t.slice(0,cb.length+24).indexOf(cb+"(")<0) throw new Error("not jsonp");
+            if(t.length<600 && /"code":"AUTH"/.test(t) && /"crm":1/.test(t)) try{ AUTH.need(); }catch(_){}   /* ⭐ v41.7 */
             if(NOF[base]){ delete NOF[base]; try{ sessionStorage.setItem("mmh_gas_nofetch", JSON.stringify(NOF)); }catch(_){} }
             if(typeof window[cb]!=="function") return;              /* đã hết giờ chờ / đã huỷ */
             var s=document.createElement("script"); s.text=t; (document.head||document.documentElement).appendChild(s);
@@ -19968,10 +19994,24 @@ AUTH.open=function(){
   nudge(false);
   ovForm=form(ov.querySelector(".au-host"),{ onDone:function(pic){
     if(pic!==((S.user&&S.user.pic)||"")){ enterAs(pic); return; }
-    setTimeout(function(){ AUTH.close(); toast("Đã xác thực email — lần sau mở CRM tự đăng nhập.","ok"); if(window.KPI) KPI.reload(); }, 500);
+    setTimeout(function(){ AUTH.close(); NEEDAT=0; AUTH.resume(); toast("Đã xác thực email — lần sau mở CRM tự đăng nhập.","ok"); if(window.KPI) KPI.reload(); }, 500);
   }});
   ov.classList.add("show");
 };
+/* ⭐ v41.7 — máy chủ báo cần đăng nhập: mở khung nhập email 1 lần / 2 phút, nói rõ còn bao nhiêu mục đang giữ trên máy */
+var NEEDAT=0;
+AUTH.need=function(){
+  if(Date.now()-NEEDAT<120000 || !(window.S && S.user && S.user.pic)) return; NEEDAT=Date.now();
+  var a=AUTH.tk(); if(a) AUTH.clear();
+  var n=0; try{ n=AUTH.waiting(); }catch(_){}
+  setTimeout(function(){ try{ AUTH.open(); var bx=document.querySelector("#au-ov .au-box"), h=bx&&bx.querySelector(".au-h"), t=bx&&bx.querySelector(".au-s");
+      if(h) h.textContent=TX("Đăng nhập lại để dùng tiếp","Sign in again to continue");
+      if(t && n) t.textContent=TX(n+" mục chưa gửi vẫn nằm trên máy này. Đăng nhập xong app tự gửi tiếp.",n+(n>1?" entries are":" entry is")+" kept on this device and will be sent after you sign in."); }catch(_){}
+    toast(n?TX("Phiên đăng nhập đã hết. "+n+" mục chưa gửi vẫn nằm trên máy, đăng nhập xong app tự gửi tiếp.","Your sign-in has expired. "+n+(n>1?" entries are":" entry is")+" kept on this device and will be sent after you sign in.")
+           :TX("Phiên đăng nhập đã hết. Nhập email để dùng tiếp.","Your sign-in has expired. Enter your email to continue."),"warn",12000); }, 200);
+};
+AUTH.waiting=function(){ var n=0; [function(){ return WQ.list().length; },function(){ return OB.list().length; },function(){ return OQ.q().length; },function(){ return thoQueue().length; }].forEach(function(f){ try{ n+=f()||0; }catch(_){} }); return n; };
+AUTH.resume=function(){ [function(){ WQ.retry(); },function(){ obFlush(); },function(){ OQ.q().forEach(function(x){ x.err=""; x.f=0; x.wait=0; }); OQ.pump(); },function(){ thoRetry(); },function(){ verPoll(); }].forEach(function(f){ try{ f(); }catch(_){} }); };
 AUTH.close=function(){ var ov=$("au-ov"); if(ov) ov.classList.remove("show"); if(ovForm) ovForm.stop(); };
 function nudge(on){
   var n=$("au-nudge");
@@ -21030,7 +21070,7 @@ window.QS2={ open:qsOpen };
 </script>
 
 <!-- ⭐ v30.3 — THÔNG BÁO CẬP NHẬT (chép từ Report Hub): dữ liệu updates/notes.js · tự hiện 7 ngày · nút "Có gì mới" trên thanh trên cùng -->
-<script src="updates/notes.js?v=41.5"></script>
+<script src="updates/notes.js?v=42.3"></script>
 <style id="upd-css">
 #upd,#upd-zoom{--t-pri:var(--blue);--t-pri2:var(--blue-d);--t-ink:var(--navy);--t-soft:var(--pale);--t-line:var(--lb2);--t-bg:#F6F8FA;--mmh-blue:var(--blue);--mmh-navy:var(--navy)}
 
@@ -23139,6 +23179,7 @@ function pump(){
 }
 function drop(it, msg){ if(RUN && RUN.it===it) RUN=false; Q=Q.filter(function(x){ return x.id!==it.id; }); if(it.blob) bdel(it.blob); save(); paint(); if(msg) toast(msg,"warn",7000); setTimeout(pump,50); }
 function done(it, r){
+  if(crmNeedLogin(r)) return fail(it, crmLoginMsg());   /* ⭐ v41.7 — hết phiên: giữ nguyên trên máy, đăng nhập xong gửi tiếp */
   /* ⭐ v31.6 — dòng trên sheet đã đổi (task bị xoá / dời): không gửi lại mù quáng — báo đỏ + tải lại dữ liệu */
   if(r && r.ok===false && r.stale){ it.n=(it.n||0)+1; it.err=String(r.error||TX("Dòng đã đổi — tải lại","The row changed — reload")); save(); paint(); try{ loadTerritoryAll(true); }catch(_){} setTimeout(pump,50); return; }
   if(r && r.ok===false){ return fail(it, String(r.error||TX("Lỗi máy chủ","Server error")), !TRANSIENT.test(String(r.error||""))); }
@@ -24800,6 +24841,7 @@ function adopt(list){
   stamp(list);
   S.other=S.other||{}; S.other.keys=list; S.other.at=Date.now();
   try{ if(window.TFT && TFT.merge) TFT.merge(); }catch(_){}
+  try{ if(window.BOX && BOX.put) BOX.put(); }catch(_){}   /* v42.2: việc Back Office giao */
   overlay(); persist();
 }
 function hubCall(b){
@@ -24826,7 +24868,7 @@ function pump(){
   var b=Object.assign({}, op.body);
   if(op.tgt && !op.tgt.oq){ b.no=op.tgt.no; b.expect=op.tgt.name||""; }
   if(op.par && !op.par.oq){ b.parentNo=op.par.no; b.parentName=op.par.name||""; }
-  hubCall(b).then(function(r){ RUN=false; result(op, r); }, function(e){ RUN=false; result(op, { ok:false, error:String((e&&e.message)||e||"") , _net:true }); });
+  (window.BOX && BOX.is(b.no) ? BOX.send(b) : hubCall(b)).then(function(r){ RUN=false; result(op, r); }, function(e){ RUN=false; result(op, { ok:false, error:String((e&&e.message)||e||"") , _net:true }); });
 }
 function result(op, r){
   var msg=String((r&&r.error)||"");
@@ -24850,6 +24892,7 @@ function result(op, r){
       });
     }
     save();
+    try{ if(window.BOX && op.tgt && BOX.is(op.tgt.no)) BOX.saved(op); }catch(_){}
     if(r && Array.isArray(r.keyTasks)){ LAST={ at:Date.now(), keys:r.keyTasks }; adopt(r.keyTasks); }
     else { overlay(); persist(); }
     repaint();
@@ -24857,7 +24900,7 @@ function result(op, r){
   }
   if(r && r.stale){
     Q=Q.filter(function(x){ return x!==op && !(x.tgt && x.tgt.oq===op.id) && !(x.par && x.par.oq===op.id); }); save();
-    toast(T("⚠️ Việc đã thay đổi trên sheet ALL TASK (người khác vừa sửa / xoá) — đã tải lại, kiểm tra rồi sửa lại nếu cần.","⚠️ The task changed on the ALL TASK sheet — reloaded, please check and edit again if needed."),"warn",7000);
+    toast(window.BOX && op.tgt && BOX.is(op.tgt.no) ? "Việc này vừa được đổi ở file Back Office. Đã tải lại, kiểm tra rồi sửa lại nếu cần." : T("⚠️ Việc đã thay đổi trên sheet ALL TASK (người khác vừa sửa / xoá) — đã tải lại, kiểm tra rồi sửa lại nếu cần.","⚠️ The task changed on the ALL TASK sheet — reloaded, please check and edit again if needed."),"warn",7000);
     try{ loadOther(true).then(repaint).catch(function(){}); }catch(_){}
     return sched(60);
   }
@@ -25205,7 +25248,7 @@ window.V317NPP={ list:list, apply:apply };
 window.RPSTAT_CFG={ lang:function(){ return (window.I18N && I18N.on) ? "en" : "vi"; },
   mount:function(b){ var h=document.getElementById("btnHelp"); if(!h || !h.parentNode) return; b.className="hbtn"; b.innerHTML=(typeof V30_ICON==="function"?V30_ICON("chart"):"")+'<span style="margin-left:5px">'+((window.I18N&&I18N.on)?"Report stats":"Thống kê báo cáo")+'</span>'; h.parentNode.insertBefore(b, h); } };
 </script>
-<script src="rpstat/rpstat.js?v=1.3"></script>
+<script src="rpstat/rpstat.js?v=1.4"></script>
 <script id="v345-js">
 /* ⭐ v34.5 (02/11/2026) — "Nhắc tôi": thông báo từ app Sự kiện MKT — rhnotify/rhnotify.js (GIỐNG HỆT MMH-Report). Hộp thông báo chung = Training Hub RH_Notify
    (rhNotifyList / rhNotifySeen). Sales được @nhắc tên / được giao việc ở app Sự kiện ⇒ nút trên thanh trên cùng + số đỏ; bấm ⇒ mở đúng việc ở app Sự kiện. */
@@ -25218,9 +25261,9 @@ window.RHN_CFG={ url:window.TRAINING_HUB_API, key:(typeof TRN_KEY!=="undefined"?
 </script>
 <style id="v345-css">@media(max-width:720px){ #rhn-btn{display:inline-flex!important} #rhn-btn span{display:none} }</style>
 <script src="rhnotify/rhnotify.js?v=1.2"></script>
-<script src="testflow/testflow.js?v=1.0"></script>
+<script src="testflow/testflow.js?v=1.1"></script>
 <script src="tour/tour.js?v=1.1"></script>
-<script src="tour/tours.js?v=41.5"></script>
+<script src="tour/tours.js?v=42.3"></script>
 <script id="v319-i18n">
 /* v31.9 — bổ sung bản dịch EN (nhóm Thái): ô chọn account "N kết quả" */
 (function(){ try{ if(typeof RULES_EN!=="undefined" && RULES_EN.unshift){
@@ -27970,13 +28013,13 @@ function L(vi,en){ return TX(vi,en); }
 function nk(s){ return String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/đ/g,"d").replace(/Đ/g,"D").toLowerCase().replace(/\s+/g," ").trim(); }
 
 /* ═════════ ① số đơn hiệu lực ═════════ */
-var NM={ src:null, len:-1, map:{} };
+var NM={ src:null, len:-1, map:{} }, EMP=[];   /* v42.0: chưa có tab đơn ⇒ dùng 1 mảng trống cố định + theo dõi cả bản tGet, không dựng lại bảng số đơn ở mỗi dòng (hàng trăm nghìn phép so) */
 function k2(o){ return nk(o.name)+"|"+String(o.day||"").slice(0,10)+"|"+nk(o.pic); }
 function noMap(){
-  var src=((S.cache.order||{}).rows)||[];
-  if(NM.src===src && NM.len===src.length) return NM.map;
-  var m={}; src.concat(tGet("order")||[]).forEach(function(r){ var no=String(r.orderNo||"").trim(); if(!no || !r.name) return; var k=k2(r); if(m[k]===undefined) m[k]=no; else if(m[k]!==no) m[k]=null; });
-  NM={ src:src, len:src.length, map:m }; return m;
+  var src=((S.cache.order||{}).rows)||EMP, tg=tGet("order")||EMP;
+  if(NM.src===src && NM.len===src.length && NM.tg===tg && NM.tl===tg.length) return NM.map;
+  var m={}; src.concat(tg).forEach(function(r){ var no=String(r.orderNo||"").trim(); if(!no || !r.name) return; var k=k2(r); if(m[k]===undefined) m[k]=no; else if(m[k]!==no) m[k]=null; });
+  NM={ src:src, len:src.length, tg:tg, tl:tg.length, map:m }; return m;
 }
 window.v336OrdNo=function(o){
   var no=String((o&&o.orderNo)||"").trim(); if(no || !o || o._pend) return no;
@@ -29149,9 +29192,14 @@ button[onclick*="insertResultTpl"]{display:none!important}
      mặc định giữ "Ngày đã chọn"; người dùng bấm "Hôm nay" hoặc chọn ngày khác trong quá khứ. Lưu ⇒ finish = ngày đó + finKeep (backend v10.22). */
   var FIN={ sel:"", mode:"sel" };
   try{ dnNote=function(){}; }catch(_){}
+  /* ⭐ v42.0 (28/12/2026) — khung task đóng chỉ bị ẨN (#drw bỏ lớp "on", ô bên trong còn nguyên): vừa Completed 1 task rồi mở "Thêm task" thì hàm này đọc nhầm khung cũ
+     ⇒ lượt mới bị ghi Finish = ngày của task vừa xong (sớm hơn cả ngày gặp) ⇒ bị tính trễ hạn oan. Nay chỉ đọc form đang HIỆN. */
+  function shown(e){ var h=e&&e.closest("#drw,#ov,#ov2"); return !!e && (!h || h.classList.contains("on")); }
   function cfg(){
-    if($("tk-status") && $("tk-date")) return { st:$("tk-status"), d:$("tk-date"), tk:1 };
-    if($("nt_status") && $("nt_start")) return { st:$("nt_status"), d:$("nt_start"), tk:0 };
+    var tk=$("tk-status") && $("tk-date"), nt=$("nt_status") && $("nt_start");
+    if(tk && nt){ if(shown($("nt_status")) && !shown($("tk-status"))) tk=null; }
+    if(tk) return { st:$("tk-status"), d:$("tk-date"), tk:1 };
+    if(nt) return { st:$("nt_status"), d:$("nt_start"), tk:0 };
     return null;
   }
   function setDate(c,v){
@@ -29223,6 +29271,8 @@ button[onclick*="insertResultTpl"]{display:none!important}
   var _ap=apiPost;
   apiPost=function(body){
     if(body && body.action==="saveWeekly" && body.data && S._v343fin){ body.data.finish=S._v343fin; body.data.finKeep=1; }
+    /* v42.0: ngày kết thúc không bao giờ sớm hơn ngày bắt đầu */
+    if(body && body.action==="saveWeekly" && body.data && body.data.start && body.data.finish && String(body.data.finish).slice(0,10)<String(body.data.start).slice(0,10)) body.data.finish=String(body.data.start).slice(0,10);
     return _ap.apply(this,arguments);
   };
 
@@ -31397,21 +31447,20 @@ if(typeof _toast==="function") window.toast=function(m){
    Lỗi: ô chọn Account (accountCombo / myTerritories) chỉ cho Sales chọn địa bàn có PIC = chính mình. Bệnh viện Đà Nẵng có PIC Viet Ha (dao, chỉ khâu)
    ⇒ Khang không lên được kế hoạch đi địa bàn Manipler ở Đà Nẵng ⇒ gửi báo cáo tuần bị nhắc "chưa có kế hoạch tuần mới".
    PIC_EXTRA[pic] = vùng phụ trách THÊM (theo nhóm + tỉnh, bỏ dấu): account trong vùng đó hiện thêm trong ô chọn, ghi nhãn "Manipler · Đà Nẵng";
-   chọn ⇒ Product group tự chọn Manipler (nếu có trong danh mục). Account vẫn giữ PIC gốc (Viet Ha) trên CUSTOMER CODE; task ghi PIC = người tạo.
+   chọn ⇒ Product group tự chọn Manipler (nếu có trong danh mục). Account vẫn giữ PIC gốc (Viet Ha, từ 04/01/2027 là Thang) trên CUSTOMER CODE; task ghi PIC = người tạo.
    Đổi phân vùng ⇒ sửa bảng này (Tender Map + backend crm-surgical MMH_TenderFU dùng cùng luật). */
 (function(){
 "use strict";
-/* v41.0 (25/12/2026): Thang phụ trách CHUNG địa bàn với Viet Ha (người dùng: "sẽ chia lại sau") ⇒ PIC_SHARE + dòng pic:"Viet Ha" bên dưới.
-   PIC trên CUSTOMER CODE vẫn là Viet Ha; task / case / buổi giới thiệu ghi tên người làm. Chia lại ⇒ sửa 2 chỗ này + mmh-backend WTR.MATE · FU.MATE + Tender Map TERR. */
+/* v41.8: Thang chung địa bàn với Viet Ha tới 03/01/2027 (on: custShared); từ 04/01/2027 mỗi người khách riêng. Task / case / buổi giới thiệu ghi tên người làm. */
 window.PIC_EXTRA = window.PIC_EXTRA || {
-  "Thang": [{ team:"surgical", pic:"Viet Ha", lbl:["Chung địa bàn với Viet Ha","Shared with Viet Ha"] }],
-  "Khang": [{ team:"surgical", prov:["da nang","quang nam"], prod:/manipler/i, lbl:["Manipler · Đà Nẵng","Manipler · Da Nang"] }]
+  "Thang": [{ team:"surgical", pic:"Viet Ha", on:function(){ return custShared(); }, lbl:["Chung địa bàn với Viet Ha","Shared with Viet Ha"] }],
+  "Khang": [{ team:"surgical", prov:["da nang","quang nam"], prod:/manipler/i, lbl:["Manipler · Đà Nẵng (An Tâm)","Manipler · Da Nang (An Tam)"] }]
 };
 function nk(s){ return (typeof noAcc==="function"?noAcc(s):String(s||"")).toLowerCase().replace(/[^a-z0-9]+/g," ").trim(); }
 function L2(a){ try{ return (window.I18N && I18N.on) ? a[1] : a[0]; }catch(_){ return a[0]; } }
 function rules(pic){
   var R=(window.PIC_EXTRA||{})[pic]||[], tk=""; try{ tk=curTeamKey(); }catch(_){}
-  return R.filter(function(r){ return !r.team || r.team===tk; });
+  return R.filter(function(r){ return (!r.team || r.team===tk) && (!r.on || r.on()); });
 }
 /* luật vùng thêm mà account c thuộc (null nếu không) */
 function extraOf(c, pic){
@@ -31498,7 +31547,9 @@ try{
   var _mtg=window.mailTargets;
   if(typeof _mtg==="function") window.mailTargets=mailTargets=function(){
     if(tk()==="thaid") return { to:["Owen san"], cc:[MAIL_HA,MAIL_HR,L("bản sao về email của bạn","a copy to your own e-mail")] };
-    return _mtg.apply(this,arguments);
+    var r=_mtg.apply(this,arguments);
+    if(tk()==="thai") r.cc=(r.cc||[]).concat([L("bản sao về email của bạn","a copy to your own e-mail")]);   /* v41.5 — người gửi luôn nhận 1 bản */
+    return r;
   };
 }catch(_){}
 
@@ -31993,7 +32044,7 @@ try{ if(S.user) buildNav(); }catch(e){}
      nút "Working Map" trên thanh trên cùng (điện thoại: Thêm ▸ Working Map). Phạm vi xem: WM.cfg.SCOPE. API test: window.WM -->
 <link rel="stylesheet" href="wmap/wmap.css?v=2.2">
 <script src="wmap/products.js?v=2.0"></script>
-<script src="wmap/wmap.js?v=2.6"></script>
+<script src="wmap/wmap.js?v=2.8"></script>
 <script id="v372-js">
 /* ⭐ v37.2 (17/11/2026) — Báo cáo công tác (nhóm VN): người báo cáo TỰ GỬI email từ hộp thư của mình (tripmail/tripmail.js GIỐNG HỆT MMH-Report).
    Backend Report Hub (mmh-backend ReportHub_Trip_Mail v13.0): tripReport mailMode=self ⇒ lưu + trả `mail`. Nhóm Thái (TH_Trip.gs) giữ cách cũ. */
@@ -32579,7 +32630,7 @@ var MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"
 var LSM="mmh_mts_mode";
 var CFGS={
   surgical:{ k:"surgical", vi:"Surgical Việt Nam", en:"Surgical Vietnam", tp:"Team Surgical", order:["Viet Ha","Khang","Thang"], opp:"fu", od:false, mt:"Surgical",
-             area:{ "Viet Ha":["Miền Bắc → Đà Nẵng cũ","North → old Da Nang"], "Thang":["Miền Bắc → Đà Nẵng cũ, chung với Viet Ha","North → old Da Nang, shared with Viet Ha"], "Khang":["Quảng Nam cũ → miền Nam · Manipler Đà Nẵng","Old Quang Nam → South · Manipler Da Nang"] } },
+             get area(){ var o={}; ["Viet Ha","Thang","Khang"].forEach(function(p){ o[p]=typeof terrLb_==="function"?[terrLb_(p),terrLb_(p,1)]:["",""]; }); return o; } },
   dental:  { k:"dental", vi:"Dental Việt Nam", en:"Dental Vietnam", tp:"Team Dental", order:["Viet","Vinh","Phuong"], opp:"opp", od:true, mt:"Dental", area:{ "Viet":["Miền Bắc","North"], "Vinh":["Miền Trung","Central"], "Phuong":["Miền Nam","South"] } }
 };
 function T(){ try{ return CFGS[curTeamKey()]||null; }catch(_){ return null; } }
@@ -32652,9 +32703,8 @@ function fy0(){ var m=fyMonths(S.fy)[0]; return m.slice(0,4)+"-"+m.slice(4,6)+"-
 function teamPics(){ var t=T(), P=teamPicNames(t.k); if(!P.length) P=t.order.slice(); return P.slice().sort(function(a,b){ var x=t.order.indexOf(a), y=t.order.indexOf(b); return (x<0?9:x)-(y<0?9:y)||a.localeCompare(b); }); }
 function picOrd(p){ var i=teamPics().indexOf(p); return i<0?99:i; }
 function picMatch(p){ return !MS.pic || mtPicEq(p,MS.pic); }
-function terrOf(prov){ /* Surgical: miền Bắc → Đà Nẵng = Viet Ha, còn lại Khang */
-  var N=["ha noi","bac ninh","bac giang","quang ninh","hai phong","hai duong","hung yen","thai binh","ninh binh","nam dinh","ha nam","cao bang","tuyen quang","ha giang","lao cai","yen bai","thai nguyen","bac kan","lang son","phu tho","vinh phuc","hoa binh","dien bien","lai chau","son la","thanh hoa","nghe an","ha tinh","quang tri","quang binh","hue","thua thien hue","da nang"];
-  var p=noAcc(prov||"").toLowerCase().replace(/^(tinh|thanh pho|tp\.?)\s+/,"").trim(); return N.indexOf(p)>=0?"Viet Ha":"Khang";
+function terrOf(prov,name){ /* Surgical: người phụ trách địa bàn (wmap/terr.js) — dự phòng khi máy chủ chưa trả cột own */
+  try{ return terrWho_({ prov:prov, name:name }).pic||""; }catch(_){ return ""; }
 }
 function roleOf(p){
   var t=T(), r=ROLES[p]||{}, a=(t.area||{})[p], np=[]; try{ np=mtNppsOfPic(p); }catch(_){}
@@ -32827,7 +32877,7 @@ function fuLoad(force){
       Object.keys(H).forEach(function(id){ H[id].sort(function(a,b){ return a.rev-b.rev; }); }); MS.fuH=H;  /* v38.6: lịch sử giai đoạn ⇒ "n bệnh viện chuyển giai đoạn" */
       var st=j.stages||[];
       MS.fu=Object.keys(cur).map(function(id){ var r=cur[id], g=function(n){ var i=ix(n); return i<0?"":r[i]; }, s=+g("stage")||0;
-        return { id:id, at:String(g("at")||"").slice(0,16), by:String(g("pic")||""), own:String(g("own")||"")||terrOf(g("prov")), hosp:String(g("hosp")||""), prov:String(g("prov")||""),
+        return { id:id, at:String(g("at")||"").slice(0,16), by:String(g("pic")||""), own:String(g("own")||"")||terrOf(g("prov"),g("hosp")), hosp:String(g("hosp")||""), prov:String(g("prov")||""),
           pkg:String(g("pkg")||""), tbmt:String(g("tbmt")||""), items:String(g("itemsTxt")||g("ptype")||""), val:nn(g("value")), stage:s, sn:String(g("stageName")||st[s]||""),
           due:d10(g("due")), note:String(g("note")||""), itemsJ:String(g("items")||"") }; }).filter(function(x){ return !/^TEST/i.test(x.by); });
       MS.fuErr="";
@@ -32932,7 +32982,7 @@ function faTiers(){
 /* số gói theo giai đoạn = hàng nút "Theo dõi thầu" của Tender Map (gói Sales theo dõi + kế hoạch FY trong Follow up by Account, kênh công lập) */
 function fuStages(){
   var f0=fy0(), cnt={}, n0=0, tot=0, out=[], g={}, ord=[];
-  (MS.fu||[]).forEach(function(c){ if(!picMatch(c.own||terrOf(c.prov)) || c.stage>=11) return;
+  (MS.fu||[]).forEach(function(c){ if(!picMatch(c.own||terrOf(c.prov,c.hosp)) || c.stage>=11) return;
     var H=(MS.fuH||{})[c.id]||[], open=!isWon(c.stage)&&!isLost(c.stage)&&!isStop(c.stage);
     if(!open && !H.some(function(h){ return d10(h.at)>=f0; })) return; out.push(c.stage); });
   (MS.fa||[]).forEach(function(r){ if(/^S\|/.test(r.id) || String(r.grp).charAt(0)==="①" || /Thay bằng|Gói đã thay/.test(r.inFcT||"") || r.kenh==="Tư nhân") return;
@@ -33008,7 +33058,7 @@ function oppItems(){
     (MS.fu||[]).forEach(function(x){
       if((isWon(x.stage)||isLost(x.stage)||isStop(x.stage)) && x.at.slice(0,10)<f0) return;
       var fr=byCase[x.id]||[], est=fr.filter(function(r){ return r.inFc; }).reduce(function(s,r){ return s+r.valFy; },0);
-      out.push({ id:x.id, pic:x.own||terrOf(x.prov), hosp:x.hosp, prov:x.prov, ch:x.stage>=11?"pri":"pub", stage:x.stage, sn:stName(x.stage,x.sn), pkg:x.pkg||x.tbmt, tbmt:x.tbmt,
+      out.push({ id:x.id, pic:x.own||terrOf(x.prov,x.hosp), hosp:x.hosp, prov:x.prov, ch:x.stage>=11?"pri":"pub", stage:x.stage, sn:stName(x.stage,x.sn), pkg:x.pkg||x.tbmt, tbmt:x.tbmt,
         items:x.items, note:x.note, at:x.at, due:x.due, est:est||0, estSrc:est?"fa":"", val:x.val, by:x.by });
     });
   } else {
@@ -33299,7 +33349,7 @@ function estB(){
 function tdChg(){
   var t=T(), R=wkR(), C={ moved:[], nw:[], upd:[], newPk:0, newRes:0, maniWin:0 };
   if(t.opp==="fu"){
-    (MS.fu||[]).forEach(function(x){ var own=x.own||terrOf(x.prov); if(!picMatch(own)) return; var H=(MS.fuH||{})[x.id]||[];
+    (MS.fu||[]).forEach(function(x){ var own=x.own||terrOf(x.prov,x.hosp); if(!picMatch(own)) return; var H=(MS.fuH||{})[x.id]||[];
       var inW=H.filter(function(h){ return inR(h.at,R.w,R.we); }); if(!inW.length) return;
       var bef=H.filter(function(h){ return d10(h.at)<R.w; }), last=inW[inW.length-1], o={ pic:own, h:x.hosp, to:last.stage, from:bef.length?bef[bef.length-1].stage:0 };
       if(!bef.length) C.nw.push(o); else if(o.from!==o.to) C.moved.push(o); else C.upd.push(o); });
@@ -33541,7 +33591,7 @@ function mixHtml(){
 /* ───────── vẽ khung ───────── */
 function sec(i,s,body){ var h=MS.sec&&MS.sec!==i?' style="display:none"':"";
   return '<section class="mts-sec" id="mts-s'+i+'"'+h+'><h3><span class="no">'+i+'</span>'+E(L(s.vi,s.en))+'<small id="mts-h-'+s.k+'"></small></h3>'+body+'</section>'; }
-/* v41.5 (26/12/2026, người dùng yêu cầu): các phần chỉ là TỔNG HỢP TỰ ĐỘNG để tham khảo; ghi chú + giao việc nằm trong 1 meeting note (hopdk/hopdk.js, khung #v414-mt đầu trang).
+/* v42.3 (29/12/2026, người dùng yêu cầu): các phần chỉ là TỔNG HỢP TỰ ĐỘNG để tham khảo; ghi chú + giao việc nằm trong 1 meeting note (hopdk/hopdk.js, khung #v414-mt đầu trang).
    Ghi chú theo từng phần của các biên bản cũ: chỉ xem, hiện khi có chữ. */
 function noteCol(k){
   var d=draft(), o=[], add=function(lb,v){ v=String(v||"").trim(); if(v) o.push('<div class="mts-box"><label>'+E(lb)+'</label><div class="v414-old">'+E(v)+'</div></div>'); };
@@ -34392,7 +34442,9 @@ if(mo) V30.more=function(){ var r=mo.apply(this,arguments);
    lịch làm việc MMH, tuần này + tuần sau; task = lượt Báo cáo tuần trừ TBD / huỷ, Công việc khác, thuyết trình, công tác) ⇒ còn ngày trống ⇒ KHÔNG gửi,
    hộp "Vui lòng nhập kế hoạch công việc cho các ngày: …" + nút Thêm task từng ngày (calAdd). Máy chủ cũng tự chặn (code DAY_GAPS) khi app cũ gửi.
    Đặt TRƯỚC khối v39.1 (SELFMAIL) ⇒ cửa sổ Google vẫn mở ngay lúc bấm. Máy chủ trả on:false ⇒ gửi như cũ.
-   v41.2 (26/12/2026, Giám đốc yêu cầu): MỌI nhóm (thêm Eyeless, 2 nhóm Thái — tiếng Anh) + việc tuần này chưa cập nhật kết quả / tiến độ (`upd`, máy chủ MMH_ReportReady.gs) cũng chưa gửi được. */
+   v41.2 (26/12/2026, Giám đốc yêu cầu): MỌI nhóm (thêm Eyeless, 2 nhóm Thái — tiếng Anh) + việc tuần này chưa cập nhật kết quả / tiến độ (`upd`, máy chủ MMH_ReportReady.gs) cũng chưa gửi được.
+   v41.5 (27/12/2026, Giám đốc yêu cầu): Tải PDF báo cáo tuần cũng qua bước kiểm này (option download; máy chủ tự chặn cả app cũ).
+   v41.6 (27/12/2026, Giám đốc yêu cầu): Gửi thử cho tôi cũng qua bước kiểm này (option self); chỉ chế độ thử của Admin (__CRM_TEST) gửi thử không kiểm. */
 (function(){
 "use strict";
 var OK={};
@@ -34408,6 +34460,8 @@ function lab(iso){ var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(iso||""); if(!m) return
 function busyQ(){ var n=0; try{ n+=WQ.pending().length; }catch(_){} try{ n+=((window.OQ&&OQ.q())||[]).length; }catch(_){} try{ n+=V411.pending(); }catch(_){} try{ n+=HOPDK.pending(); }catch(_){} return n; }
 /* chờ task vừa thêm lưu xong (≤ 25 giây) để máy chủ thấy đủ */
 function settle(){ return new Promise(function(res){ var t0=Date.now(); (function tick(){ if(!busyQ()||Date.now()-t0>25000) return res(); setTimeout(tick,800); })(); }); }
+/* nhóm VN: gửi thử luôn là báo cáo của chính mình (máy chủ bỏ qua người đang chọn) */
+function whoOf(option){ return option==="self"&&!isTH()?S.user.pic:(S.rpPic||S.user.pic); }
 function check(pic,from,to){ return apiGet("dayGaps",{ pic:pic, from:from, to:to, week:"1" }); }
 function show(r,again,option){
   var grp=function(t,a){ return a&&a.length?'<div class="v408-g">'+t+'</div>'+a.map(function(d){
@@ -34415,19 +34469,19 @@ function show(r,again,option){
   var gap=(r.cur||[]).concat(r.next||[]), U=r.upd||[], say=[];
   if(U.length) say.push('<b>'+(r.nu||U.length)+'</b>'+T(" việc của tuần này chưa cập nhật kết quả, tiến độ."," tasks of this week need an update of result and progress."));
   if(gap.length) say.push(T("Vui lòng nhập kế hoạch công việc cho các ngày: ","Please add a plan for: ")+'<b>'+E(gap.map(lab).join(", "))+'</b>.');
-  var body='<div id="v408-dg"><div class="v408-box"><div class="v408-h">'+T("Chưa thể gửi báo cáo tuần","The weekly report cannot be sent yet")+'</div>'+say.join("<br>")+'</div>'
+  var body='<div id="v408-dg"><div class="v408-box"><div class="v408-h">'+(option==="download"?T("Chưa thể tải PDF báo cáo tuần","The weekly report PDF cannot be downloaded yet"):T("Chưa thể gửi báo cáo tuần","The weekly report cannot be sent yet"))+'</div>'+say.join("<br>")+'</div>'
     +(U.length?'<div class="v408-g">'+T("Việc tuần này cần cập nhật","Tasks of this week to update")+'</div>'+U.map(function(u,i){
         return '<div class="v408-r"><b>'+E(u.name)+'<small>'+E((u.d?lab(u.d)+" · ":"")+(u.key||""))+' · <i>'+T.apply(null,WHY[u.why]||WHY.res)+'</i></small></b><button type="button" data-u="'+i+'">'+T("Cập nhật","Update")+'</button></div>'; }).join(""):"")
     +grp(T("Tuần này","This week"),r.cur)+grp(T("Tuần sau (kế hoạch)","Next week (plan)"),r.next)
     +'<div class="v408-n">'+(gap.length?T("Mỗi ngày làm việc (theo lịch làm việc MMH) cần ít nhất 1 task: đi địa bàn, gọi điện, nhắn tin, công việc khác, thuyết trình hoặc công tác. Dòng account TBD và task đã huỷ không tính. ","Every working day (MMH working calendar) needs at least 1 task: visit, call, message, other task, presentation or business trip. TBD accounts and cancelled tasks do not count. ")
       +(lvOn()?T("Ngày nghỉ thì bấm <b>Nghỉ phép</b> ở ngày đó. ",""):T("Ngày nghỉ thì thêm công việc khác tên <b>Nghỉ phép</b>. ","For a day off, add an other task named <b>Leave</b>. ")):"")
-      +T("Bổ sung xong, gửi lại báo cáo hoặc bấm <b>Kiểm tra lại</b>.","When done, send the report again or click <b>Check again</b>.")+'</div></div>';
+      +(option==="download"?T("Bổ sung xong, bấm <b>Kiểm tra lại</b> để tải PDF.","When done, click <b>Check again</b> to download the PDF."):T("Bổ sung xong, gửi lại báo cáo hoặc bấm <b>Kiểm tra lại</b>.","When done, send the report again or click <b>Check again</b>."))+'</div></div>';
   openModal(T("Báo cáo tuần chưa đủ thông tin","Weekly report is incomplete"),body,'<button class="btn" onclick="closeModal()">'+T("Đóng","Close")+'</button><button class="btn pri" id="v408-re">'+T("Kiểm tra lại","Check again")+'</button>',true);
   var box=document.getElementById("v408-dg");
   if(box) box.querySelectorAll("button[data-d]").forEach(function(b){ b.onclick=function(){ var d=b.getAttribute("data-d"); closeModal(); setTimeout(function(){ try{ (window.calAdd||calAdd)(d); }catch(e){ try{ formWeekly(null); }catch(_){} } },60); }; });
   if(box) box.querySelectorAll("button[data-u]").forEach(function(b){ b.onclick=function(){ upd(U[+b.getAttribute("data-u")],r,again,option); }; });
   /* v41.1 — Nghỉ phép ngay tại ngày trống: lưu xong tự kiểm lại, đủ ngày ⇒ hỏi gửi */
-  var who=(S.rpPic||S.user.pic), from=S.rpFrom, to=S.rpTo;
+  var who=whoOf(option), from=S.rpFrom, to=S.rpTo;
   if(box) box.querySelectorAll("button[data-lv]").forEach(function(b){ b.onclick=function(){ var d=b.getAttribute("data-lv"); closeModal(); setTimeout(function(){ V411.open({ from:d, pic:who, after:function(){ recheck(who,from,to,again,option); } }); },60); }; });
   var re=document.getElementById("v408-re"); if(re) re.onclick=function(){ closeModal(); again(); };
 }
@@ -34458,7 +34512,7 @@ function upd(u,r,again,option){
     if(Date.now()-t0<900||document.querySelector("#ov.on,#ov2.on,#drw.on,#hdk.on")) return;
     clearInterval(t); if(S.tab!=="report") return;
     r.upd=(r.upd||[]).filter(function(x){ return x!==u; }); r.nu=Math.max(0,(r.nu||1)-1);
-    if(bad(r)) show(r,again,option); else recheck(S.rpPic||S.user.pic,S.rpFrom,S.rpTo,again,option);
+    if(bad(r)) show(r,again,option); else recheck(whoOf(option),S.rpFrom,S.rpTo,again,option);
   },400);
 }
 function recheck(who,from,to,again,option){
@@ -34467,17 +34521,17 @@ function recheck(who,from,to,again,option){
     busy(false);
     if(bad(r)) return show(r,again,option);
     var k=curTeamKey()+"|"+who+"|"+from; OK[k]=1; setTimeout(function(){ delete OK[k]; },90000);
-    openModal(T("Đã đủ kế hoạch các ngày làm việc","Ready to send"),'<div id="v408-ok" style="font-size:14px;line-height:1.6">'+T('Việc tuần này đã cập nhật, kế hoạch tuần sau đủ ngày. Có thể gửi báo cáo tuần.','Tasks are updated and every working day has a plan. You can send the weekly report.')+'</div>',
-      '<button class="btn" onclick="closeModal()">'+T("Để sau","Later")+'</button><button class="btn pri" id="v408-go">'+T("Gửi báo cáo tuần","Send weekly report")+'</button>');
+    openModal(T("Đã đủ kế hoạch các ngày làm việc","Ready to send"),'<div id="v408-ok" style="font-size:14px;line-height:1.6">'+(option==="download"?T('Việc tuần này đã cập nhật, kế hoạch tuần sau đủ ngày. Có thể tải PDF báo cáo tuần.','Tasks are updated and every working day has a plan. You can download the weekly report PDF.'):T('Việc tuần này đã cập nhật, kế hoạch tuần sau đủ ngày. Có thể gửi báo cáo tuần.','Tasks are updated and every working day has a plan. You can send the weekly report.'))+'</div>',
+      '<button class="btn" onclick="closeModal()">'+T("Để sau","Later")+'</button><button class="btn pri" id="v408-go">'+(option==="download"?T("Tải PDF","Download PDF"):option==="self"?T("Gửi thử cho tôi","Send me a test"):T("Gửi báo cáo tuần","Send weekly report"))+'</button>');
     var g=document.getElementById("v408-go"); if(g) g.onclick=function(){ closeModal(); window.sendReport(option||"team",true); };
-  }).catch(function(){ busy(false); toast(T("Chưa kiểm tra lại được. Bấm gửi báo cáo lần nữa để thử lại.","Could not check again. Please send the report again to retry."),"warn",6000); });
+  }).catch(function(){ busy(false); toast(T("Chưa kiểm tra lại được. Bấm lại nút vừa rồi để thử lại.","Could not check again. Please click the button again to retry."),"warn",6000); });
 }
 var _send=window.sendReport||sendReport;
 window.sendReport=sendReport=function(option,confirmed){
   var self=this, args=arguments;
-  if(!confirmed || S.rpKind!=="week" || (option!=="team" && option!=="pic")) return _send.apply(self,args);
+  if(!confirmed || S.rpKind!=="week" || !(option==="self"?!window.__CRM_TEST:/^(team|pic|download)$/.test(option))) return _send.apply(self,args);
   var tk=""; try{ tk=curTeamKey(); }catch(_){}
-  var who=(S.rpPic||S.user.pic), key=tk+"|"+who+"|"+S.rpFrom;
+  var who=whoOf(option), key=tk+"|"+who+"|"+S.rpFrom;
   if(OK[key]) return _send.apply(self,args);
   var go=function(){
     busy(true,T("Đang kiểm tra kế hoạch các ngày làm việc…","Checking tasks and working days…"));
@@ -35004,7 +35058,7 @@ window.calSummary=calSummary=function(items){
    ══════════════════════════════════════════════════════════════════════ */
 (function(){
 "use strict";
-var URL_MG="https://script.google.com/macros/s/AKfycbzKQYH154xD3JQSiNQCNJuReFB2VjH3W1_r6zOqnmkV9cP7__mi0ukTn_hDWxX_WHgs/exec";
+var URL_MG="https://script.google.com/macros/s/AKfycbxWT_M07dwPD77zgzouJpJn4R64n6T6l57sVvsU3I2RgtN6JZcMrRR9eoovKE_DuFuN_g/exec"   /* v42.1: Management đã gộp vào Back Office */;
 var A={ d:null, tab:"new", items:[{eq:"",qty:1}], dec:{}, ask:"", busy:false, hl:"", form:null };
 var IC='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18M12 11v3"/></svg>';
 function E(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
@@ -36035,8 +36089,123 @@ window.V411={ open:open, save:save, sum:sum, list:list, load:load, view:view, in
 (function wait(n){ if(on()&&$i("app")&&$i("app").classList.contains("on")){ setTimeout(function(){ load(false); pump(); },3500); return; } if((n||0)<200) setTimeout(function(){ wait((n||0)+1); },1500); })();
 })();
 </script>
+
+<style id="v422-css">
+/* v42.2 (28/12/2026) — việc Back Office giao cho Sales hiện trong Công việc khác */
+.box-t{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:9px;border:1px solid var(--t-line,#CFE2F3);background:var(--t-soft,#F0F7FF);color:var(--t-pri,#3A5CAA);font-size:11px;font-weight:600;white-space:nowrap}
+#main [onclick*="delOther('B"],#main [onclick*="formOtherSub('B"][onclick*=",'')"],#main tr.rh-add-row:has([onclick*="formOtherSub('B"]){display:none!important}
+.box-n{margin:0 0 12px;padding:9px 12px;border-radius:9px;background:var(--t-soft,#F0F7FF);font-size:13px;line-height:1.5;color:#22374A}
+.box-f{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}.box-f label{display:block;font-size:12.5px;font-weight:600;margin:0 0 4px}.box-f input,.box-f textarea{width:100%;box-sizing:border-box}
+</style>
+<script id="v422-js">
+/* ══════════════════════════════════════════════════════════════════════
+   v42.2 (28/12/2026, Giám đốc yêu cầu) — VIỆC BACK OFFICE GIAO CHO SALES HIỆN NGAY TRONG CRM (Dental · Surgical · Eyeless VN)
+   Đọc: backend backoffice ▸ crossTasks {home:'marketing', since} (MMH_CrossTask.gs, cùng nguồn Report Hub v25.0) ⇒ ghép vào S.other.keys (k._bo = 1, số "B168.2")
+   ⇒ Công việc khác, Lịch, Trang Sales, Việc chưa cập nhật, báo cáo tuần có đủ, không phải sửa từng màn hình. Sales chỉ thấy việc của mình, quản lý thấy cả nhóm.
+   Ghi: đi qua hàng đợi OQ (v31.6) như việc của nhóm, nhưng gửi về file Back Office (BOX.send, số thật, kèm tên việc để đúng dòng). KHÔNG chép sang ALL TASK.
+   Chỉ sửa được: trạng thái · tiến độ · kết quả · ngày bắt đầu · hạn sớm hơn. Hạn muộn hơn ⇒ hộp Xin gia hạn (tkfDlReq, người duyệt như Report Hub).
+   Không thêm / xoá / đổi tên việc của Back Office từ CRM. Chế độ TEST: tắt.
+   ══════════════════════════════════════════════════════════════════════ */
+(function(){
+"use strict";
+var URL="https://script.google.com/macros/s/AKfycbxWT_M07dwPD77zgzouJpJn4R64n6T6l57sVvsU3I2RgtN6JZcMrRR9eoovKE_DuFuN_g/exec", LS="mmh_crm_bo1";
+var B={ keys:null, v:"", at:0, ld:null, sv:0 };
+try{ var c=JSON.parse(localStorage.getItem(LS)||"null"); if(c&&c.keys){ B.keys=c.keys; B.v=c.v||""; } }catch(_){}
+function on(){ try{ return !!(ATS_ON()&&S.user&&S.user.pic) && !window.__CRM_SB && !window.__CRM_TEST && !window.__CRM_TF; }catch(_){ return false; } }
+function is(no){ return /^B\d/.test(String(no==null?"":no)); }
+function raw(no){ return String(no).replace(/^B/,""); }
+function d10(x){ return String(x||"").slice(0,10); }
+function mine(p){ if(!String(p||"").trim()) return false; if(picEq(p,S.user.pic)) return true; return isMgrView() && teamPicNames(curTeamKey()).some(function(n){ return picEq(n,p); }); }
+function item(x){ return { no:"B"+x.no, row:0, subTask:x.subTask||x.name||"", name:x.subTask||x.name||"", pic:x.pic||"", status:x.status||"To Do", progress:(+x.progress||0)/100,
+  start:d10(x.start), planned:d10(x.revised||x.planned), revised:d10(x.revised), actual:d10(x.actual), result:x.result||"", _bo:1, _sn:x.subTask||x.name||"" }; }
+function view(){
+  var out=[];
+  (B.keys||[]).forEach(function(k){
+    var own=mine(k.pic), subs=(k.subs||[]).filter(function(x){ return mine(x.pic); });
+    if(!subs.length && !(own && !(k.fxN>0))) return;
+    var o=item(k); o.keyTask=k.keyTask||""; o._sn=o.keyTask; o.subTask=""; o.name=""; o.type=k.type||""; o.fy=""; o.fxN=k.fxN||0; if(k.fxN>0) o.progress=(+k.fxPct||0)/100; if(!own) o.result="";
+    o.subs=subs.map(function(x){ var y=item(x); y.type=o.type; return y; }); out.push(o);
+  });
+  return out;
+}
+function put(){ if(!S.other) return; var L=(S.other.keys||[]).filter(function(k){ return !k._bo; }); S.other.keys=on()?L.concat(view()):L; }
+function merge(){ if(!S.other) return; put(); try{ if(on()&&window.OQ&&OQ.q().length) OQ.overlay(); }catch(_){} try{ kvSet(OTHER_KEY,S.other); }catch(_){} }
+function store(){ try{ localStorage.setItem(LS,JSON.stringify({ keys:B.keys, v:B.v })); }catch(_){} }
+function repaint(){ try{ if($("ov")&&$("ov").classList.contains("on")) return; if(S.tab==="weekly"){ if(S.wkTab==="cal") renderCal(); else if(S.wkTab==="other") renderOther(); } }catch(_){} }
+function fetchBo(force){
+  if(!on()) return Promise.resolve(null);
+  if(B.ld) return B.ld;
+  if(!force && B.keys && Date.now()-B.at<60000) return Promise.resolve(B.keys);
+  var t0=Date.now();
+  B.ld=hubJsonpAt(URL,{ action:"crossTasks", home:"marketing", since:B.keys?B.v:"", pic:S.user.pic, _ts:t0 },45000).then(function(j){
+    B.ld=null; if(!j||j.ok===false) return B.keys;
+    if(B.sv>t0){ setTimeout(function(){ fetchBo(true); },1500); return B.keys; }        /* vừa ghi xong trong lúc đọc ⇒ bản này cũ, đọc lại */
+    B.at=Date.now(); if(j.same||!Array.isArray(j.keyTasks)) return B.keys;
+    B.keys=j.keyTasks; B.v=j.v||""; BOX.g++; store(); if(S.other){ merge(); repaint(); } return B.keys;
+  }).catch(function(){ B.ld=null; return B.keys; });
+  return B.ld;
+}
+function find(no){ var r=raw(no), f=null; (B.keys||[]).forEach(function(k){ if(String(k.no)===r) f=k; (k.subs||[]).forEach(function(x){ if(String(x.no)===r) f=x; }); }); return f; }
+/* gửi 1 lệnh của hàng đợi về file Back Office */
+function send(b){ var q={}; Object.keys(b).forEach(function(k){ if(b[k]!==undefined && k!=="expectPic" && k!=="at") q[k]=b[k]; }); q.no=raw(b.no); q.pic=q.actor=S.user.pic; q._ts=Date.now(); return hubJsonpAt(URL,q,60000); }
+function saved(op){
+  var x=find(op.tgt.no), b=op.body; B.sv=Date.now(); if(x){ ["status","start","planned","revised","result"].forEach(function(f){ if(b[f]!==undefined) x[f]=b[f]; }); if(b.progress!==undefined && b.progress!=="") x.progress=+b.progress||0; }
+  B.v=""; BOX.g++; store(); put(); setTimeout(function(){ fetchBo(true); },6000);
+}
+/* chỉ giữ phần Sales được sửa; trả { body, ask: hạn muộn hơn cần duyệt } */
+function clean(b){
+  var x=find(b.no)||{}, cur=d10(x.revised||x.planned), done=/complet|cancel/i.test(String(b.status||"")), nd="", ask="", o={ no:b.no, action:b.action };
+  if(b.revised && d10(b.revised)!==d10(x.revised)) nd=d10(b.revised); else if(b.planned && d10(b.planned)!==d10(x.planned)) nd=d10(b.planned);
+  ["status","progress","result"].forEach(function(f){ if(b[f]!==undefined) o[f]=b[f]; });
+  if(b.start && d10(b.start)!==d10(x.start)) o.start=d10(b.start);
+  if(nd && !done && nd!==cur){ if(cur && nd>cur) ask=nd; else o[d10(x.revised)?"revised":"planned"]=nd; }
+  return { body:o, ask:ask };
+}
+var _hp=hubPost;
+window.hubPost=hubPost=function(b){
+  if(!b || !(is(b.no)||is(b.parentNo))) return _hp.apply(this,arguments);
+  if(!on() || !/^update(Key|Sub|Progress|Status)$/.test(b.action)) return Promise.reject(new Error("Việc của Back Office: chỉ cập nhật được kết quả, tiến độ, trạng thái. Thêm hoặc xoá thì làm trên Report Hub."));
+  var c=clean(b);
+  if(c.ask) setTimeout(function(){ merge(); repaint(); ask(b.no,c.ask); },500);
+  return Promise.resolve(_hp.call(this,c.body)).then(function(r){ return Object.assign({},r,{ message:"Đã lưu, đang ghi vào file Back Office" }); });
+};
+/* xin gia hạn */
+function ask(no,due){
+  var x=find(no); if(!x) return; var cur=d10(x.revised||x.planned);
+  openModal("Xin gia hạn",'<div class="box-n"><b>'+esc(x.subTask||x.keyTask||"")+'</b><br>Hạn hiện tại '+(cur?fmtVN(cur):"chưa có")+'. Dời hạn muộn hơn cần người phụ trách duyệt, hạn chỉ đổi sau khi được duyệt.</div>'
+    +'<div class="box-f"><div><label>Hạn mới</label><input class="inp" type="date" id="box-due" value="'+esc(due||"")+'"></div><div><label>Lý do</label><textarea class="inp" id="box-why" style="min-height:80px"></textarea></div></div>',
+    '<button class="btn" onclick="closeModal()">Huỷ</button><div style="flex:1"></div><button class="btn pri" id="box-go" onclick="BOX.ask2(\''+esc(no)+'\')">Gửi yêu cầu</button>');
+}
+function ask2(no){
+  var x=find(no), due=$("box-due").value, why=String($("box-why").value||"").trim(), g=$("box-go"); if(!x) return;
+  if(!due || due<=d10(x.revised||x.planned)) return toast("Chọn hạn mới sau hạn hiện tại","warn"); if(why.length<3) return toast("Ghi lý do xin gia hạn","warn");
+  g.disabled=true; g.textContent="Đang gửi…";
+  hubJsonpAt(URL,{ action:"tkfDlReq", no:raw(no), expect:x.subTask||x.keyTask||"", newDue:due, reason:why, pic:S.user.pic, actor:S.user.pic, rid:"bo"+Date.now().toString(36)+Math.random().toString(36).slice(2,7), _ts:Date.now() },60000).then(function(j){
+    if(!j||j.ok===false) throw new Error((j&&j.error)||"Máy chủ chưa trả lời"); closeModal(); toast(j.message||"Đã gửi yêu cầu gia hạn","ok",6000); if(j.applied){ B.v=""; fetchBo(true); }
+  }).catch(function(e){ g.disabled=false; g.textContent="Gửi yêu cầu"; toast("Chưa gửi được: "+(/^__HUB/.test(e.message)?"mạng chậm, bấm gửi lại":e.message),"err",7000); });
+}
+var _ox=calOdExt; window.calOdExt=calOdExt=function(id,iso){ var it=CAL.map[id]; if(it&&it.s&&it.s._bo){ if(!iso) return; closeModal(); return setTimeout(function(){ ask(it.s.no,iso); },60); } return _ox.apply(this,arguments); };
+function note(k,box){ if(!box||box.querySelector(".box-n")) return; var d=document.createElement("div"); d.className="box-n"; d.innerHTML="Việc <b>Back Office</b> giao"+(k&&k.keyTask?", thuộc <b>"+esc(k.keyTask)+"</b>"+(k.pic?" ("+esc(k.pic)+" phụ trách)":""):"")+". Cập nhật ở đây thì Back Office thấy ngay."; box.insertBefore(d,box.firstChild); }
+function lockForm(name,k){ var n=$(name), b=$("mBody"); if(n){ n.readOnly=true; n.title="Tên việc do Back Office đặt"; } note(k,b); [].forEach.call(document.querySelectorAll("#ov .btn.dg"),function(x){ x.style.display="none"; }); }
+var _cq=calQuick; window.calQuick=calQuick=function(it){ var r=_cq.apply(this,arguments); try{ if(it&&it.s&&it.s._bo) lockForm("q16_name",it.k); }catch(_){} return r; };
+var _fs=window.formOtherSub||formOtherSub; window.formOtherSub=formOtherSub=function(kn,no){
+  if(is(kn)&&!no) return toast("Thêm việc cho Back Office thì làm trên Report Hub","warn");
+  var r=_fs.apply(this,arguments); try{ if(is(no)&&$("os_name")){ lockForm("os_name",otherFindKey(kn)); var dp=document.querySelector("#mBody>p"); if(dp) dp.style.display="none"; var x=otherFindSub(no), p=$("os_planned"), c=$("os_pic"); if(p&&x) p.value=d10(x.revised||x.planned); if(c) c.disabled=true; } }catch(_){} return r; };
+var _fk=window.formOtherKey||formOtherKey; window.formOtherKey=formOtherKey=function(no){ var r=_fk.apply(this,arguments); try{ if(is(no)&&$("ok_name")){ lockForm("ok_name",null); ["ok_type","ok_pic"].forEach(function(i){ if($(i)) $(i).disabled=true; }); } }catch(_){} return r; };
+var _do=delOther; window.delOther=delOther=function(no){ if(is(no)) return toast("Việc của Back Office, không xoá từ CRM được","warn"); return _do.apply(this,arguments); };
+var _lo=loadOther; window.loadOther=loadOther=function(force){ var p=_lo.apply(this,arguments); return Promise.resolve(p).then(function(o){ if(on()){ merge(); fetchBo(!!force); } return S.other||o; }, function(e){ fetchBo(!!force); throw e; }); };
+window.BOX={ g:1, is:is, put:put, send:send, saved:saved, lock:function(k){ return !!(k&&k._bo) && (k.fxN>0 || !mine(k.pic)); }, fetch:fetchBo, ask:ask, ask2:ask2, state:B };
+(function w(n){ var a=$("app"); if(on()&&a&&a.classList.contains("on")){ setTimeout(function(){ if(!S.other) loadOther(false).catch(function(){}); else { merge(); fetchBo(true); } },3000); return; } if(n<200) setTimeout(function(){ w(n+1); },1000); })(0);
+document.addEventListener("visibilitychange",function(){ if(!document.hidden && B.at) fetchBo(false); });
+})();
+</script>
+
+<!-- v42.0 (28/12/2026) — TRANG SALES (hom/, người dùng duyệt bản mẫu dữ liệu thật): màn hình chính cho Sales Dental · Surgical VN.
+     Chỉ là màn hình; mọi thao tác nhập liệu, chụp ảnh mở đúng form cũ. Đổi file trong hom/ ⇒ tăng ?v= ở đây (và HV trong hom.js cho css, cảnh 3D, ảnh). -->
+<script src="hom/hom-data.js?v=1.1"></script>
+<script src="hom/hom.js?v=1.1"></script>
 <style id="v414-css">
-/* v41.5 (26/12/2026) — Họp định kỳ + Việc cần follow */
+/* v42.3 (29/12/2026) — Họp định kỳ + Việc cần follow */
 #asgBtn{display:inline-flex;align-items:center;gap:5px}
 #asgBtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #asgBtn .n{min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:#C0392B;color:#fff;font-size:10.5px;line-height:16px;text-align:center}
@@ -36051,7 +36220,7 @@ window.V411={ open:open, save:save, sum:sum, list:list, load:load, view:view, in
 .mts-grid.v414-1{grid-template-columns:minmax(0,1fr)}
 </style>
 <script id="v414-js">
-/* ⭐ v41.5 (26/12/2026, Giám đốc + người dùng yêu cầu) — HỌP ĐỊNH KỲ (hopdk/hopdk.js) + VIỆC CẦN FOLLOW, GIAO VIỆC CHO NHAU (giaoviec/giaoviec.js), GIỐNG HỆT MMH-Report.
+/* ⭐ v42.3 (29/12/2026, Giám đốc + người dùng yêu cầu) — HỌP ĐỊNH KỲ (hopdk/hopdk.js) + VIỆC CẦN FOLLOW, GIAO VIỆC CHO NHAU (giaoviec/giaoviec.js), GIỐNG HỆT MMH-Report.
    · Dental ⇒ họp Dental Sales + công ty · Surgical ⇒ Surgical Sales + công ty · Eyeless ⇒ Marketing + công ty; nhóm Thái không có họp định kỳ (vẫn có Việc cần follow, tiếng Anh).
    · Key task ảo (__hdk, vSrc "meet") ghép vào S.other.keys lúc vẽ ⇒ có ở Công việc khác, Lịch, Báo cáo tuần; không ghi vào ALL TASK. Bấm vào ⇒ HOPDK.open.
    · Trang Họp nhóm: xem khối v382-js (mnHtml / mtsRef). Nút #asgBtn thay khối v40.1 (window.V401 giữ tên cho tour). */

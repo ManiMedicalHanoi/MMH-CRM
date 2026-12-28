@@ -165,8 +165,9 @@ function picsNow(){
 }
 function colorOf(p){ var all=[]; try{ Object.keys(window.ROLES||{}).forEach(function(x){ all.push(x); }); }catch(_){} var i=all.indexOf(p); if(i<0) i=hash(p); return PAL[i%PAL.length]; }
 function picOk(p){ if(!SC.mgr) return picEq(p, SC.me); return ST.pic==="*" || picEq(p, ST.pic); }
-/* v41.0: địa bàn dùng chung (PIC_SHARE ở index.html): người đi cùng thấy khách của người đứng tên */
-function accEq(cp,p){ var s=window.PIC_SHARE||{}; return picEq(cp,p) || (!!s[p] && picEq(cp,s[p])); }
+/* địa bàn dùng chung (PIC_SHARE ở index.html): người đi cùng thấy khách của người đứng tên — tới 03/01/2027; từ 04/01/2027 theo cột PIC (custShared) */
+function accEq(cp,p){ var s=window.PIC_SHARE||{}; if(picEq(cp,p)) return true; if(!s[p] || !picEq(cp,s[p])) return false;
+  var d=DB.surgical, L=d&&d.accs; return typeof custShared!=="function" || custShared(L&&L.length?L:null); }
 function picEq(a,b){ return nk(a)===nk(b) && !!nk(a); }
 
 /* ───────── TẢI DỮ LIỆU ───────── */
@@ -212,7 +213,7 @@ function load(k, force){
     /* vị trí khách: ghim trên Tender Map / cụm GPS ảnh (MMH_VisitMap.gs) */
     rq.push(jp(url, { action:"fuVisits", from:w.from }, 60000).then(function(j){
       if(!j || !j.acc || !j.accCols) return; var C=j.accCols, ix=function(n){ return C.indexOf(n); };
-      j.acc.forEach(function(r){ var ll=gpsOf(r[ix("loc")]) || gpsOf(r[ix("gps")]); nd.loc[nk(r[ix("name")])+"|"+nk(r[ix("province")])]={ ll:ll, std:r[ix("std")]||"", own:r[ix("kind")]==="tn"?"tn":r[ix("kind")]==="cl"?"cl":"" }; });
+      j.acc.forEach(function(r){ var ll=gpsOf(r[ix("loc")]) || gpsOf(r[ix("gps")]); nd.loc[nk(r[ix("name")])+"|"+nk(r[ix("province")])]={ ll:ll, std:r[ix("std")]||"", alt:r[ix("alt")]||[], own:r[ix("kind")]==="tn"?"tn":r[ix("kind")]==="cl"?"cl":"" }; });
     }).catch(function(){}));
     /* cơ hội = Theo dõi thầu sẵn có (MMH_TenderFU.gs) */
     rq.push(jp(url, { action:"fuList" }, 60000).then(function(j){ if(j && j.ok && j.rows) nd.fu=fuFromTender(j.cols||[], j.rows, k); }).catch(function(){}));
@@ -373,13 +374,13 @@ function locate(a){
   var ck=c+"|"+a.team+"|"+key; if(ck in LOCC) return LOCC[ck];
   var r=null, cat=CAT[c];
   if(cat && cat.length){
-    var an=nk(L0&&L0.std?L0.std:a.name), best=null, bs=0;
-    if(an.length>=5) cat.forEach(function(f){
+    var best=null, bs=0;   /* tên chuẩn, tên trên CRM, tên cũ (v41.9): khớp đúng tên nào cũng được, tên chuẩn xét trước */
+    [L0&&L0.std, a.name].concat((L0&&L0.alt)||[]).map(function(x){ return nk(x||""); }).filter(function(x,i,A){ return x.length>=5 && A.indexOf(x)===i; }).forEach(function(an){ cat.forEach(function(f){
       if(f.lat==="" || f.lat==null) return;
       var fp=c==="vn"?(f.p||""):f.p; if(a.pv && fp && fp!==a.pv && nk(f.o||"")!==nk(a.prov)) return;
       var s=0; if(f.nk===an) s=3; else if(f.nk.length>=6 && (an.indexOf(f.nk)>=0 || f.nk.indexOf(an)>=0)) s=2;
       if(s>bs){ bs=s; best=f; }
-    });
+    }); });
     if(best) r={ ll:[+best.lat, +best.lng], src:"cat", fac:best };
   }
   if(!r && a.pv && GEO[c] && GEO[c].by[a.pv]){
@@ -1337,7 +1338,8 @@ function ready(){ try{ var a=$i("app"); return !!(a && a.classList.contains("on"
     var auto=true; try{ auto=!sessionStorage.getItem("mmh_wm_seen") || !!sessionStorage.getItem("mmh_wm_reopen") || !!hashAcc(); }catch(_){}
     /* v38.4: điện thoại không tự mở Working Map khi vào app (tải bản đồ + nhiều nhóm làm app mở rất lâu) — mở bằng Thêm ▸ Working Map; link #wm=… vẫn mở */
     try{ if(auto && isMob() && !hashAcc() && !sessionStorage.getItem("mmh_wm_reopen")) auto=false; }catch(_){}
-    if(auto && !window.__tourOn && !window.__WM_NOAUTO) setTimeout(function(){ if(!ST.open && !window.__tourOn) open(); }, 600);
+    /* v42.0: nhóm dùng màn hình "Trang Sales" (hom/hom.js) thì màn hình đó mở trước, Working Map mở bằng nút như thường */
+    if(auto && !window.__tourOn && !window.__WM_NOAUTO) setTimeout(function(){ var hx=false; try{ hx=!hashAcc() && !!(window.HX && (HX.state().open || HX.wants())); }catch(_){} if(!hx && !ST.open && !window.__tourOn) open(); }, 600);
     return;
   }
   setTimeout(wait, 700);
@@ -1356,6 +1358,8 @@ setInterval(function(){ if(!window.__tourOn) window.__wmTour=false; else if(ST.o
 if(window.TOUR && TOUR.run){ var _run=TOUR.run; TOUR.run=function(id){ window.__wmTour=(id==="wmap"); if(id!=="wmap" && ST.open) close(false); return _run.apply(this, arguments); }; }
 
 setInterval(function(){ if(ST.open && !document.hidden && !document.querySelector("#ov.on")){ loadKpi().then(function(){ paintKpi(); }); } }, 60000);
-window.WM={ open:open, close:close, tutorial:tutorial, state:function(){ return ST; }, data:function(){ return DB; }, scope:function(){ return scope(); }, model:function(){ return CUR; },
+/* v42.0: Trang Sales mở đúng form cơ hội này cho 1 bệnh viện (không cần mở bản đồ) */
+function oppForm(a, id){ SC=scope(); DB[a.team]=DB[a.team]||{ accs:{}, fu:[] }; a.fu=a.fu||[]; return fu2Form(a, id||"", {}); }
+window.WM={ oppForm:oppForm, open:open, close:close, tutorial:tutorial, state:function(){ return ST; }, data:function(){ return DB; }, scope:function(){ return scope(); }, model:function(){ return CUR; },
   pick:pick, search:search, provOf:provOf, ver:VER, cfg:CFG };
 })();

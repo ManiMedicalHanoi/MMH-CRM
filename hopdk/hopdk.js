@@ -36,7 +36,7 @@ function keyName(t,ym,n){ var m=ym.slice(4)+"/"+ym.slice(0,4); return t==="MMH"?
 function subName(x){ return "Meeting note "+(x.team==="MMH"?"MMH Monthly Meeting":NAME[x.team]+" Meeting "+x.n)+" – "+dm(x.date)+(x.from?" ("+x.from+(x.to?"–"+x.to:"")+")":""); }
 function noOf(slot){ return "H"+slot.replace(/\|/g,"-"); }                                   /* số tạm của Key task / sub-task ảo */
 function slotOf(no){ var m=/^H(MKT|DENTAL|SURG|BO|MMH)-(20\d{4})-([012])(?:\.\d+)?$/.exec(String(no||"")); return m?m[1]+"|"+m[2]+"|"+m[3]:""; }
-function shortNo(no){ var m=/^H(MKT|DENTAL|SURG|BO|MMH)-(20\d{4})-([012])(\.\d+)?$/.exec(String(no||"")); return m?(m[1]==="MMH"?"MM":"M"+m[3])+(m[4]||""):no; }
+function shortNo(no){ var m=/^H(MKT|DENTAL|SURG|BO|MMH)-(20\d{4})-([012])(\.\d+)?$/.exec(String(no||"")); return m?(m[1]==="MMH"?"HM":"H"+m[3])+(m[4]||""):no; }
 
 /* ── dữ liệu ── */
 function items(){

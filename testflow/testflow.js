@@ -18,7 +18,7 @@
 "use strict";
 var C=window.TESTFLOW_CFG||{}, LOGK="mmh_testflow_log", FILEK="mmh_testflow_files", MAXLOG=150;
 var BK={ /* tiền tố deployment ⇒ backend (kho mmh-backend · backends.json) */
-  "AKfycbzn-5chM":["marketing","Report Hub – Marketing"], "AKfycbzKQYH15":["management","Report Hub – Management"],
+  "AKfycbzn-5chM":["marketing","Report Hub – Marketing"],
   "AKfycbxWT_M07":["backoffice","Report Hub – Back Office"], "AKfycbwsX4cQE":["training","Training Hub"],
   "AKfycbzAsSxx8":["trip","Business Trip"], "AKfycbx-eZ0sO":["mkt-online","MKT Online"], "AKfycbwvH5YqD":["mkt-offline","MKT Offline"],
   "AKfycbx58htPc":["kpi","MMH KPI FY68"], "AKfycbyzmhECZ":["crm-dental","CRM Dental"], "AKfycbxxckrqw":["crm-surgical","CRM Surgical"],
