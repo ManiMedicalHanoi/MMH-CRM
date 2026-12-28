@@ -7,6 +7,20 @@
 function E(u){ u.en={ title:u.title, items:u.items.map(function(i){ return { title:i.title, text:i.text }; }) }; return u; }
 window.MMH_UPDATES = [
   E({
+    id:"2026-12-29-v42.4", version:"v42.4", date:"2026-12-29",
+    title:"Sales home: quick report, full Add menu, winning brands",
+    summary:"Send the weekly report from the calendar, add contacts and customer training from the + button, and see which brand is winning each product.",
+    items:[
+      { type:"new", icon:"✓", title:"Weekly report button on the calendar", text:"Tap <b>Báo cáo</b> next to <b>Ngày / Tuần</b>. The report opens on the week you are viewing." },
+      { type:"new", icon:"✓", title:"Contacts and customer training in the + button", text:"The <b>+</b> button now has three groups: field visits, customers and other work. <b>Người liên hệ</b> and, for Dental, <b>Đào tạo khách</b> are new there. All of them open the forms you already use." },
+      { type:"imp", icon:"✓", title:"Stay on the customer after saving", text:"After you save a new customer or a contact, the customer opens right away with the new information. Tap a contact to edit it." },
+      { type:"new", icon:"✓", title:"Winning brands on every card", text:"Next to each product you see the logo or short name of the brand that won. <b>Đã hết</b> means the contract has ended and no newer result is available." },
+      { type:"new", icon:"✓", title:"Share of each brand", text:"Tap the brands to open the hospital's tender details with the share of each brand by quantity." },
+      { type:"fix", icon:"✓", title:"MMH CRM and MMH Report are two separate apps again", text:"Chrome treated the two installed apps as one, so the MMH CRM icon could open Report Hub. If yours still does: open that window, choose <b>⋮</b> then <b>Uninstall</b> (leave the box that clears browsing data unticked), open the CRM link in Chrome and click <b>Cài app</b>." },
+      { type:"fix", icon:"✓", title:"Installed app: normal text and photo sizes", text:"In the installed app, bold text could break onto its own line and some photos were shrunk. The installed app now looks the same as the browser." }
+    ]
+  }),
+  E({
     id:"2026-12-29-v42.3", version:"v42.3", date:"2026-12-29",
     title:"Regular meetings are ready to use, and anyone can assign a task to anyone",
     summary:"Vietnam teams: Meeting 1, Meeting 2 and the MMH Monthly Meeting are created for you every month. One note-taker writes the meeting note and every member sees it. <b>Do not create a key task or sub-task for these meetings.</b> All teams, including Thailand: use the Follow list to assign and follow tasks.",
