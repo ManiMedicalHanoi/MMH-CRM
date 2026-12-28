@@ -165,8 +165,9 @@ function picsNow(){
 }
 function colorOf(p){ var all=[]; try{ Object.keys(window.ROLES||{}).forEach(function(x){ all.push(x); }); }catch(_){} var i=all.indexOf(p); if(i<0) i=hash(p); return PAL[i%PAL.length]; }
 function picOk(p){ if(!SC.mgr) return picEq(p, SC.me); return ST.pic==="*" || picEq(p, ST.pic); }
-/* v41.0: địa bàn dùng chung (PIC_SHARE ở index.html): người đi cùng thấy khách của người đứng tên */
-function accEq(cp,p){ var s=window.PIC_SHARE||{}; return picEq(cp,p) || (!!s[p] && picEq(cp,s[p])); }
+/* địa bàn dùng chung (PIC_SHARE ở index.html): người đi cùng thấy khách của người đứng tên — tới 03/01/2027; từ 04/01/2027 theo cột PIC (custShared) */
+function accEq(cp,p){ var s=window.PIC_SHARE||{}; if(picEq(cp,p)) return true; if(!s[p] || !picEq(cp,s[p])) return false;
+  var d=DB.surgical, L=d&&d.accs; return typeof custShared!=="function" || custShared(L&&L.length?L:null); }
 function picEq(a,b){ return nk(a)===nk(b) && !!nk(a); }
 
 /* ───────── TẢI DỮ LIỆU ───────── */
