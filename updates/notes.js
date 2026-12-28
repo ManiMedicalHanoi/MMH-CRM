@@ -7,6 +7,14 @@
 function E(u){ u.en={ title:u.title, items:u.items.map(function(i){ return { title:i.title, text:i.text }; }) }; return u; }
 window.MMH_UPDATES = [
   E({
+    id:"2026-12-28-v41.9", version:"v41.9", date:"2026-12-28",
+    title:"Surgical Vietnam: 27 customers have updated names",
+    summary:"27 northern hospitals now use their current names. Visit history, contacts and the person in charge are unchanged.",
+    items:[
+      { type:"imp", icon:"✓", title:"Current hospital names", text:"For example, the former Bac Giang Provincial General Hospital is now <b>Bệnh viện Đa khoa Bắc Ninh số 1 (ĐK tỉnh Bắc Giang cũ)</b>. Past visits, presentations and contacts follow the new name automatically." }
+    ]
+  }),
+  E({
     id:"2026-12-28-v41.8", version:"v41.8", date:"2026-12-28",
     title:"Surgical Vietnam: Viet Ha and Thang have their own territories from 4 January 2027",
     summary:"Each customer in the North has one person in charge from 4 January 2027. Visit history stays under the person who made the visit.",
