@@ -19,7 +19,19 @@ function V(vi,en){ return { vi:vi, en:en }; }
 function wmo(){ window.__wmTour=true; try{ if(window.WM && !WM.state().open) WM.open(); }catch(_){} }   /* v36.4 — Working Map */
 function thd(){ try{ return curTeamKey()==="thaid"; }catch(_){ return false; } }   /* Thailand Dental (v35.9: account tracking, event ROI) */
 function roi(){ try{ return thd() && (EVS.rows||[]).some(function(x){ return x.roi && x.row; }); }catch(_){ return false; } }
+function hx(sel){ return function(){ try{ return window.HX && HX.el(sel); }catch(_){ return null; } }; }   /* v42.0: phần tử của Trang Sales (hom/, nằm trong lớp riêng) */
+function hxa(a,k){ return function(){ try{ if(!HX.state().open) HX.open(); HX.act("close"); HX.act(a,k); }catch(_){} }; }
 TOUR.add([
+ { id:"sales", v:1, d:"2026-12-28", g:V("Bắt đầu","Getting started"), ic:"start", when:function(){ try{ return !!window.HX && /^(dental|surgical)$/.test(curTeamKey()); }catch(_){ return false; } },
+   t:V("Trang Sales: màn hình chính mới","Sales home: the new main screen"), x:V("Lịch gặp khách, ảnh khách, khách hàng ưu tiên theo thầu, KPI từng tháng trên một màn hình.","Visits, customer photos, tender priorities and monthly KPIs on one screen."),
+   steps:[
+    { el:hx("#main"), do:hxa("tab","today"), wait:900, t:V("Hôm nay","Today"), x:V("Khách trong ngày kèm ảnh, kế hoạch, lần gặp gần nhất, sản phẩm đang dùng. Bấm <b>Chụp ảnh</b> hoặc <b>Hoàn thành</b> là mở đúng form cũ, quy tắc chụp ảnh và các ô bắt buộc không đổi.","Customers of the day with photo, plan, last visit and products in use. <b>Photo</b> and <b>Complete</b> open the same forms with the same rules.") },
+    { el:hx(".seg"), do:hxa("tab","today"), wait:600, t:V("Ngày hoặc Tuần","Day or Week"), x:V("Bấm <b>Tuần</b> để xem cả tuần, ngày nào chưa có lịch, và <b>Đổi ngày</b> từng khách.","Tap <b>Week</b> to see the whole week, days without a plan, and <b>change the date</b> of a visit.") },
+    { el:hx(".n-key"), do:hxa("tab","key"), wait:900, t:V("Ưu tiên","Priorities"), x:V("Bệnh viện có hợp đồng thầu sắp hết hoặc đang mời thầu trong khu vực của bạn, dung lượng từng nhóm sản phẩm và phần MANI đang có. Bấm <b>Lên lịch</b> để đưa vào kế hoạch.","Hospitals in your area whose tender contracts end soon or are open for bidding, market size by product and MANI's share. Tap <b>Plan</b> to schedule a visit.") },
+    { el:hx(".kmr"), do:hxa("tab","res"), wait:900, t:V("KPI từng tháng","KPI by month"), x:V("Chọn tháng hoặc <b>Cả năm</b>. Doanh số NPP tách theo từng nhà phân phối, lũy kế so với chỉ tiêu cả năm.","Pick a month or the <b>full year</b>. Distributor sales are split by distributor, year to date against the yearly target.") },
+    { el:hx(".plus"), do:hxa("tab","today"), wait:600, t:V("Thêm việc","Add"), x:V("Gặp khách, chụp check-in, đơn hàng, khách mới, gọi điện, công tác, nghỉ phép.","Visit, check-in photo, order, new customer, call, business trip, leave.") },
+    { el:hx(".n-more"), do:hxa("tab","more"), wait:600, t:V("Mọi chức năng cũ","All other functions"), x:V("Mục <b>Thêm</b> mở mọi màn hình trước đây. Muốn dùng lại giao diện cũ: bấm <b>Giao diện cũ</b>; quay lại bằng nút <b>Trang Sales</b>.","<b>More</b> opens every previous screen. To go back to the old layout tap <b>Giao diện cũ</b>; return with the <b>Trang Sales</b> button.") }
+   ] },
  { id:"chuacapnhat", v:2, d:"2026-12-17", g:V("Lịch & công việc","Calendar & tasks"), ic:"task", when:function(){ try{ return !!(window.V402 && V402.ok()); }catch(_){ return false; } },
    t:V("Việc chưa cập nhật","Tasks not updated"), x:V("Việc trên CRM đã qua ngày mà chưa Completed: xem, cập nhật kết quả hoặc dời ngày.","CRM tasks past their date that are not Completed: review, add the result or move the date."),
    steps:[

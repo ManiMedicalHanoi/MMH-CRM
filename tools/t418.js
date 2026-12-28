@@ -8,7 +8,7 @@ const KH=doi=>[["A1","Bệnh viện Thử Thanh Hóa","Thanh Hóa","Viet Ha"],["
 async function mo(b,pic,ngay,doi){
   const ctx=await b.newContext({viewport:{width:1440,height:900},serviceWorkers:"block"}), p=await ctx.newPage(), errs=[]; p.on("pageerror",e=>errs.push(e.message));
   await p.clock.setFixedTime(new Date(ngay+"T09:00:00+07:00"));
-  await p.addInitScript(([pic,t])=>{ localStorage.setItem("mmh_tk",JSON.stringify({tk:"a.b.c.d",exp:t+864e7,user:{pic,email:"x@manimedicalhanoi.com",level:"pic"}})); localStorage.setItem("mmh_dental_pic",pic);
+  await p.addInitScript(([pic,t])=>{ window.__HX_OFF=true; /* v42.0: bài này thử màn hình cũ, không tự mở Trang Sales */ localStorage.setItem("mmh_tk",JSON.stringify({tk:"a.b.c.d",exp:t+864e7,user:{pic,email:"x@manimedicalhanoi.com",level:"pic"}})); localStorage.setItem("mmh_dental_pic",pic);
     localStorage.setItem("mmh_team","surgical"); sessionStorage.setItem("mmh_wm_seen","1"); },[pic,+new Date(ngay)]);
   await p.route(/fonts|cdnjs|drive\.google|googleusercontent|accounts\.google|gstatic/,r=>r.fulfill({body:""}));
   await p.route(/script\.google\.com/, async r=>{ const u=new URL(r.request().url()), q=Object.fromEntries(u.searchParams); let B={}; try{ B=JSON.parse(r.request().postData()||"{}"); }catch(_){}

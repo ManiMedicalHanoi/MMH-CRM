@@ -9,7 +9,7 @@ const LEAD=PIC==="Viet";
   await ctx.addInitScript(()=>{ const T=new Date("2026-12-11T09:00:00+07:00").getTime(), D=Date; window.Date=class extends D{ constructor(...a){ super(...(a.length?a:[T+(D.now()-window.__t0)])); } static now(){ return T+(D.now()-window.__t0); } }; window.__t0=D.now(); });
   const p=await ctx.newPage();
   const errs=[]; p.on("pageerror",e=>errs.push(e.message));
-  await p.addInitScript(([pic,lead])=>{ localStorage.setItem("mmh_tk",JSON.stringify({tk:"xxxxxxxxxxxx.sig",exp:Date.now()+864e5,user:{pic:pic,email:"x@manimedicalhanoi.com",local:"x",level:lead?"lead":"pic",admin:false}}));
+  await p.addInitScript(([pic,lead])=>{ window.__HX_OFF=true; /* v42.0: bài này thử màn hình cũ, không tự mở Trang Sales */ localStorage.setItem("mmh_tk",JSON.stringify({tk:"xxxxxxxxxxxx.sig",exp:Date.now()+864e5,user:{pic:pic,email:"x@manimedicalhanoi.com",local:"x",level:lead?"lead":"pic",admin:false}}));
     localStorage.setItem("mmh_auth_later","2026-12-11"); localStorage.setItem("mmh_team","dental"); sessionStorage.setItem("mmh_wm_seen","1"); }, [PIC,LEAD]);
   await p.route(/fonts|cdnjs|drive\.google|googleusercontent/,r=>r.fulfill({body:""}));
   const row=(no,pic,acc,ta,st,s,f)=>({_row:100+no,no:no,pic:pic,account:acc,typeAction:ta,status:st,start:s,finish:f||s,product:"Composite",province:"Ha Noi"});

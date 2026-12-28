@@ -1338,7 +1338,8 @@ function ready(){ try{ var a=$i("app"); return !!(a && a.classList.contains("on"
     var auto=true; try{ auto=!sessionStorage.getItem("mmh_wm_seen") || !!sessionStorage.getItem("mmh_wm_reopen") || !!hashAcc(); }catch(_){}
     /* v38.4: điện thoại không tự mở Working Map khi vào app (tải bản đồ + nhiều nhóm làm app mở rất lâu) — mở bằng Thêm ▸ Working Map; link #wm=… vẫn mở */
     try{ if(auto && isMob() && !hashAcc() && !sessionStorage.getItem("mmh_wm_reopen")) auto=false; }catch(_){}
-    if(auto && !window.__tourOn && !window.__WM_NOAUTO) setTimeout(function(){ if(!ST.open && !window.__tourOn) open(); }, 600);
+    /* v42.0: nhóm dùng màn hình "Trang Sales" (hom/hom.js) thì màn hình đó mở trước, Working Map mở bằng nút như thường */
+    if(auto && !window.__tourOn && !window.__WM_NOAUTO) setTimeout(function(){ var hx=false; try{ hx=!hashAcc() && !!(window.HX && (HX.state().open || HX.wants())); }catch(_){} if(!hx && !ST.open && !window.__tourOn) open(); }, 600);
     return;
   }
   setTimeout(wait, 700);
@@ -1357,6 +1358,8 @@ setInterval(function(){ if(!window.__tourOn) window.__wmTour=false; else if(ST.o
 if(window.TOUR && TOUR.run){ var _run=TOUR.run; TOUR.run=function(id){ window.__wmTour=(id==="wmap"); if(id!=="wmap" && ST.open) close(false); return _run.apply(this, arguments); }; }
 
 setInterval(function(){ if(ST.open && !document.hidden && !document.querySelector("#ov.on")){ loadKpi().then(function(){ paintKpi(); }); } }, 60000);
-window.WM={ open:open, close:close, tutorial:tutorial, state:function(){ return ST; }, data:function(){ return DB; }, scope:function(){ return scope(); }, model:function(){ return CUR; },
+/* v42.0: Trang Sales mở đúng form cơ hội này cho 1 bệnh viện (không cần mở bản đồ) */
+function oppForm(a, id){ SC=scope(); DB[a.team]=DB[a.team]||{ accs:{}, fu:[] }; a.fu=a.fu||[]; return fu2Form(a, id||"", {}); }
+window.WM={ oppForm:oppForm, open:open, close:close, tutorial:tutorial, state:function(){ return ST; }, data:function(){ return DB; }, scope:function(){ return scope(); }, model:function(){ return CUR; },
   pick:pick, search:search, provOf:provOf, ver:VER, cfg:CFG };
 })();
