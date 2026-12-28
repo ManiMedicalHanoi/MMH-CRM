@@ -4055,7 +4055,7 @@ function buildNav(){
     if(t.grp!==lastGrp){ h+='<div class="grp">'+t.grp+'</div>'; lastGrp=t.grp; }
     h+='<button class="nvi" data-t="'+t.id+'" onclick="go(\''+t.id+'\')"><span class="ic">'+t.ic+'</span><span class="lb">'+t.lb+'</span></button>';
   });
-  h+='<div style="flex:1"></div><div style="padding:10px;font-size:10.5px;color:var(--mute);line-height:1.5">MMH CRM v42.0<br>'+
+  h+='<div style="flex:1"></div><div style="padding:10px;font-size:10.5px;color:var(--mute);line-height:1.5">MMH CRM v42.1<br>'+
      (isMgmt()?'<a href="'+DRIVE_FOLDER+'" target="_blank">📁 Folder ảnh Drive</a>':"")+'</div>';
   $("side").innerHTML=h;
   /* ⭐ v4.5 — thanh dưới trượt ngang, đủ mọi mục, bỏ nút "Thêm" */
@@ -25245,7 +25245,7 @@ window.V317NPP={ list:list, apply:apply };
 window.RPSTAT_CFG={ lang:function(){ return (window.I18N && I18N.on) ? "en" : "vi"; },
   mount:function(b){ var h=document.getElementById("btnHelp"); if(!h || !h.parentNode) return; b.className="hbtn"; b.innerHTML=(typeof V30_ICON==="function"?V30_ICON("chart"):"")+'<span style="margin-left:5px">'+((window.I18N&&I18N.on)?"Report stats":"Thống kê báo cáo")+'</span>'; h.parentNode.insertBefore(b, h); } };
 </script>
-<script src="rpstat/rpstat.js?v=1.3"></script>
+<script src="rpstat/rpstat.js?v=1.4"></script>
 <script id="v345-js">
 /* ⭐ v34.5 (02/11/2026) — "Nhắc tôi": thông báo từ app Sự kiện MKT — rhnotify/rhnotify.js (GIỐNG HỆT MMH-Report). Hộp thông báo chung = Training Hub RH_Notify
    (rhNotifyList / rhNotifySeen). Sales được @nhắc tên / được giao việc ở app Sự kiện ⇒ nút trên thanh trên cùng + số đỏ; bấm ⇒ mở đúng việc ở app Sự kiện. */
@@ -25258,7 +25258,7 @@ window.RHN_CFG={ url:window.TRAINING_HUB_API, key:(typeof TRN_KEY!=="undefined"?
 </script>
 <style id="v345-css">@media(max-width:720px){ #rhn-btn{display:inline-flex!important} #rhn-btn span{display:none} }</style>
 <script src="rhnotify/rhnotify.js?v=1.2"></script>
-<script src="testflow/testflow.js?v=1.0"></script>
+<script src="testflow/testflow.js?v=1.1"></script>
 <script src="tour/tour.js?v=1.1"></script>
 <script src="tour/tours.js?v=42.0"></script>
 <script id="v319-i18n">
@@ -35039,7 +35039,7 @@ window.calSummary=calSummary=function(items){
    ══════════════════════════════════════════════════════════════════════ */
 (function(){
 "use strict";
-var URL_MG="https://script.google.com/macros/s/AKfycbzKQYH154xD3JQSiNQCNJuReFB2VjH3W1_r6zOqnmkV9cP7__mi0ukTn_hDWxX_WHgs/exec";
+var URL_MG="https://script.google.com/macros/s/AKfycbxWT_M07dwPD77zgzouJpJn4R64n6T6l57sVvsU3I2RgtN6JZcMrRR9eoovKE_DuFuN_g/exec"   /* v42.1: Management đã gộp vào Back Office */;
 var A={ d:null, tab:"new", items:[{eq:"",qty:1}], dec:{}, ask:"", busy:false, hl:"", form:null };
 var IC='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18M12 11v3"/></svg>';
 function E(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
