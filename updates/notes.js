@@ -7,6 +7,18 @@
 function E(u){ u.en={ title:u.title, items:u.items.map(function(i){ return { title:i.title, text:i.text }; }) }; return u; }
 window.MMH_UPDATES = [
   E({
+    id:"2026-12-28-v42.1", version:"v42.1", date:"2026-12-28",
+    title:"Sales home: quick report, full Add menu, winning brands",
+    summary:"Send the weekly report from the calendar, add contacts and customer training from the + button, and see which brand is winning each product.",
+    items:[
+      { type:"new", icon:"✓", title:"Weekly report button on the calendar", text:"Tap <b>Báo cáo</b> next to <b>Ngày / Tuần</b>. The report opens on the week you are viewing." },
+      { type:"new", icon:"✓", title:"Contacts and customer training in the + button", text:"The <b>+</b> button now has three groups: field visits, customers and other work. <b>Người liên hệ</b> and, for Dental, <b>Đào tạo khách</b> are new there. All of them open the forms you already use." },
+      { type:"imp", icon:"✓", title:"Stay on the customer after saving", text:"After you save a new customer or a contact, the customer opens right away with the new information. Tap a contact to edit it." },
+      { type:"new", icon:"✓", title:"Winning brands on every card", text:"Next to each product you see the logo or short name of the brand that won. <b>Đã hết</b> means the contract has ended and no newer result is available." },
+      { type:"new", icon:"✓", title:"Share of each brand", text:"Tap the brands to open the hospital's tender details with the share of each brand by quantity." }
+    ]
+  }),
+  E({
     id:"2026-12-28-v42.0", version:"v42.0", date:"2026-12-28",
     title:"Dental and Surgical Vietnam: new Sales home",
     summary:"Visits, customer photos, tender priorities and monthly KPIs are on one screen. Data entry forms and photo rules stay the same.",
