@@ -213,7 +213,7 @@ function load(k, force){
     /* vị trí khách: ghim trên Tender Map / cụm GPS ảnh (MMH_VisitMap.gs) */
     rq.push(jp(url, { action:"fuVisits", from:w.from }, 60000).then(function(j){
       if(!j || !j.acc || !j.accCols) return; var C=j.accCols, ix=function(n){ return C.indexOf(n); };
-      j.acc.forEach(function(r){ var ll=gpsOf(r[ix("loc")]) || gpsOf(r[ix("gps")]); nd.loc[nk(r[ix("name")])+"|"+nk(r[ix("province")])]={ ll:ll, std:r[ix("std")]||"", own:r[ix("kind")]==="tn"?"tn":r[ix("kind")]==="cl"?"cl":"" }; });
+      j.acc.forEach(function(r){ var ll=gpsOf(r[ix("loc")]) || gpsOf(r[ix("gps")]); nd.loc[nk(r[ix("name")])+"|"+nk(r[ix("province")])]={ ll:ll, std:r[ix("std")]||"", alt:r[ix("alt")]||[], own:r[ix("kind")]==="tn"?"tn":r[ix("kind")]==="cl"?"cl":"" }; });
     }).catch(function(){}));
     /* cơ hội = Theo dõi thầu sẵn có (MMH_TenderFU.gs) */
     rq.push(jp(url, { action:"fuList" }, 60000).then(function(j){ if(j && j.ok && j.rows) nd.fu=fuFromTender(j.cols||[], j.rows, k); }).catch(function(){}));
@@ -374,13 +374,13 @@ function locate(a){
   var ck=c+"|"+a.team+"|"+key; if(ck in LOCC) return LOCC[ck];
   var r=null, cat=CAT[c];
   if(cat && cat.length){
-    var an=nk(L0&&L0.std?L0.std:a.name), best=null, bs=0;
-    if(an.length>=5) cat.forEach(function(f){
+    var best=null, bs=0;   /* tên chuẩn, tên trên CRM, tên cũ (v41.9): khớp đúng tên nào cũng được, tên chuẩn xét trước */
+    [L0&&L0.std, a.name].concat((L0&&L0.alt)||[]).map(function(x){ return nk(x||""); }).filter(function(x,i,A){ return x.length>=5 && A.indexOf(x)===i; }).forEach(function(an){ cat.forEach(function(f){
       if(f.lat==="" || f.lat==null) return;
       var fp=c==="vn"?(f.p||""):f.p; if(a.pv && fp && fp!==a.pv && nk(f.o||"")!==nk(a.prov)) return;
       var s=0; if(f.nk===an) s=3; else if(f.nk.length>=6 && (an.indexOf(f.nk)>=0 || f.nk.indexOf(an)>=0)) s=2;
       if(s>bs){ bs=s; best=f; }
-    });
+    }); });
     if(best) r={ ll:[+best.lat, +best.lng], src:"cat", fac:best };
   }
   if(!r && a.pv && GEO[c] && GEO[c].by[a.pv]){
