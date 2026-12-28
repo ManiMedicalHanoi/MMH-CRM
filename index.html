@@ -4055,7 +4055,7 @@ function buildNav(){
     if(t.grp!==lastGrp){ h+='<div class="grp">'+t.grp+'</div>'; lastGrp=t.grp; }
     h+='<button class="nvi" data-t="'+t.id+'" onclick="go(\''+t.id+'\')"><span class="ic">'+t.ic+'</span><span class="lb">'+t.lb+'</span></button>';
   });
-  h+='<div style="flex:1"></div><div style="padding:10px;font-size:10.5px;color:var(--mute);line-height:1.5">MMH CRM v41.9<br>'+
+  h+='<div style="flex:1"></div><div style="padding:10px;font-size:10.5px;color:var(--mute);line-height:1.5">MMH CRM v42.0<br>'+
      (isMgmt()?'<a href="'+DRIVE_FOLDER+'" target="_blank">📁 Folder ảnh Drive</a>':"")+'</div>';
   $("side").innerHTML=h;
   /* ⭐ v4.5 — thanh dưới trượt ngang, đủ mọi mục, bỏ nút "Thêm" */
@@ -21069,7 +21069,7 @@ window.QS2={ open:qsOpen };
 </script>
 
 <!-- ⭐ v30.3 — THÔNG BÁO CẬP NHẬT (chép từ Report Hub): dữ liệu updates/notes.js · tự hiện 7 ngày · nút "Có gì mới" trên thanh trên cùng -->
-<script src="updates/notes.js?v=41.9"></script>
+<script src="updates/notes.js?v=42.0"></script>
 <style id="upd-css">
 #upd,#upd-zoom{--t-pri:var(--blue);--t-pri2:var(--blue-d);--t-ink:var(--navy);--t-soft:var(--pale);--t-line:var(--lb2);--t-bg:#F6F8FA;--mmh-blue:var(--blue);--mmh-navy:var(--navy)}
 
@@ -25260,7 +25260,7 @@ window.RHN_CFG={ url:window.TRAINING_HUB_API, key:(typeof TRN_KEY!=="undefined"?
 <script src="rhnotify/rhnotify.js?v=1.2"></script>
 <script src="testflow/testflow.js?v=1.0"></script>
 <script src="tour/tour.js?v=1.1"></script>
-<script src="tour/tours.js?v=41.6"></script>
+<script src="tour/tours.js?v=42.0"></script>
 <script id="v319-i18n">
 /* v31.9 — bổ sung bản dịch EN (nhóm Thái): ô chọn account "N kết quả" */
 (function(){ try{ if(typeof RULES_EN!=="undefined" && RULES_EN.unshift){
@@ -28010,13 +28010,13 @@ function L(vi,en){ return TX(vi,en); }
 function nk(s){ return String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/đ/g,"d").replace(/Đ/g,"D").toLowerCase().replace(/\s+/g," ").trim(); }
 
 /* ═════════ ① số đơn hiệu lực ═════════ */
-var NM={ src:null, len:-1, map:{} };
+var NM={ src:null, len:-1, map:{} }, EMP=[];   /* v42.0: chưa có tab đơn ⇒ dùng 1 mảng trống cố định + theo dõi cả bản tGet, không dựng lại bảng số đơn ở mỗi dòng (hàng trăm nghìn phép so) */
 function k2(o){ return nk(o.name)+"|"+String(o.day||"").slice(0,10)+"|"+nk(o.pic); }
 function noMap(){
-  var src=((S.cache.order||{}).rows)||[];
-  if(NM.src===src && NM.len===src.length) return NM.map;
-  var m={}; src.concat(tGet("order")||[]).forEach(function(r){ var no=String(r.orderNo||"").trim(); if(!no || !r.name) return; var k=k2(r); if(m[k]===undefined) m[k]=no; else if(m[k]!==no) m[k]=null; });
-  NM={ src:src, len:src.length, map:m }; return m;
+  var src=((S.cache.order||{}).rows)||EMP, tg=tGet("order")||EMP;
+  if(NM.src===src && NM.len===src.length && NM.tg===tg && NM.tl===tg.length) return NM.map;
+  var m={}; src.concat(tg).forEach(function(r){ var no=String(r.orderNo||"").trim(); if(!no || !r.name) return; var k=k2(r); if(m[k]===undefined) m[k]=no; else if(m[k]!==no) m[k]=null; });
+  NM={ src:src, len:src.length, tg:tg, tl:tg.length, map:m }; return m;
 }
 window.v336OrdNo=function(o){
   var no=String((o&&o.orderNo)||"").trim(); if(no || !o || o._pend) return no;
@@ -29189,9 +29189,14 @@ button[onclick*="insertResultTpl"]{display:none!important}
      mặc định giữ "Ngày đã chọn"; người dùng bấm "Hôm nay" hoặc chọn ngày khác trong quá khứ. Lưu ⇒ finish = ngày đó + finKeep (backend v10.22). */
   var FIN={ sel:"", mode:"sel" };
   try{ dnNote=function(){}; }catch(_){}
+  /* ⭐ v42.0 (28/12/2026) — khung task đóng chỉ bị ẨN (#drw bỏ lớp "on", ô bên trong còn nguyên): vừa Completed 1 task rồi mở "Thêm task" thì hàm này đọc nhầm khung cũ
+     ⇒ lượt mới bị ghi Finish = ngày của task vừa xong (sớm hơn cả ngày gặp) ⇒ bị tính trễ hạn oan. Nay chỉ đọc form đang HIỆN. */
+  function shown(e){ var h=e&&e.closest("#drw,#ov,#ov2"); return !!e && (!h || h.classList.contains("on")); }
   function cfg(){
-    if($("tk-status") && $("tk-date")) return { st:$("tk-status"), d:$("tk-date"), tk:1 };
-    if($("nt_status") && $("nt_start")) return { st:$("nt_status"), d:$("nt_start"), tk:0 };
+    var tk=$("tk-status") && $("tk-date"), nt=$("nt_status") && $("nt_start");
+    if(tk && nt){ if(shown($("nt_status")) && !shown($("tk-status"))) tk=null; }
+    if(tk) return { st:$("tk-status"), d:$("tk-date"), tk:1 };
+    if(nt) return { st:$("nt_status"), d:$("nt_start"), tk:0 };
     return null;
   }
   function setDate(c,v){
@@ -29263,6 +29268,8 @@ button[onclick*="insertResultTpl"]{display:none!important}
   var _ap=apiPost;
   apiPost=function(body){
     if(body && body.action==="saveWeekly" && body.data && S._v343fin){ body.data.finish=S._v343fin; body.data.finKeep=1; }
+    /* v42.0: ngày kết thúc không bao giờ sớm hơn ngày bắt đầu */
+    if(body && body.action==="saveWeekly" && body.data && body.data.start && body.data.finish && String(body.data.finish).slice(0,10)<String(body.data.start).slice(0,10)) body.data.finish=String(body.data.start).slice(0,10);
     return _ap.apply(this,arguments);
   };
 
@@ -36319,5 +36326,10 @@ window.V411={ open:open, save:save, sum:sum, list:list, load:load, view:view, in
 (function wait(n){ if(on()&&$i("app")&&$i("app").classList.contains("on")){ setTimeout(function(){ load(false); pump(); },3500); return; } if((n||0)<200) setTimeout(function(){ wait((n||0)+1); },1500); })();
 })();
 </script>
+
+<!-- v42.0 (28/12/2026) — TRANG SALES (hom/, người dùng duyệt bản mẫu dữ liệu thật): màn hình chính cho Sales Dental · Surgical VN.
+     Chỉ là màn hình; mọi thao tác nhập liệu, chụp ảnh mở đúng form cũ. Đổi file trong hom/ ⇒ tăng ?v= ở đây (và HV trong hom.js cho css, cảnh 3D, ảnh). -->
+<script src="hom/hom-data.js?v=1.0"></script>
+<script src="hom/hom.js?v=1.0"></script>
 </body>
 </html>

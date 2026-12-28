@@ -34,7 +34,7 @@ const CACHE = {};
   const b = await chromium.launch(); const ctx = await b.newContext(MOB ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: SHOTS ? 2 : 1 } : { viewport: { width: 1440, height: 900 }, deviceScaleFactor: SHOTS ? 2 : 1 });
   const p = await ctx.newPage(); const errs = []; p.on("pageerror", e => errs.push(e.message));
   const team0 = TEAM_OF[PIC] || (TH ? "thaid" : "dental");
-  await p.addInitScript(([pic, lv, t]) => { localStorage.setItem("mmh_tk", JSON.stringify({ tk: "xxxxxxxxxxxx.sig", exp: Date.now() + 864e5, user: { pic, email: "x@manimedicalhanoi.com", local: "x", level: lv, admin: false } }));
+  await p.addInitScript(([pic, lv, t]) => { window.__HX_OFF=true; /* v42.0: bài này thử màn hình cũ, không tự mở Trang Sales */ localStorage.setItem("mmh_tk", JSON.stringify({ tk: "xxxxxxxxxxxx.sig", exp: Date.now() + 864e5, user: { pic, email: "x@manimedicalhanoi.com", local: "x", level: lv, admin: false } }));
     localStorage.setItem("mmh_auth_later", new Date().toISOString().slice(0, 10)); localStorage.setItem("mmh_team", t); localStorage.setItem("mmh_upd_hide_all", "1"); if (!window.__WM_TUT) localStorage.setItem("wm2_tut_" + pic, "1"); }, [PIC, LEVEL, team0]);
   await p.route(/fonts\.g|cdnjs|drive\.google|googleusercontent/, r => r.fulfill({ body: "" }));
   await p.route(/script\.google\.com/, r => { const u = new URL(r.request().url()); const a = u.searchParams.get("action"), cb = u.searchParams.get("callback"), k = team(u.pathname);

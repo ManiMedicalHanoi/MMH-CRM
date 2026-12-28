@@ -30,7 +30,7 @@ let ok=0, bad=0; const chk=(c,m)=>{ if(c){ ok++; console.log("✓ "+m); } else {
   });
   const URLX="file://"+path.resolve(__dirname,"../../index.html");
   const shot=async n=>{ if(SHOTS){ fs.mkdirSync(SHOTS,{recursive:true}); await p.screenshot({path:path.join(SHOTS,"pw_"+(EN?"en_":"")+(MOB?"m_":"")+n+".png")}); } };
-  await p.addInitScript(()=>{ try{ sessionStorage.setItem("mmh_wm_seen","1"); }catch(_){} });
+  await p.addInitScript(()=>{ window.__HX_OFF=true; /* v42.0: bài này thử màn hình cũ, không tự mở Trang Sales */ try{ sessionStorage.setItem("mmh_wm_seen","1"); }catch(_){} });
   await p.goto(URLX); await p.waitForTimeout(2500);
   chk(await p.isVisible("#au-email") && !(await p.$("#au-pw")), "Màn đầu: chỉ ô email (không còn mật khẩu)");
   chk(await p.$eval("#au-email",e=>e.autocomplete)==="username", "Ô email autocomplete=username");

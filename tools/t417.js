@@ -7,7 +7,7 @@ let bad=0; const ok=(c,t,x)=>{ if(!c) bad++; console.log((c?"✓ ":"✗ ")+t+(c|
   const b=await chromium.launch(), ctx=await b.newContext(MOB?{viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2}:{viewport:{width:1440,height:900}}), p=await ctx.newPage(), errs=[], W=[], N={}; let lock=false, due=1;
   p.on("pageerror",e=>errs.push(e.message));
   const TK="moi.moi.moi.phien";
-  await p.addInitScript(([pic,team])=>{ if(!sessionStorage.getItem("t0")){ sessionStorage.setItem("t0","1"); localStorage.setItem("mmh_tk",JSON.stringify({tk:"cu.cu.cu.phien",exp:Date.now()+864e5,user:{pic,email:"x@manimedicalhanoi.com",local:"x",level:"pic",admin:false}})); }
+  await p.addInitScript(([pic,team])=>{ window.__HX_OFF=true; /* v42.0: bài này thử màn hình cũ, không tự mở Trang Sales */ if(!sessionStorage.getItem("t0")){ sessionStorage.setItem("t0","1"); localStorage.setItem("mmh_tk",JSON.stringify({tk:"cu.cu.cu.phien",exp:Date.now()+864e5,user:{pic,email:"x@manimedicalhanoi.com",local:"x",level:"pic",admin:false}})); }
     localStorage.setItem("mmh_team",team); sessionStorage.setItem("mmh_wm_seen","1"); },[PIC,TEAM]);
   await p.route(/fonts|cdnjs|drive\.google|googleusercontent|accounts\.google|gstatic/,r=>r.fulfill({body:""}));
   await p.route(/script\.google\.com/, async r=>{ const u=new URL(r.request().url()), q=Object.fromEntries(u.searchParams); let body={}; try{ body=JSON.parse(r.request().postData()||"{}"); }catch(_){}

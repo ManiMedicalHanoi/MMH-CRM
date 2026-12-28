@@ -7,6 +7,18 @@
 function E(u){ u.en={ title:u.title, items:u.items.map(function(i){ return { title:i.title, text:i.text }; }) }; return u; }
 window.MMH_UPDATES = [
   E({
+    id:"2026-12-28-v42.0", version:"v42.0", date:"2026-12-28",
+    title:"Dental and Surgical Vietnam: new Sales home",
+    summary:"Visits, customer photos, tender priorities and monthly KPIs are on one screen. Data entry forms and photo rules stay the same.",
+    items:[
+      { type:"new", icon:"✓", title:"Today and the whole week", text:"The app opens on <b>Trang Sales</b>: customers of the day with photo, plan, last visit and products in use. Tap <b>Tuần</b> to see the week, including days without a plan, and change the date of a visit." },
+      { type:"new", icon:"✓", title:"Customer priorities by tender", text:"<b>Ưu tiên</b> lists hospitals in your own area whose contracts end soon or are open for bidding, with market size by product and MANI's current share." },
+      { type:"new", icon:"✓", title:"KPIs by month", text:"Choose any month or <b>Cả năm</b>. Distributor sales are split by distributor and compared with the yearly target." },
+      { type:"imp", icon:"✓", title:"Same forms, same rules", text:"Taking a photo, completing a visit, orders and new accounts open the forms you already use. To return to the previous layout, tap <b>Giao diện cũ</b>. The <b>Trang Sales</b> button brings the new home back." },
+      { type:"fix", icon:"✓", title:"Correct finish date for new visits", text:"A new visit could receive the finish date of the task opened just before it, and was then listed as overdue. This no longer happens." }
+    ]
+  }),
+  E({
     id:"2026-12-28-v41.9", version:"v41.9", date:"2026-12-28",
     title:"Surgical Vietnam: 27 customers have updated names",
     summary:"27 northern hospitals now use their current names. Visit history, contacts and the person in charge are unchanged.",
