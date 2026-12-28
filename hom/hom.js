@@ -5,7 +5,7 @@
    Sửa trực tiếp file này rồi tăng ?v= của hom/*.js trong index.html + HV bên dưới (hom.css, scene.min.js, vn-region.json, ảnh). Cảnh 3D: tools/hom/README.md. */
 (function(){
 "use strict";
-const HV="1.0",X=window.HXD,{nd,nk,num,isoD,dO,addD,days,d10,cut}=X;
+const HV="1.1",X=window.HXD,{nd,nk,num,isoD,dO,addD,days,d10,cut}=X;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),ic=k=>`<svg class="i" aria-hidden="true"><use href="#g-${k}"/></svg>`;
 const BASE=(document.querySelector('script[src*="hom/hom.js"]')||{src:""}).src.replace(/hom\/hom\.js.*$/,""),G=(n,d)=>{try{const v=window[n];return v===undefined?d:v}catch(_){return d}};
 const PIK="jizai hand dia carb micro flow bond bleach sut bit knife suo man forc hook".split(" "),I3K="bag bid box cal caladd cam chart chat clinic hosp newc npp phone ppl pres task visit".split(" "),PI={},I3={};
@@ -247,7 +247,7 @@ let TEAM="",SIG="",tS=0,bms=0;
 function rebuild(){DIRTY=0;clearTimeout(tS);tS=0;const t0=performance.now(),tk=window.curTeamKey();if(tk!==TEAM){TEAM=tk;U.kg="";U.sel=0;U.pic=mgr()&&!pics0().some(p=>nk(p)===nk(mePic()))?"":mePic();if(C3)City().reset();X.extra(soon)}else if(!mgr())U.pic=mePic();
 M=X.build(U.pic,TODAY);for(const k in SC)delete SC[k];for(const k in KALL)delete KALL[k];OTH=null;TDC=null;LOADING=!(S().custIndex||[]).length||!(S().cache&&S().cache.weekly&&S().cache.weekly.rows);if(U.v==="today"&&U.ly==="day"&&(!U.sel||!M.by.get(U.sel)||!inDay(U.sel)))U.sel=first();if(U.kg&&!M.KG[U.kg])U.kg="";bms=Math.round(performance.now()-t0)}
 function soon(){DIRTY=1;if(!OPEN||tS)return;tS=setTimeout(()=>{tS=0;if(!OPEN||U.busy)return;if(covered()||/^(plan|mv)$/.test(sheet)||lbx)return;rebuild();page(true);if(/^(cust|todo|week|vis|othd|fast)$/.test(sheet))sheet==="cust"&&!cu(U.sel)?hide():show(sheet)},140)}
-const sig=()=>{const s=S(),w=(s.cache||{}).weekly||{},t=k=>{const r=G("tGet",()=>null)(k);return r?(r.length||(r.rows||[]).length||1):0};let q="";try{q=window.WQ.list().map(x=>x.id+(x.err?"e":"")).join()}catch(_){}return[window.curTeamKey(),s.fy,w.at,(w.rows||[]).length,(s.custIndex||[]).length,(s.cbcRows||[]).length,t("order"),!!s.kpi,s.other&&s.other.keys?s.other.keys.length:0,(s.ordAp||{}).at||(((s.ordAp||{}).groups)||[]).length,G("MT",{}).npp?1:0,s.turnover?1:0,q].join("|")};
+const sig=()=>{const s=S(),w=(s.cache||{}).weekly||{},t=k=>{const r=G("tGet",()=>null)(k);return r?(r.length||(r.rows||[]).length||1):0};let q="";try{q=window.WQ.list().map(x=>x.id+(x.err?"e":"")).join()}catch(_){}return[window.curTeamKey(),s.fy,w.at,(w.rows||[]).length,(s.custIndex||[]).length,(s.cbcRows||[]).length,t("order"),!!s.kpi,s.other&&s.other.keys?s.other.keys.length+"."+((window.BOX||{}).g||0):0,(s.ordAp||{}).at||(((s.ordAp||{}).groups)||[]).length,G("MT",{}).npp?1:0,s.turnover?1:0,q].join("|")};
 let kT=0;function tick(){if(!OPEN||document.hidden||!M)return;const t=isoD(new Date());if(t!==TODAY){if(U.day===TODAY){U.day=t;U.wk=mon(t)}TODAY=t;DIRTY=1}if(!scoped())return shut();if(!covered()){const s=sig();if(s!==SIG){SIG=s;DIRTY=1}if(DIRTY)soon()}pill();
 /* sau mỗi lần lưu, app xoá bản KPI đang có: đọc lại ở nền, trong lúc chờ vẫn hiện số vừa rồi */
 const k=S().kpi;if((!k||k._fy!==S().fy)&&window.k8Ensure&&Date.now()-kT>8000&&!qs()[0]){kT=Date.now();window.k8Ensure().then(()=>{try{window.k8ApplyLive(S().kpi)}catch(_){}soon()}).catch(()=>{})}}
