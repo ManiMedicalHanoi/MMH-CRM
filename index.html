@@ -4056,7 +4056,7 @@ function buildNav(){
     if(t.grp!==lastGrp){ h+='<div class="grp">'+t.grp+'</div>'; lastGrp=t.grp; }
     h+='<button class="nvi" data-t="'+t.id+'" onclick="go(\''+t.id+'\')"><span class="ic">'+t.ic+'</span><span class="lb">'+t.lb+'</span></button>';
   });
-  h+='<div style="flex:1"></div><div style="padding:10px;font-size:10.5px;color:var(--mute);line-height:1.5">MMH CRM v42.5<br>'+
+  h+='<div style="flex:1"></div><div style="padding:10px;font-size:10.5px;color:var(--mute);line-height:1.5">MMH CRM v42.6<br>'+
      (isMgmt()?'<a href="'+DRIVE_FOLDER+'" target="_blank">📁 Folder ảnh Drive</a>':"")+'</div>';
   $("side").innerHTML=h;
   /* ⭐ v4.5 — thanh dưới trượt ngang, đủ mọi mục, bỏ nút "Thêm" */
@@ -21070,7 +21070,7 @@ window.QS2={ open:qsOpen };
 </script>
 
 <!-- ⭐ v30.3 — THÔNG BÁO CẬP NHẬT (chép từ Report Hub): dữ liệu updates/notes.js · tự hiện 7 ngày · nút "Có gì mới" trên thanh trên cùng -->
-<script src="updates/notes.js?v=42.5"></script>
+<script src="updates/notes.js?v=42.6"></script>
 <style id="upd-css">
 #upd,#upd-zoom{--t-pri:var(--blue);--t-pri2:var(--blue-d);--t-ink:var(--navy);--t-soft:var(--pale);--t-line:var(--lb2);--t-bg:#F6F8FA;--mmh-blue:var(--blue);--mmh-navy:var(--navy)}
 
@@ -22873,11 +22873,11 @@ naCardHtml=window.naCardHtml=function(c){
 /* ── 4 điều kiện KPI (sheet 4. Rule) — tự đối chiếu từ dữ liệu case ── */
 function checks(c){
   var fs=c.files||[], has=function(k){ return fs.some(function(f){ return f.kind===k; }); };
-  var wk=String(c.weekly||""), wkOk=!!wk && !/chưa có|no visit/i.test(wk);
+  var wk=(window.naLiveCare&&naLiveCare(c))||String(c.weekly||""), wkOk=!!wk && !/chưa có|no visit/i.test(wk);
   var info=!!(c.account && c.npp && (c.type!=="new_sku" || c.sku));
   var ord=!!c.orderDate && (!naNeedOrder() || (c.lines||[]).length>0 || has("order"));
   return [
-    [wkOk, T("Lịch sử chăm sóc / làm việc với khách trên báo cáo tuần","Care / work history with the account in the weekly report"), wk||T("chưa thấy trên báo cáo tuần","not found in the weekly report yet")],
+    [wkOk, T("Lịch sử chăm sóc khách trên báo cáo tuần (gặp, gọi, email, nhắn tin)","Care history in the weekly report (visit, call, e-mail, message)"), wk||T("chưa thấy trên báo cáo tuần","not found in the weekly report yet")],
     [has("dist")||has("tender"), T("Xác nhận của nhà phân phối","Distributor confirmation"), has("dist")||has("tender")?T("có file xác nhận","confirmation file attached"):T("chưa có file loại “Xác nhận NPP”","no “Distributor confirmation” file")],
     [info, T("Thông tin khách hàng mới / SKU mới đúng format","New account / SKU information in the required format"), info?T("đủ account, NPP","account and distributor filled in")+(c.type==="new_sku"?", SKU":""):T("thiếu account / NPP / SKU","account / distributor / SKU missing")],
     [ord, T("Thông tin đơn hàng đầu tiên qua NPP","First order through the distributor"), c.orderDate?(fmtVN(c.orderDate)+(c.orderNo?" · "+c.orderNo:"")):T("chưa có ngày đơn đầu tiên","no first-order date")]
@@ -22969,7 +22969,7 @@ naRulesHtml=window.naRulesHtml=function(){
       '<li>'+T("<b>SKU mới</b> = khách hàng đặt một mã SKU MANI lần đầu.","<b>New SKU</b> = the account orders a MANI SKU for the first time.")+'</li>'+
       '<li>'+T("Chỉ ghi nhận vào <b>tháng phát sinh đầu tiên</b>; % KPI tối đa 130%.","Counted only in the <b>month it first happens</b>; KPI % capped at 130%.")+'</li></ul>'+
     '<h4>2. '+T("Cần đủ 4 điều kiện","All 4 conditions are required")+'</h4><ul>'+
-      '<li>'+T("Lịch sử chăm sóc, làm việc với khách trên <b>báo cáo tuần</b>.","Care / work history with the account in the <b>weekly report</b>.")+'</li>'+
+      '<li>'+T("Lịch sử chăm sóc khách trên <b>báo cáo tuần</b>, từ ngày ghi nhận trở về trước: gặp trực tiếp, gọi điện, email, nhắn tin đều được tính.","Care history in the <b>weekly report</b>, on or before the recorded date: visits, calls, e-mails and messages all count.")+'</li>'+
       '<li>'+T("<b>Xác nhận của nhà phân phối</b> (ảnh email / tin nhắn NPP xác nhận).","<b>Distributor confirmation</b> (screenshot of the distributor e-mail / message).")+'</li>'+
       '<li>'+T("Thông tin khách hàng mới / SKU mới <b>đúng format</b> (account, NPP, SKU).","New account / SKU information in the <b>required format</b> (account, distributor, SKU).")+'</li>'+
       '<li>'+T("Thông tin <b>đơn hàng đầu tiên</b> bán qua nhà phân phối (PO / hoá đơn / phiếu xuất).","Details of the <b>first order</b> sold through the distributor (PO / invoice / delivery note).")+'</li></ul>'+
@@ -25263,7 +25263,7 @@ window.RHN_CFG={ url:window.TRAINING_HUB_API, key:(typeof TRN_KEY!=="undefined"?
 <script src="rhnotify/rhnotify.js?v=1.2"></script>
 <script src="testflow/testflow.js?v=1.1"></script>
 <script src="tour/tour.js?v=1.1"></script>
-<script src="tour/tours.js?v=42.5"></script>
+<script src="tour/tours.js?v=42.6"></script>
 <script id="v319-i18n">
 /* v31.9 — bổ sung bản dịch EN (nhóm Thái): ô chọn account "N kết quả" */
 (function(){ try{ if(typeof RULES_EN!=="undefined" && RULES_EN.unshift){
@@ -34984,6 +34984,7 @@ window.calSummary=calSummary=function(items){
     return o;
   }
   window.naOldVisits=function(pic){ var o=OLD[pic]; return (o&&o.rows)||[]; };
+  window.naOldBusy=function(pic){ var o=OLD[pic]; return !!(o&&o.p); };
   /* gộp lượt FY trước vào S.cache.weekly.rows trong lúc chạy hàm gốc (hàm gốc chỉ đọc mảng này) */
   function withOld(fn, self, args){
     var w=naWz(), c=S.cache.weekly;
@@ -35727,6 +35728,90 @@ window.naView=naView=function(id){
   } }catch(_){}
   return r;
 };
+})();
+</script>
+
+<script id="v426-js">
+/* ══════════════════════════════════════════════════════════════════════
+   v42.6 (29/12/2026, người dùng yêu cầu) — MỞ MỚI: LỊCH SỬ CHĂM SÓC = MỌI LOẠI HOẠT ĐỘNG (Visiting, Telephone, Email, Message, Event…)
+   Cùng luật máy chủ mmh-backend ▸ MMH_NaCare.gs: của PIC case, đúng account, chưa huỷ, ngày ≤ ngày ghi nhận.
+   ① Khung account ghi rõ từng loại đã có. ② Báo cáo tuần chưa tải xong ⇒ "đang đọc" rồi tự cập nhật (trước: báo nhầm "chưa thấy lượt nào").
+   ③ Hoạt động ghi SAU ngày ghi nhận ⇒ nói rõ lý do chưa tính (trước: khung xanh mà vẫn không gửi được).
+   ④ Người duyệt: case lưu lúc chưa có lịch sử, sau đó PIC đã ghi thêm ⇒ lấy số mới.
+   ══════════════════════════════════════════════════════════════════════ */
+(function(){
+"use strict";
+if(typeof naAccInfo!=="function" || typeof naMissing!=="function") return;
+var T=function(v,e){ return TX(v,e); }, FAIL=0;
+function rowsOf(pic){
+  var c=S.cache.weekly; if(!c || !c.rows || c._k!==terrKey()) return null;
+  var old=[]; try{ old=window.naOldVisits(pic)||[]; }catch(_){}
+  return old.concat(c.rows);
+}
+function care(acc, pic, until){
+  var R=rowsOf(pic); if(!R) return null;
+  var key=noAcc(acc), o={ n:0, by:{}, after:0, last:null, first:"" };
+  R.forEach(function(r){
+    if(String(r.pic)!==String(pic) || /cancel/i.test(r.status||"")) return;
+    if(noAcc(r.accName||parseAcc(r.account||"").name)!==key) return;
+    var d=String(r.start||"").slice(0,10); if(!d) return;
+    if(until && d>until){ o.after++; if(!o.first||d<o.first) o.first=d; return; }
+    var a=String(r.typeAction||"").trim()||T("Khác","Other"); o.n++; o.by[a]=(o.by[a]||0)+1;
+    if(!o.last || d>o.last.d) o.last={ d:d, r:String(r.result||r.plan||a) };
+  });
+  return o;
+}
+function byTx(o){ return Object.keys(o.by).sort(function(a,b){ return o.by[b]-o.by[a]; }).map(function(k){ return k+" "+o.by[k]; }).join(", "); }
+function wantRows(){   /* chưa có dữ liệu ⇒ tải (nối vào lượt đang tải nếu có) rồi vẽ lại khung; lỗi thì 20 giây sau mới thử lại */
+  if(Date.now()-FAIL<20000 || wantRows.p) return;
+  wantRows.p=Promise.resolve(loadTerritoryAll(true)).catch(function(){}).then(function(){
+    wantRows.p=null; if(!rowsOf(naWz()&&naWz().pic)) FAIL=Date.now();
+    if(naWzOpen()){ try{ naAccInfo(); naChk(); }catch(_){} }
+  });
+}
+function box(){
+  var w=naWz(); if(!w || !w.acc) return "";
+  var d=($("na_date")||{}).value||"", o=care(w.acc.name,w.pic,d);
+  var wait=!!(o && !o.n && window.naOldBusy && naOldBusy(w.pic));   /* còn đang đọc lượt của năm trước ⇒ chưa kết luận */
+  if(!o || wait){
+    if(!o) wantRows();
+    return wait||wantRows.p?'<div class="na8-chk" id="v426-care">'+T("Đang đọc lịch sử chăm sóc trên Báo cáo tuần…","Reading the care history in the weekly report…")+'</div>'
+      :'<div class="na8-chk warn" id="v426-care">'+T("Chưa đọc được Báo cáo tuần. Hệ thống sẽ kiểm tra lịch sử chăm sóc khi bạn gửi.","The weekly report could not be read. The care history will be checked when you send.")+' <button type="button" class="btn sm" onclick="V426.again()">'+T("Thử lại","Retry")+'</button></div>';
+  }
+  if(o.n) return '<div class="na8-chk ok" id="v426-care">'+T("Lịch sử chăm sóc: ","Care history: ")+'<b>'+o.n+'</b>'+T(" hoạt động",o.n>1?" activities":" activity")+' ('+esc(byTx(o))+')'+T(" · gần nhất "," · last ")+esc(fmtVN(o.last.d))+' — '+esc(o.last.r.slice(0,90))+'</div>';
+  if(o.after) return '<div class="na8-chk bad" id="v426-care">'+T("Khách có "+o.after+" hoạt động nhưng đều ghi sau ngày "+fmtVN(d)+" (sớm nhất "+fmtVN(o.first)+") nên chưa được tính. Cần ít nhất 1 hoạt động từ ngày "+fmtVN(d)+" trở về trước.",
+    o.after+(o.after>1?" activities are":" activity is")+" logged, but after "+fmtVN(d)+" (earliest "+fmtVN(o.first)+"), so not counted. At least 1 activity on or before "+fmtVN(d)+" is needed.")+'</div>';
+  return '<div class="na8-chk bad" id="v426-care">'+T("Chưa có hoạt động nào của "+esc(w.pic)+" với khách này trên Báo cáo tuần. Gặp trực tiếp, gọi điện, email, nhắn tin đều được tính: ghi hoạt động đã làm vào tab Đi địa bàn rồi gửi.",
+    "No activity of "+esc(w.pic)+" with this account in the weekly report yet. Visits, calls, e-mails and messages all count: log what you did in Field visit, then send.")+'</div>';
+}
+function paint(){
+  var el=$("naAccInfo"), h=box(); if(!el || !h) return;
+  var old=$("v426-care")||el.querySelector(".na8-chk"); if(!old) return;
+  var t=document.createElement("div"); t.innerHTML=h; old.parentNode.replaceChild(t.firstChild,old);
+}
+var _ai=naAccInfo;
+window.naAccInfo=naAccInfo=function(){ var r=_ai.apply(this,arguments); try{ paint(); }catch(_){} return r; };
+/* đổi ngày ghi nhận ⇒ khung account cũng đổi theo */
+var _ck=naChk;
+window.naChk=naChk=function(){ var r=_ck.apply(this,arguments); try{ if($("v426-care")) paint(); }catch(_){} return r; };
+var _nm=naMissing;
+window.naMissing=naMissing=function(){
+  var m=_nm.apply(this,arguments)||[], a="Lịch sử chăm sóc account trên Báo cáo tuần", b="Care history in the weekly report";
+  return m.map(function(x){
+    if(x!==a && x!==b) return x;
+    var w=naWz(), o=w&&w.acc?care(w.acc.name,w.pic,($("na_date")||{}).value||""):null;
+    return o&&o.after?T("Lịch sử chăm sóc tới ngày ghi nhận (hoạt động đang có đều ghi sau ngày này)","Care history up to the recorded date (existing activities are all later)")
+      :T("Lịch sử chăm sóc trên Báo cáo tuần (gặp, gọi điện, email hoặc nhắn tin)","Care history in the weekly report (visit, call, e-mail or message)");
+  });
+};
+/* người duyệt: dòng lịch sử lưu trong case là số lúc PIC lưu ⇒ chưa có thì tra lại trên dữ liệu đang mở */
+function live(c){
+  if(!c || !/^(Draft|Pending)$/.test(c.status||"") || (c.weekly && !/chưa có|no visit/i.test(c.weekly))) return "";
+  var o=care(c.account,c.pic,String(c.orderDate||"").slice(0,10));
+  return o&&o.n?o.n+T(" hoạt động trên báo cáo tuần"," in the weekly report")+" ("+byTx(o)+")"+T(" · gần nhất "," · last ")+fmtVN(o.last.d):"";
+}
+if(window.naChecks){ window.naLiveCare=live; }
+window.V426={ care:care, again:function(){ FAIL=0; naAccInfo(); } };
 })();
 </script>
 
