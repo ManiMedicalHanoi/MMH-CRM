@@ -7,6 +7,14 @@
 function E(u){ u.en={ title:u.title, items:u.items.map(function(i){ return { title:i.title, text:i.text }; }) }; return u; }
 window.MMH_UPDATES = [
   E({
+    id:"2026-12-29-v42.6", version:"v42.6", date:"2026-12-29",
+    title:"New MMG packaging on Sales home",
+    summary:"Dental Vietnam: composite, bonding and whitening now show the new MMG packaging.",
+    items:[
+      { type:"imp", icon:"✓", title:"New product pictures", text:"On Sales home, orders, customers and priority lists show the new packaging. Each picture stands for a product group, so the names are now <b>Composite</b>, <b>Composite lỏng</b>, <b>Keo dán nha khoa</b> and <b>Tẩy trắng răng</b>." }
+    ]
+  }),
+  E({
     id:"2026-12-29-v42.5", version:"v42.5", date:"2026-12-29",
     title:"Meeting note: tick several people for one follow-up task",
     summary:"Vietnam teams: type the task once and tick everyone in charge. Each person gets their own task.",
