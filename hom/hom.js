@@ -5,11 +5,11 @@
    Sửa trực tiếp file này rồi tăng ?v= của hom/*.js trong index.html + HV bên dưới (hom.css, scene.min.js, vn-region.json, ảnh). Cảnh 3D: tools/hom/README.md. */
 (function(){
 "use strict";
-const HV="1.2",X=window.HXD,{nd,nk,num,isoD,dO,addD,days,d10,cut}=X;
+const HV="1.3",X=window.HXD,{nd,nk,num,isoD,dO,addD,days,d10,cut}=X;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),ic=k=>`<svg class="i" aria-hidden="true"><use href="#g-${k}"/></svg>`;
 const BASE=(document.querySelector('script[src*="hom/hom.js"]')||{src:""}).src.replace(/hom\/hom\.js.*$/,""),G=(n,d)=>{try{const v=window[n];return v===undefined?d:v}catch(_){return d}};
 const PIK="jizai hand dia carb micro flow bond bleach sut bit knife suo man forc hook".split(" "),I3K="bag bid box cal caladd cam chart chat clinic hosp newc npp phone ppl pres task visit".split(" "),PI={},I3={};
-PIK.forEach(k=>PI[k]=BASE+"hom/img/p-"+k+".webp");I3K.forEach(k=>I3[k]=BASE+"hom/img/i-"+k+".webp");
+PIK.forEach(k=>PI[k]=BASE+"hom/img/p-"+k+".webp?v="+HV);I3K.forEach(k=>I3[k]=BASE+"hom/img/i-"+k+".webp");
 const wide=matchMedia("(min-width:1000px)"),hov=matchMedia("(hover:hover)");
 const T={pk:"Phòng khám",bv:"Bệnh viện",dl:"Đại lý",th:"Trường",lb:"Labo",npp:"Nhà phân phối"},TB={pk:"pk",lb:"pk",bv:"bv",th:"bv",dl:"npp",npp:"npp"},BLD={pk:"clinic",bv:"hosp",npp:"npp"};
 /* lịch làm việc MMH Việt Nam (cùng nguồn RPL_CAL ở máy chủ): thứ Bảy đi làm + ngày nghỉ. Năm mới thêm vào đây */
