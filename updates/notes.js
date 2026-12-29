@@ -7,6 +7,16 @@
 function E(u){ u.en={ title:u.title, items:u.items.map(function(i){ return { title:i.title, text:i.text }; }) }; return u; }
 window.MMH_UPDATES = [
   E({
+    id:"2026-12-29-v42.7", version:"v42.7", date:"2026-12-29",
+    title:"Meeting note in tabs, one email thread per team and month",
+    summary:"Vietnam teams, from January 2027: write the note by work area, then send it to everyone who attended.",
+    items:[
+      { type:"imp", icon:"✓", title:"Note in tabs", text:"The note has one wide writing area with tabs. Team meetings use work areas such as <b>Doanh số, nhà phân phối</b> and <b>Khách hàng, địa bàn</b>. The company meeting uses departments. Text is kept on your device while you write." },
+      { type:"imp", icon:"✓", title:"Tasks to do", text:"Next to each tab, type the task and pick the people in charge." },
+      { type:"new", icon:"✓", title:"Gửi meeting note", text:"After saving, click <b>Gửi meeting note</b>. All attendees receive it, with the head of department and the Director in CC. The second meeting of the month replies to the first email, so the team keeps one thread per month." }
+    ]
+  }),
+  E({
     id:"2026-12-29-v42.6", version:"v42.6", date:"2026-12-29",
     title:"New MMG packaging on Sales home",
     summary:"Dental Vietnam: composite, bonding and whitening now show the new MMG packaging.",
