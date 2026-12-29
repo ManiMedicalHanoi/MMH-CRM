@@ -24,7 +24,7 @@ const STOP=new Set("benh vien bv trung tam y te tt ttyt da khoa dk quan huyen th
 const core=memo(n=>nk(String(n||"").replace(/\bBV[DĐ]K\b|\bBV\b/g,"Bệnh viện ")).replace(/\b(tp ?hcm|hcm|thanh pho ho chi minh|ho chi minh)\b/g," hcm ").replace(/\btw\b/g,"trung uong").replace(/rhm/g,"rang ham mat").replace(/duoc thanh pho ho chi minh/g,"duoc hcm").replace(/dhyd/g,"dai hoc y duoc").replace(/dh y/g,"dai hoc y").replace(/yhct/g,"y hoc co truyen").split(" ").filter(w=>w&&!STOP.has(w)).join(" "));
 
 /* ───── nhóm sản phẩm ───── */
-const PRD={jizai:["Trâm máy JIZAI","vỉ"],hand:["Trâm tay","vỉ"],dia:["DIA-BURS","vỉ"],carb:["Mũi khoan Carbide","vỉ"],micro:["Composite Mani Micro","tuýp"],flow:["Composite Mani Flo-V","tuýp"],bond:["Mani Bond","lọ"],bleach:["Bleach'n Shine","bộ"],sut:["Chỉ khâu","hộp"]};
+const PRD={jizai:["Trâm máy JIZAI","vỉ"],hand:["Trâm tay","vỉ"],dia:["DIA-BURS","vỉ"],carb:["Mũi khoan Carbide","vỉ"],micro:["Composite","tuýp"],flow:["Composite lỏng","tuýp"],bond:["Keo dán nha khoa","lọ"],bleach:["Tẩy trắng răng","bộ"],sut:["Chỉ khâu","hộp"]};
 const PRS={knife:["Dao nhãn khoa","cái"],suo:["Chỉ khâu nhãn khoa","sợi"],man:["Kìm đính da Manipler","cái"],forc:["Kìm vi phẫu","cái"],hook:["Móc mở vùng bè","cái"]};
 const KGD={hand:["Trâm tay","cây"],jizai:["Trâm máy","cây"],dia:["Mũi khoan","cái"],micro:["Composite","tuýp"],sut:["Chỉ khâu","sợi"],bond:["Keo dán","lọ"],bleach:["Tẩy trắng","bộ"],bit:["Trám bít","cái"]};
 const KGS={knife:["Dao nhãn khoa","cái"],suo:["Chỉ khâu","sợi"],man:["Ghim da","cái"],forc:["Kìm vi phẫu","cái"],hook:["Móc vùng bè","cái"]};

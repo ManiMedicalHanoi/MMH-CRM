@@ -1,5 +1,5 @@
-/* Kiểm thử v42.6 — Mở mới: lịch sử chăm sóc tính mọi loại hoạt động (dữ liệu bịa, máy chủ giả lập).
-   Chạy: NODE_PATH=$(npm root -g) node tools/t426.js [--mobile] [--shots <thư mục>] · thoát mã 1 nếu có mục hỏng. */
+/* Kiểm thử v42.7 — Mở mới: lịch sử chăm sóc tính mọi loại hoạt động (dữ liệu bịa, máy chủ giả lập).
+   Chạy: NODE_PATH=$(npm root -g) node tools/t427.js [--mobile] [--shots <thư mục>] · thoát mã 1 nếu có mục hỏng. */
 const { chromium } = require("playwright"); const path=require("path");
 const A=process.argv.slice(2), MOB=A.includes("--mobile"), SH=A.includes("--shots")?A[A.indexOf("--shots")+1]:"";
 let bad=0,n=0; const ok=(c,t,x)=>{ n++; if(!c) bad++; console.log((c?"✓ ":"✗ ")+t+(c||x===undefined?"":" → "+JSON.stringify(x).slice(0,500))); };
@@ -24,9 +24,9 @@ async function run(b, team, o){
     try{ await r.fulfill({contentType:cb?"application/javascript":"application/json",headers:{"access-control-allow-origin":"*"},body:cb?cb+"("+JSON.stringify(j)+");":JSON.stringify(j)}); }catch(_){} });
   await p.goto("file://"+path.resolve(__dirname,"../index.html")); await p.waitForTimeout(6000);
   await p.evaluate(()=>{ try{closeAllModals()}catch(_){} go("newacc"); }); await p.waitForTimeout(600);
-  const box=()=>p.evaluate(()=>{ const e=document.getElementById("v426-care"); return [e?e.innerText:"", e?e.className:"", naMissing().filter(x=>/Lịch sử chăm sóc|Care history/.test(x)).join("|"), document.querySelectorAll("#naAccInfo #v426-care").length]; });
+  const box=()=>p.evaluate(()=>{ const e=document.getElementById("v427-care"); return [e?e.innerText:"", e?e.className:"", naMissing().filter(x=>/Lịch sử chăm sóc|Care history/.test(x)).join("|"), document.querySelectorAll("#naAccInfo #v427-care").length]; });
   return { p, ctx, errs, F, box, pick:async(acc,day)=>{ await p.evaluate(([a,d])=>{ if(!naWzOpen()) naForm(null); $("na_acc").value=a; S.na.wz.acc={name:a,code:"X",type:"Hospital",province:"HCM"}; $("na_date").value=d||"2026-12-20"; naAccInfo(); naChk(); },[acc,day]); await p.waitForTimeout(500); return box(); },
-    shot:async f=>{ if(SH) await p.locator("#v426-care").scrollIntoViewIfNeeded().then(()=>p.screenshot({path:path.join(SH,"426-"+f+(MOB?"-m":"")+".png")})); } };
+    shot:async f=>{ if(SH) await p.locator("#v427-care").scrollIntoViewIfNeeded().then(()=>p.screenshot({path:path.join(SH,"427-"+f+(MOB?"-m":"")+".png")})); } };
 }
 (async()=>{
   const b=await chromium.launch(), J=[];
@@ -41,7 +41,7 @@ async function run(b, team, o){
     if(th) ok(!/[àáảãạăâđêôơưếệốộ]/i.test(r[0]+r[2]),tag+"tiếng Anh, không lẫn chữ Việt",r);
     ok(!t.errs.length,tag+"không lỗi trang",t.errs); ok(!(await t.p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2)),tag+"không tràn ngang"); await t.ctx.close(); })());
   J.push((async()=>{ const t=await run(b,"surgical",{hold:true}); let r=await t.pick("Khách A"); ok(/Đang đọc/.test(r[0])&&!/bad/.test(r[1]),"chưa tải xong ⇒ không báo thiếu",r); t.F.hold=false; await t.p.waitForTimeout(2500); r=await t.box(); ok(/Telephone 1/.test(r[0]),"tải xong ⇒ tự cập nhật",r); ok(!t.errs.length,"tải chậm: không lỗi trang",t.errs); await t.ctx.close(); })());
-  J.push((async()=>{ const t=await run(b,"surgical",{fail:true}); await t.pick("Khách A"); await t.p.waitForTimeout(6000); let r=await t.box(); ok(/Chưa đọc được/.test(r[0]),"đọc lỗi ⇒ báo đúng, có nút Thử lại",r); t.F.fail=false; await t.p.evaluate(()=>V426.again()); await t.p.waitForTimeout(3000); r=await t.box(); ok(/Telephone 1/.test(r[0]),"Thử lại ⇒ có số",r); await t.ctx.close(); })());
-  J.push((async()=>{ const t=await run(b,"surgical",{pic:"Tuyen",level:"hod"}); await t.p.waitForTimeout(1500); const c=await t.p.evaluate(()=>["N1","N2","N3","N4"].map(i=>naChecks(naGet(i))[0])); ok(c[0][0]&&/Telephone 1/.test(c[0][2]),"người duyệt: PIC ghi thêm sau khi lưu ⇒ lấy số mới",c[0]); ok(!c[1][0],"người duyệt: thật sự chưa có ⇒ vẫn báo thiếu",c[1]); ok(!c[2][0],"case đã duyệt giữ nguyên chữ đã lưu",c[2]); ok(c[3][0]&&/1 lượt/.test(c[3][2]),"chữ lưu theo mẫu cũ vẫn đọc được",c[3]); await t.p.evaluate(()=>naView("N1")); await t.p.waitForTimeout(500); if(SH) await t.p.screenshot({path:path.join(SH,"426-duyet"+(MOB?"-m":"")+".png")}); ok(!t.errs.length,"người duyệt: không lỗi trang",t.errs); await t.ctx.close(); })());
+  J.push((async()=>{ const t=await run(b,"surgical",{fail:true}); await t.pick("Khách A"); await t.p.waitForTimeout(6000); let r=await t.box(); ok(/Chưa đọc được/.test(r[0]),"đọc lỗi ⇒ báo đúng, có nút Thử lại",r); t.F.fail=false; await t.p.evaluate(()=>V427.again()); await t.p.waitForTimeout(3000); r=await t.box(); ok(/Telephone 1/.test(r[0]),"Thử lại ⇒ có số",r); await t.ctx.close(); })());
+  J.push((async()=>{ const t=await run(b,"surgical",{pic:"Tuyen",level:"hod"}); await t.p.waitForTimeout(1500); const c=await t.p.evaluate(()=>["N1","N2","N3","N4"].map(i=>naChecks(naGet(i))[0])); ok(c[0][0]&&/Telephone 1/.test(c[0][2]),"người duyệt: PIC ghi thêm sau khi lưu ⇒ lấy số mới",c[0]); ok(!c[1][0],"người duyệt: thật sự chưa có ⇒ vẫn báo thiếu",c[1]); ok(!c[2][0],"case đã duyệt giữ nguyên chữ đã lưu",c[2]); ok(c[3][0]&&/1 lượt/.test(c[3][2]),"chữ lưu theo mẫu cũ vẫn đọc được",c[3]); await t.p.evaluate(()=>naView("N1")); await t.p.waitForTimeout(500); if(SH) await t.p.screenshot({path:path.join(SH,"427-duyet"+(MOB?"-m":"")+".png")}); ok(!t.errs.length,"người duyệt: không lỗi trang",t.errs); await t.ctx.close(); })());
   await Promise.all(J); await b.close(); console.log((bad?"✗ "+bad+"/":"✓ ")+n+(bad?" mục hỏng":" mục đạt")); process.exit(bad?1:0);
 })();
