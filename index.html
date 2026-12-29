@@ -4056,7 +4056,7 @@ function buildNav(){
     if(t.grp!==lastGrp){ h+='<div class="grp">'+t.grp+'</div>'; lastGrp=t.grp; }
     h+='<button class="nvi" data-t="'+t.id+'" onclick="go(\''+t.id+'\')"><span class="ic">'+t.ic+'</span><span class="lb">'+t.lb+'</span></button>';
   });
-  h+='<div style="flex:1"></div><div style="padding:10px;font-size:10.5px;color:var(--mute);line-height:1.5">MMH CRM v42.6<br>'+
+  h+='<div style="flex:1"></div><div style="padding:10px;font-size:10.5px;color:var(--mute);line-height:1.5">MMH CRM v42.7<br>'+
      (isMgmt()?'<a href="'+DRIVE_FOLDER+'" target="_blank">📁 Folder ảnh Drive</a>':"")+'</div>';
   $("side").innerHTML=h;
   /* ⭐ v4.5 — thanh dưới trượt ngang, đủ mọi mục, bỏ nút "Thêm" */
@@ -21070,7 +21070,7 @@ window.QS2={ open:qsOpen };
 </script>
 
 <!-- ⭐ v30.3 — THÔNG BÁO CẬP NHẬT (chép từ Report Hub): dữ liệu updates/notes.js · tự hiện 7 ngày · nút "Có gì mới" trên thanh trên cùng -->
-<script src="updates/notes.js?v=42.6"></script>
+<script src="updates/notes.js?v=42.7"></script>
 <style id="upd-css">
 #upd,#upd-zoom{--t-pri:var(--blue);--t-pri2:var(--blue-d);--t-ink:var(--navy);--t-soft:var(--pale);--t-line:var(--lb2);--t-bg:#F6F8FA;--mmh-blue:var(--blue);--mmh-navy:var(--navy)}
 
@@ -25263,7 +25263,7 @@ window.RHN_CFG={ url:window.TRAINING_HUB_API, key:(typeof TRN_KEY!=="undefined"?
 <script src="rhnotify/rhnotify.js?v=1.2"></script>
 <script src="testflow/testflow.js?v=1.1"></script>
 <script src="tour/tour.js?v=1.1"></script>
-<script src="tour/tours.js?v=42.5"></script>
+<script src="tour/tours.js?v=42.7"></script>
 <script id="v319-i18n">
 /* v31.9 — bổ sung bản dịch EN (nhóm Thái): ô chọn account "N kết quả" */
 (function(){ try{ if(typeof RULES_EN!=="undefined" && RULES_EN.unshift){
@@ -33602,7 +33602,7 @@ function mnTeam(){ var t=T(); return t?({ dental:"DENTAL", surgical:"SURG" })[t.
 /* cuộc họp ứng với kỳ đang xem: đã tạo trong kỳ ⇒ cuộc họp đó; chưa có ⇒ cuộc họp có sẵn gần nhất (tới ngày 20 = giữa tháng, sau đó = cuối tháng) */
 function mnSlot(){
   if(!window.HOPDK||!mnTeam()) return null; var a=wk(), b=pe(), X=HOPDK.items().filter(function(x){ return x.team===mnTeam()&&x.date>=a&&x.date<=b; }).sort(function(p,q){ return p.date<q.date?1:-1; })[0]; if(X) return HOPDK.info(X.slot);
-  var d=b<todayISO()?b:todayISO(); return HOPDK.info(mnTeam()+"|"+d.slice(0,4)+d.slice(5,7)+"|"+(+d.slice(8,10)<=20?1:2));
+  var d=b<todayISO()?b:todayISO(); if(d.slice(0,4)+d.slice(5,7)<HOPDK.FROM) return HOPDK.info(mnTeam()+"|"+HOPDK.FROM+"|1"); /* họp định kỳ áp dụng từ 01/2027 */ return HOPDK.info(mnTeam()+"|"+d.slice(0,4)+d.slice(5,7)+"|"+(+d.slice(8,10)<=20?1:2));
 }
 var MNRE=/^(Dental|Surgical) Sales Meeting \d/;
 function mnText(){ var s=mnSlot(), x=s&&s.item; if(!x||x.date<wk()||x.date>pe()||x.hid) return ""; return s.name+", "+fmtVN(x.date)+"\n"+(x.note||"")+((x.acts||[]).length?"\n\nFollow-up:\n"+x.acts.map(function(a){ return "- "+a.pic+": "+a.task+(a.due?" ("+fmtVN(a.due)+(a.st==="done"?", done":"")+")":" (no deadline yet)"); }).join("\n"):""); }
@@ -33612,7 +33612,7 @@ function mnHtml(){
   var s=mnSlot(); if(!s||!s.t.members.length) return ""; var x=s.item, d=draft(), old=String(d.other||"").trim();
   return '<div class="v414-mt" id="v414-mt"><div class="h"><div><b>'+E(s.name)+'</b><span>'+(x?E(fmtVN(x.date)+(x.from?" · "+x.from+(x.to?" – "+x.to:""):"")+" · "+L("người ghi ","note by ")+x.by):E(L("Chưa có meeting note · người ghi: ","No meeting note yet · note taker: ")+(s.note.join(", ")||L("chưa phân công","not assigned"))))+'</span></div>'+
     '<button class="btn sm" onclick="HOPDK.list()">'+E(L("Mọi cuộc họp","All meetings"))+'</button>'+(x?'<button class="btn sm pri" onclick="mtsNote(1)">'+E(s.edit?L("Cập nhật note, giao việc","Update note, assign tasks"):L("Xem","View"))+'</button>':s.can?'<button class="btn sm pri" onclick="mtsNote(1)">'+E(L("Ghi meeting note, giao việc","Write note, assign tasks"))+'</button>':"")+'</div>'+
-    (x&&x.note?'<div class="n">'+E(x.note)+'</div>':"")+(x&&(x.acts||[]).length?'<div class="a">'+x.acts.map(function(a){ return '<div><b>'+E(a.pic)+'</b> '+E(a.task)+'<span>'+E(a.st==="done"?L("đã hoàn thành","done"):a.due?L("deadline ","due ")+fmtVN(a.due):L("chưa có deadline","no deadline"))+'</span></div>'; }).join("")+'</div>':"")+
+    (x&&x.note?'<div class="n">'+E(x.note).replace(/^■\s*(.+)$/gm,"<b>$1</b>")+'</div>':"")+(x&&(x.acts||[]).length?'<div class="a">'+x.acts.map(function(a){ return '<div><b>'+E(a.pic)+'</b> '+E(a.task)+'<span>'+E(a.st==="done"?L("đã hoàn thành","done"):a.due?L("deadline ","due ")+fmtVN(a.due):L("chưa có deadline","no deadline"))+'</span></div>'; }).join("")+'</div>':"")+
     (old&&!MNRE.test(old)?'<div class="n"><b>'+E(L("Nội dung khác (ghi chú cũ)","Other matters (earlier note)"))+'</b>\n'+E(old)+'</div>':"")+'</div>';
 }
 window.mtsNote=function(){ var s=mnSlot(); if(!s) return; if(s.item?s.edit:s.can) HOPDK.byName(s.name,paintMn); else HOPDK.open(s.slot,paintMn); };
@@ -36280,7 +36280,7 @@ window.V414={ join:join, teams:teams, ok:ok };
 var _tcl=window.__tourClean; window.__tourClean=function(){ try{ HOPDK.close(); GVIEC.close(); }catch(_){} if(typeof _tcl==="function") return _tcl.apply(this,arguments); };
 })();
 </script>
-<script src="hopdk/hopdk.js?v=1.2"></script>
-<script src="giaoviec/giaoviec.js?v=1.0"></script>
+<script src="hopdk/hopdk.js?v=1.4"></script>
+<script src="giaoviec/giaoviec.js?v=1.1"></script>
 </body>
 </html>

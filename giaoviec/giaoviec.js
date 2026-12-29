@@ -1,4 +1,4 @@
-/* ══════ VIỆC CẦN FOLLOW + GIAO VIỆC CHO NHAU (GVIEC) v1.0 — 26/12/2026 — GIỐNG HỆT ở MMH-Report và MMH-CRM (sửa 1 nơi ⇒ chép sang nơi kia, tăng ?v=) ══════
+/* ══════ VIỆC CẦN FOLLOW + GIAO VIỆC CHO NHAU (GVIEC) v1.1 — 29/12/2026 — GIỐNG HỆT ở MMH-Report và MMH-CRM (sửa 1 nơi ⇒ chép sang nơi kia, tăng ?v=) ══════
    Người dùng yêu cầu: MỌI NGƯỜI giao việc được cho nhau (không chỉ quản lý). Việc được giao hiện ở cả Report Hub và CRM, có chuông, email kèm hạn; đến hạn / quá hạn nhắc mỗi sáng;
    người nhận cập nhật tiến độ, hoàn thành kèm kết quả, hoặc ĐỀ XUẤT LẠI HẠN (người giao đồng ý thì hạn mới đổi). Follow-up sau họp (hopdk/hopdk.js) của tôi nằm chung danh sách.
    Máy chủ: Training Hub ▸ RH_CrmAssign.gs v2.0 (action crmAssign). Nạp SAU hopdk.js (dùng chung kiểu khung). Link email: #asg, #asg=<mã>.
@@ -29,13 +29,15 @@ function mine(){ return (A.d&&A.d.mine)||[]; }
 function by(){ return (A.d&&A.d.byMe)||[]; }
 function waits(){ return by().filter(function(a){ return a.st==="open"&&a.ask&&a.ask.st==="wait"; }); }
 /* số trên nút: việc mới, đến hạn, quá hạn + việc sau họp chưa có deadline / đến hạn + đề xuất hạn chờ tôi xác nhận */
-function badge(){ var t=today(); return mine().filter(function(a){ return a.st==="open"&&(!a.seen||(a.due&&a.due<=t)); }).length+acts().filter(function(x){ return x.act.st==="open"||(x.act.st==="plan"&&x.act.due<=t); }).length+waits().length; }
+function badge(){ var t=today(); return mine().filter(function(a){ return a.st==="open"&&(!a.seen||(a.due&&a.due<=t)); }).length+acts().filter(function(x){ return x.act.st==="open"||(x.act.st==="plan"&&x.act.due&&x.act.due<=t); }).length+waits().length; }
 function pb(){ try{ C.paint&&C.paint(badge()); }catch(_){} }
 function load(){
   if(!me()||!tk()||!C.url) return Promise.resolve(null); if(LD) return LD; var w=me();
   return (LD=call({ op:"list" }).then(function(j){ LD=null; if(w!==me()) return null; if(j&&j.ok) A.d=j; else if(!A.d) A.er=(j&&j.error)||""; pb(); return j; }));
 }
 
+/* v1.1: trang mới của Report Hub cập nhật việc được giao ngay trên thẻ (trang/trang.js) ⇒ hiện trước trên máy, gửi sau. Trả Promise({ok, item, error}) */
+function op(id,p,first){ var a=find(id), old=a&&Object.assign({},a); if(a&&first){ put(Object.assign({},a,first)); pb(); } return call(Object.assign({ id:id },p)).then(function(j){ if(j&&j.ok){ if(p.op==="cancel") A.d.byMe=by().filter(function(z){ return z.id!==id; }); else put(j.item); } else if(old) put(old); pb(); if(on()) draw(); return j||{ ok:false }; }); }
 /* ── khung ── */
 var CSS='#gv .hd{border-bottom:0;padding-bottom:4px}#gv .tb{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid #E6EAEF;margin:0 0 12px}#gv .tb button{border:0;background:none;padding:8px 10px;font:inherit;font-size:13.5px;color:#5E738C;border-bottom:2px solid transparent;cursor:pointer}#gv .tb button.on{color:var(--t-ink,#003047);border-bottom-color:var(--t-pri,#3A5CAA);font-weight:700}#gv .tb i{font-style:normal;margin-left:6px;background:#A8433F;color:#fff;border-radius:8px;padding:0 6px;font-size:11px}'
 +'#gv .cd{border:1px solid #E6EAEF;border-radius:12px;padding:12px 14px;margin:0 0 10px}#gv .sh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0 8px}#gv .cd.hl{border-color:var(--t-pri,#3A5CAA);box-shadow:0 0 0 3px rgba(58,92,170,.12)}#gv .cd .t{display:flex;gap:8px;align-items:flex-start}#gv .cd .t b{flex:1;font-weight:700;color:var(--t-ink,#003047);overflow-wrap:anywhere}#gv .cd .s{color:#5E738C;font-size:13px;margin-top:2px}#gv .cd .s b{color:#22374A;font-weight:600}#gv .cd .n{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:6px}#gv .cd .rs{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:6px;color:#2F6E53;font-size:13px}'
@@ -147,7 +149,7 @@ function open(tab,id){ if(!me()) return; A.act={}; A.err={}; A.ask=""; A.hl=id||
 
 /* nhắc khi mở app, 1 lần / ngày: việc đến hạn, quá hạn, việc sau họp chưa có deadline */
 function banner(n){
-  var t=today(), L=mine().filter(function(a){ return a.st==="open"&&a.due&&a.due<=t; }), M=acts(), op=M.filter(function(x){ return x.act.st==="open"; }).length, P=M.filter(function(x){ return x.act.st==="plan"&&x.act.due<=t; });
+  var t=today(), L=mine().filter(function(a){ return a.st==="open"&&a.due&&a.due<=t; }), M=acts(), op=0, P=M.filter(function(x){ return x.act.st==="plan"&&x.act.due<=t; });
   var td=L.filter(function(a){ return a.due===t; }).length+P.filter(function(x){ return x.act.due===t; }).length, od=L.length+P.length-td, w=waits().length, k="mmh_gv_ban_"+lo(me())+"_"+t;
   if(!(td+od+op+w)||on()) return; try{ if(localStorage.getItem(k)) return; }catch(_){}
   if(window.__tourOn||document.querySelector("#hdk.on")||(C.busy&&C.busy())){ if((n||0)<150) setTimeout(function(){ banner((n||0)+1); },3000); return; }
@@ -158,6 +160,6 @@ function hash(){ var m=/^#asg(?:=([\w\-.]+))?$/.exec(decodeURIComponent(String(l
 window.addEventListener("hashchange",hash);
 /* chuông Nhắc tôi: link của chính app này mở ngay tại chỗ */
 (function bell(n){ var R=window.RHN_CFG; if(!R){ if(n<40) setTimeout(function(){ bell(n+1); },1500); return; } var g=R.go; R.go=function(u){ var s=String(u||""), m=/#(asg|hdk)(=.*)?$/.exec(s); if(m&&s.indexOf(C.home)>=0){ location.hash=m[0]; return true; } return g?g(u):false; }; })(0);
-window.GVIEC={ v:"1.0", open:open, close:close, load:load, badge:badge, pb:function(){ pb(); if(on()&&A.tab==="mine"&&!Object.keys(A.act).length&&!A.busy) draw(); }, data:function(){ return A.d; }, tab:function(t){ go("tab",t); }, on:on };
+window.GVIEC={ v:"1.1", op:op, seen:function(id){ var a=find(id); if(a&&!a.seen){ a.seen=true; pb(); call({ op:"seen", ids:id }); } }, open:open, close:close, load:load, badge:badge, pb:function(){ pb(); if(on()&&A.tab==="mine"&&!Object.keys(A.act).length&&!A.busy) draw(); }, data:function(){ return A.d; }, tab:function(t){ go("tab",t); }, on:on };
 (function wait(n){ var ok=false; try{ ok=!!me()&&!!tk()&&(!C.ready||C.ready()); }catch(_){} if(ok){ pb(); load().then(function(){ if(!hash()) setTimeout(function(){ banner(0); },2500); }); setInterval(pb,5000); setInterval(function(){ if(!document.hidden&&!A.busy) load(); },240000); return; } setTimeout(function(){ wait(n+1); },n>120?10000:1200); })(0);
 })();
