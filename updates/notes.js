@@ -7,6 +7,16 @@
 function E(u){ u.en={ title:u.title, items:u.items.map(function(i){ return { title:i.title, text:i.text }; }) }; return u; }
 window.MMH_UPDATES = [
   E({
+    id:"2026-12-29-v42.7", version:"v42.7", date:"2026-12-29",
+    title:"New accounts and SKUs: calls, e-mails and messages count as care history",
+    summary:"The case form now shows every type of activity with the customer, not only visits.",
+    items:[
+      { type:"imp", icon:"✓", title:"Every activity type is shown", text:"In <b>Add a case</b>, pick the account. The care history lists each type, for example <b>Telephone 2, Visiting 1</b>. One activity of any type, on or before the recorded date, is enough." },
+      { type:"fix", icon:"✓", title:"No more false warning while data is loading", text:"The form used to say no activity was found before the weekly report had finished loading. It now waits, then updates by itself." },
+      { type:"fix", icon:"✓", title:"Clear reason when an activity is not counted", text:"If the activities are all dated after the recorded date, the form says so and shows the earliest one." }
+    ]
+  }),
+  E({
     id:"2026-12-29-v42.6", version:"v42.6", date:"2026-12-29",
     title:"New MMG packaging on Sales home",
     summary:"Dental Vietnam: composite, bonding and whitening now show the new MMG packaging.",
