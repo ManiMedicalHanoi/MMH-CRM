@@ -4056,7 +4056,7 @@ function buildNav(){
     if(t.grp!==lastGrp){ h+='<div class="grp">'+t.grp+'</div>'; lastGrp=t.grp; }
     h+='<button class="nvi" data-t="'+t.id+'" onclick="go(\''+t.id+'\')"><span class="ic">'+t.ic+'</span><span class="lb">'+t.lb+'</span></button>';
   });
-  h+='<div style="flex:1"></div><div style="padding:10px;font-size:10.5px;color:var(--mute);line-height:1.5">MMH CRM v42.7<br>'+
+  h+='<div style="flex:1"></div><div style="padding:10px;font-size:10.5px;color:var(--mute);line-height:1.5">MMH CRM v42.8<br>'+
      (isMgmt()?'<a href="'+DRIVE_FOLDER+'" target="_blank">📁 Folder ảnh Drive</a>':"")+'</div>';
   $("side").innerHTML=h;
   /* ⭐ v4.5 — thanh dưới trượt ngang, đủ mọi mục, bỏ nút "Thêm" */
@@ -5587,7 +5587,7 @@ function formCustomer(c){
     '</div>'+
     '<div class="row">'+
       '<div class="fld"><label>FY mở account</label><select class="inp" id="f_fy">'+opts(S.fyList,c.fy||S.fy,"—")+'</select></div>'+
-      '<div class="fld"><label>Ngày mở account</label><input class="inp" type="date" id="f_openDate" value="'+esc(c.openDate||"")+'"></div>'+
+      '<div class="fld"><label>Ngày mở account</label><input class="inp" type="date" id="f_openDate" value="'+esc(c.openDate||(isNew?todayISO():""))+'"></div>'+
     '</div>'+
     '<div class="fld"><label>Ghi chú</label><textarea class="inp" id="f_note">'+esc(c.note||"")+'</textarea></div>';
   S.editing={ tab:"customer", row:c._row||0 };
@@ -5983,6 +5983,7 @@ function tbdSyncWeek(dIso,pic,finalize){
     (all||[]).forEach(function(r){
       if(!isTbdAcc(r.account)) return;
       if(pic && String(r.pic||"")!==pic) return;
+      if(window.ownCan && !ownCan(r.pic)) return;            /* v42.8 — dòng TBD của ai máy người đó ghi */
       var st=String(r.start||"").slice(0,10);
       if(!st||st<from||st>to) return;
       var want=tbdResultText(all,String(r.pic||""),st,idx);
@@ -21070,7 +21071,7 @@ window.QS2={ open:qsOpen };
 </script>
 
 <!-- ⭐ v30.3 — THÔNG BÁO CẬP NHẬT (chép từ Report Hub): dữ liệu updates/notes.js · tự hiện 7 ngày · nút "Có gì mới" trên thanh trên cùng -->
-<script src="updates/notes.js?v=42.7"></script>
+<script src="updates/notes.js?v=42.8"></script>
 <style id="upd-css">
 #upd,#upd-zoom{--t-pri:var(--blue);--t-pri2:var(--blue-d);--t-ink:var(--navy);--t-soft:var(--pale);--t-line:var(--lb2);--t-bg:#F6F8FA;--mmh-blue:var(--blue);--mmh-navy:var(--navy)}
 
@@ -22873,7 +22874,7 @@ naCardHtml=window.naCardHtml=function(c){
 /* ── 4 điều kiện KPI (sheet 4. Rule) — tự đối chiếu từ dữ liệu case ── */
 function checks(c){
   var fs=c.files||[], has=function(k){ return fs.some(function(f){ return f.kind===k; }); };
-  var wk=String(c.weekly||""), wkOk=!!wk && !/chưa có|no visit/i.test(wk);
+  var wk=String(c.weekly||""), wkOk=!!wk && !/^(chưa có lượt|no visit)/i.test(wk);
   var info=!!(c.account && c.npp && (c.type!=="new_sku" || c.sku));
   var ord=!!c.orderDate && (!naNeedOrder() || (c.lines||[]).length>0 || has("order"));
   return [
@@ -23096,7 +23097,7 @@ function enqueue(body){
   if(ph){
     var pid=rid(); THUMB[pid]=ph.b64; bput(pid, ph.b64);
     items.push({ id:pid, kind:"photo", blob:pid, row:row, tab:"weekly", pic:pic, kb:photoSizeKB(ph.b64),
-      body:{ action:"uploadPhoto", mime:"image/jpeg", account:acc, date:day, pic:(b.data&&b.data.pic)||b.pic||w.pic||pic, replace:1, lat:ph.lat, lng:ph.lng, acc:ph.acc, shot:ph.shot||"", rid:pid,   /* ⭐ v35.5 — giờ chụp */
+      body:{ action:"uploadPhoto", mime:"image/jpeg", account:acc, date:day, pic:(b.data&&b.data.pic)||b.pic||w.pic||pic, by:pic, replace:1, lat:ph.lat, lng:ph.lng, acc:ph.acc, shot:ph.shot||"", rid:pid,   /* ⭐ v35.5 — giờ chụp */
              _no:(b.data&&b.data._no)||b._no||"", _acc:acc, _pic:(b.data&&b.data.pic)||(b.data&&b.data._pic)||b.pic||w.pic||pic, _start:day },   /* ⭐ v31.6 — gợi ý nhận đúng dòng */
       label:TX("Ảnh ","Photo ")+nm });
   }
@@ -25263,7 +25264,7 @@ window.RHN_CFG={ url:window.TRAINING_HUB_API, key:(typeof TRN_KEY!=="undefined"?
 <script src="rhnotify/rhnotify.js?v=1.2"></script>
 <script src="testflow/testflow.js?v=1.1"></script>
 <script src="tour/tour.js?v=1.1"></script>
-<script src="tour/tours.js?v=42.7"></script>
+<script src="tour/tours.js?v=42.8"></script>
 <script id="v319-i18n">
 /* v31.9 — bổ sung bản dịch EN (nhóm Thái): ô chọn account "N kết quả" */
 (function(){ try{ if(typeof RULES_EN!=="undefined" && RULES_EN.unshift){
@@ -35380,8 +35381,8 @@ function open(){
   var pics=Object.keys(by).sort(function(a,b){ return same(a,me())?-1:same(b,me())?1:a.localeCompare(b); }), multi=pics.length>1||(mgr()&&pics.length&&!same(pics[0],me()));
   var row=function(x){ return '<div class="v402-r"><div class="m"><b title="'+E(x.title)+'">'+E(x.title)+'</b><span>'+(multi?E(x.pic)+" · ":"")+T("Hạn ","Due ")+dd(x.d)+" · "+E(x.st)+(x.sub?" · "+E(x.sub):"")+'</span></div>'
     +'<span class="late">'+T("trễ ","")+late(x.d)+T(" ngày"," d late")+'</span>'
-    +(x.k==="o"?'<button type="button" onclick="V402.done(\''+E(x.id)+'\')">'+T("Hoàn thành","Done")+'</button>':'')
-    +'<button type="button" class="p" onclick="V402.go(\''+E(x.id)+'\')">'+T("Cập nhật","Update")+'</button></div>'; };
+    +(x.k==="o"&&ownCan(x.pic)?'<button type="button" onclick="V402.done(\''+E(x.id)+'\')">'+T("Hoàn thành","Done")+'</button>':'')
+    +'<button type="button" class="p" onclick="V402.go(\''+E(x.id)+'\')">'+(ownCan(x.pic)?T("Cập nhật","Update"):T("Xem","View"))+'</button></div>'; };
   var body='<div class="v402-note">'+T("Việc đã qua ngày (ngày kết thúc / ngày làm) mà chưa <b>Completed</b>. Bấm <b>Cập nhật</b>: đã làm ⇒ ghi kết quả + chuyển Completed; chưa làm ⇒ đổi ngày; không làm nữa ⇒ chọn Cancel / Stop kèm lý do.",
       "Tasks past their date that are not <b>Completed</b>. Click <b>Update</b>: done ⇒ add the result and set Completed; not done yet ⇒ change the date; dropped ⇒ set Cancel / Stop with a reason.")+'</div>'+kbiNote()
     +(L.length?pics.map(function(p){ return (multi?'<div class="v402-g">'+E(p)+' · '+by[p].length+'</div>':'')+by[p].map(row).join(""); }).join("")
@@ -36203,7 +36204,7 @@ document.addEventListener("visibilitychange",function(){ if(!document.hidden && 
 <!-- v42.0 (28/12/2026) — TRANG SALES (hom/, người dùng duyệt bản mẫu dữ liệu thật): màn hình chính cho Sales Dental · Surgical VN.
      Chỉ là màn hình; mọi thao tác nhập liệu, chụp ảnh mở đúng form cũ. Đổi file trong hom/ ⇒ tăng ?v= ở đây (và HV trong hom.js cho css, cảnh 3D, ảnh). -->
 <script src="hom/hom-data.js?v=1.3"></script>
-<script src="hom/hom.js?v=1.3"></script>
+<script src="hom/hom.js?v=1.4"></script>
 <style id="v414-css">
 /* v42.3 (29/12/2026) — Họp định kỳ + Việc cần follow */
 #asgBtn{display:inline-flex;align-items:center;gap:5px}
@@ -36278,6 +36279,168 @@ window.V414={ join:join, teams:teams, ok:ok };
       add("data-asg",T("Việc cần follow","Follow list")+(n?" ("+n+")":""),function(){ GVIEC.open(); },IC); if(ok()) add("data-hdk","Họp định kỳ",function(){ HOPDK.list(); },'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 19c0-3 2.7-5 6-5s6 2 6 5M16 6.5a2.6 2.6 0 0 1 0 5M17.5 14.4c2 .7 3.5 2.3 3.5 4.6"/></svg>'); } }catch(_){} return r; };
 })(0);
 var _tcl=window.__tourClean; window.__tourClean=function(){ try{ HOPDK.close(); GVIEC.close(); }catch(_){} if(typeof _tcl==="function") return _tcl.apply(this,arguments); };
+})();
+</script>
+<style id="v428-css">
+/* v42.8 (30/12/2026) — việc của người khác: chỉ xem · Lịch sử chăm sóc trong phiếu mở mới */
+.own-n{display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:9px 12px;border-radius:10px;background:#F1F5F9;color:#33475B;font-size:13px}
+.own-n svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#drw:has(.own-n) #drwBody :is(input,select,[contenteditable]),#ov:has(#mBody .own-n) #mBody :is(input,select,[contenteditable]),#ov2:has(.own-n) #m2Body :is(input,select,[contenteditable]){pointer-events:none!important;background:#F7F9FB!important}
+#drw:has(.own-n) #drwBody textarea,#ov:has(#mBody .own-n) #mBody textarea,#ov2:has(.own-n) #m2Body textarea{background:#F7F9FB!important}
+#drw:has(.own-n) #drwBody button:not(.own-k),#ov:has(#mBody .own-n) #mBody button:not(.own-k),#ov2:has(.own-n) #m2Body button:not(.own-k){display:none!important}
+#drw:has(.own-n) #drwFoot button:not([onclick*="close"]):not([onclick*="rAcc"]),#ov:has(#mBody .own-n) #mFoot button:not([onclick*="close"]),#ov2:has(.own-n) #m2Foot button:not([onclick*="close"]),#drw:has(.own-n) #drwFoot button[onclick*="del"],#ov:has(#mBody .own-n) #mFoot button[onclick*="del"]{display:none!important}
+#drw:has(.own-n) :is(#tk-meetflag,.photorule,.pp-act,.te-req,#v343-fin),#ov:has(#mBody .own-n) #mBody .rq,#drw:has(.own-n) #v368-cnt,#drw:has(.own-n) #tho-box,#drw:has(.own-n) #v368-dr,#ov:has(#mBody .own-n) #v366-draft{display:none!important}
+.nc-b{border:1px solid #DCE5EE;border-radius:12px;padding:12px 14px;margin-top:10px;background:#fff}
+.nc-b.no{border-color:#EBC9A0;background:#FFFBF5}
+.nc-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.nc-h b{font-size:13.5px;color:#1F3347;flex:1 1 200px}
+.nc-t{font-size:12.5px;color:#4A5D72;line-height:1.5;margin-top:3px;overflow-wrap:anywhere}
+.nc-f{margin-top:12px;padding-top:12px;border-top:1px solid #E6EDF3;display:grid;gap:11px}
+.nc-f label{display:block;font-size:12px;color:#4A5D72;margin-bottom:4px}
+.nc-c{display:flex;gap:7px;flex-wrap:wrap}
+.nc-c button{font:inherit;font-size:13px;min-height:36px;padding:0 14px;border:1px solid var(--fld-line,#C3CDD8);border-radius:9px;background:#fff;color:#33475B;cursor:pointer}
+.nc-c button[aria-pressed=true]{border-color:var(--t-pri,#3A5CAA);background:var(--t-soft,#EEF3FC);color:var(--t-pri,#3A5CAA);font-weight:600}
+#ov:has(.nc-f) #naMiss{position:static}
+.nc-2{display:grid;grid-template-columns:170px 1fr;gap:10px}
+.nc-e{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.nc-e .btn:first-child{margin-right:auto}
+@media (max-width:720px){.nc-2{grid-template-columns:1fr}.nc-c{display:grid;grid-template-columns:1fr 1fr}.nc-c button{min-height:42px}.nc-e .btn{flex:1 1 auto}.nc-e .btn:first-child{flex-basis:100%;margin:0}}
+</style>
+<script id="v428-js">
+/* ════════════════════════════════════════════════════════════════════════
+   v42.8 (30/12/2026, người dùng yêu cầu)
+   ① MỖI NGƯỜI CHỈ SỬA ĐƯỢC VIỆC CỦA MÌNH, kể cả trưởng nhóm, HOD, Giám đốc, Admin (cùng luật Report Hub v26.1 và máy chủ mmh-backend ▸ MMH_Own.gs):
+      lượt đi địa bàn + ảnh, công việc khác, thuyết trình, kế hoạch tháng, ADP, đơn hàng, đào tạo khách, phiếu mở mới. Mở việc của người khác ⇒ form chỉ xem
+      (dòng .own-n trong thân form ⇒ CSS :has khoá ô nhập, ẩn nút). Vẫn giao việc, thêm lịch mới cho người khác, nhắc việc, duyệt / yêu cầu chỉnh sửa.
+      Khách hàng, người liên hệ, cơ hội thầu, công tác, nghỉ phép nhập thay: như cũ. Chỗ mới cần hỏi quyền sửa ⇒ ownCan(pic).
+   ② Phiếu mở mới (Viet Ha đề nghị): khách chỉ chăm sóc qua Messenger, Zalo, điện thoại ⇒ ghi ngay trong phiếu (khung #nc-box), lưu thành 1 lượt Completed trên
+      Báo cáo tuần (Type action Message / Telephone / Email) ⇒ đủ điều kiện lịch sử chăm sóc; ảnh chụp tin nhắn = chứng từ loại "care"; người duyệt thấy hình thức + nội dung.
+   ════════════════════════════════════════════════════════════════════════ */
+(function(){
+"use strict";
+function $i(id){ return document.getElementById(id); }
+function en(){ try{ return !!(window.I18N&&I18N.on); }catch(_){ return false; } }
+function T(v,e){ return en()?e:v; }
+function nm(s){ return noAcc(s).toLowerCase().replace(/\s+/g," ").trim(); }
+var LOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+
+/* ───────── ① ───────── */
+var KN=null; function known(x){ if(!KN){ KN={}; Object.keys(ROLES||{}).forEach(function(k){ KN[nm(k)]=1; }); } return !!KN[x]; }
+window.ownCan=function(pic){
+  var me=nm((window.S&&S.user&&S.user.pic)||""), L=String(pic==null?"":pic).split(/[,;\/&+\n]+/).map(nm).filter(String);
+  if(!L.length) return true;
+  if(!me) return false;
+  if(L.indexOf(me)>=0) return true;
+  return isMgrView() && !L.some(known);                     /* PIC đã nghỉ (không còn trong danh bạ) ⇒ quản lý sửa được */
+};
+window.canEditOther=canEditOther=function(pic){ return ownCan(pic); };
+function msg(pic){ return T("Việc của "+pic+", bạn chỉ xem được.","This belongs to "+pic+". View only."); }
+function lock(box,pic){
+  var b=$i(box); if(!b || ownCan(pic)) return; var o=b.querySelector(".own-n"); if(o) o.remove();
+  b.insertAdjacentHTML("afterbegin",'<div class="own-n">'+LOCK+'<span>'+esc(msg(pic))+'</span></div>');
+  var n=0, ro=function(){ if(!b.querySelector(".own-n")) return; [].forEach.call(b.querySelectorAll("textarea"),function(t){ t.readOnly=true; }); if(n++<6) setTimeout(ro,500); }; ro();
+}
+function wrap(name,after){ var f=window[name]; if(typeof f!=="function") return; var g=function(){ var r=f.apply(this,arguments); try{ after.apply(null,arguments); }catch(e){ console.warn("v428",name,e); } return r; }; window[name]=g; try{ (0,eval)(name+"=window['"+name+"']"); }catch(_){} }
+function rowsOf(tab){ var a=((S.cache[tab]||{}).rows)||[], b=[]; try{ b=tGet(tab)||[]; }catch(_){} return [a,b]; }
+function recOf(tab,row){ row=+row; if(!(row>0)) return null; var r=null; rowsOf(tab).some(function(L){ return (r=L.filter(function(x){ return +x._row===row; })[0]); });
+  if(!r&&tab==="weekly"){ try{ r=findTask(row); }catch(_){} } return r||null; }
+wrap("openTask",function(row){ var w=S.task; if(w && $i("drw").classList.contains("on") && +S.taskRow===+row) lock("drwBody",w.pic); });
+wrap("openMonthly",function(){ var e=S.mnEdit; if(e&&e.data) lock("drwBody",e.data.pic); });
+wrap("formPresent",function(r){ if(r&&r._row) lock("mBody",r.pic); });
+wrap("formADP",function(r){ var x=(S.editing&&S.editing.tab==="adp"&&S.editing.row)?(recOf("adp",S.editing.row)||r):r; if(x&&x._row) lock("mBody",x.pic); });
+wrap("formOrder",function(o){ if(o&&o._row) lock("mBody",o.pic); });
+wrap("teForm",function(k){ var x=(k&&REG[k])||{}; if(x.sid) lock("mBody",x.pic); });
+wrap("thoEditOrder",function(k){ if(!k) return; var v=($i("m2Body").querySelector("#tho_pic")||{}).value, t=null; try{ t=(window.thoOrders?thoOrders():[]).filter(function(x){ return x.k===k; })[0]; }catch(_){} var p=(t&&t.pic)||v; if(p) lock("m2Body",p); });
+wrap("v329Open",function(k){ var g=(window.__ordG||{})[k]; if(!g||ownCan(g.o.pic)) return; [].forEach.call(document.querySelectorAll('#mFoot button'),function(b){ if(/rOrder|formOrder/.test(b.getAttribute("onclick")||"")) b.remove(); }); });
+/* nút nhanh Chụp ảnh / Báo kết quả ở thẻ lịch, danh sách */
+["photo","done"].forEach(function(k){ var f=window.V30&&V30[k]; if(f) V30[k]=function(row){ var w=recOf("weekly",row); if(w&&!ownCan(w.pic)) return openTask(row); return f.apply(this,arguments); }; });
+var _ci=window.calItems; if(typeof _ci==="function") window.calItems=calItems=function(){ var L=_ci.apply(this,arguments); L.forEach(function(it){ if(it.kind==="v"&&!ownCan(it.pic)) it.ro=true; }); return L; };
+/* chốt cuối: lệnh ghi vào dòng của người khác không rời máy (máy chủ cũng chặn, code NOT_OWNER) */
+var TAB={ saveWeekly:"weekly", saveMonthly:"monthly", savePresentation:"present", saveADP:"adp", saveOrder:"order" }, DEL={ weekly:1, monthly:1, present:1, adp:1 };
+function ownerOf(b){
+  var d=b.data, L=[]; if(typeof d==="string") try{ d=JSON.parse(d); }catch(_){ d=null; }
+  if(TAB[b.action]&&d&&+d._row>0) L.push([TAB[b.action],d._row]);
+  else if(b.action==="uploadPhoto"||b.action==="deletePhoto"){ if(+b.row>0) L.push(["weekly",b.row]); }
+  else if(b.action==="deleteRow"&&DEL[b.tab]) L.push([b.tab,b.row]);
+  else if(b.action==="saveOrders"){ var r=b.rows||b.data; if(typeof r==="string") try{ r=JSON.parse(r); }catch(_){ r=[]; } (r||[]).forEach(function(x){ if(x&&+x._row>0) L.push(["order",x._row]); }); }
+  for(var i=0;i<L.length;i++){ var x=recOf(L[i][0],L[i][1]); if(x&&!ownCan(x.pic)) return x.pic; }
+  return "";
+}
+var _ap=window.apiPost;
+window.apiPost=apiPost=function(body){
+  try{
+    if(body&&body.action){ var o=ownerOf(body); if(o) return Promise.reject(new Error(msg(o)));
+      if((body.action==="uploadPhoto"||body.action==="deletePhoto"||body.action==="saveWeekly")&&S.user&&S.user.pic&&!body.by) body.by=S.user.pic; }
+  }catch(e){ console.warn("v428",e); }
+  return _ap.apply(this,arguments);
+};
+
+/* ───────── ② Lịch sử chăm sóc trong phiếu mở mới ───────── */
+try{ if(!NA_KIND.some(function(k){ return k[0]==="care"; })) NA_KIND.push(["care","💬 Tin nhắn với khách","💬 Chat with the customer"]); }catch(_){}
+function chans(){ var th=false; try{ th=isTH(); }catch(_){}
+  return (th?[["LINE","LINE",/message/i,"Message"]]:[["Zalo","Zalo",/message/i,"Message"]]).concat([["Messenger","Messenger",/message/i,"Message"],[T("Điện thoại","Phone call"),T("Gọi điện","Phone call"),/phone/i,"Telephone"],["Email","Email",/mail/i,"Email"]]); }
+function kindOf(a){ var s=nm(a); return /visit/.test(s)?T("gặp trực tiếp","visit"):/message|messenger|zalo|chat|\bline\b/.test(s)?T("tin nhắn","message"):/phone|call/.test(s)?T("gọi điện","phone call"):/mail/.test(s)?"email":/online|meeting/.test(s)?T("họp online","online meeting"):T("hình thức khác","other"); }
+function noteOf(r){ var t=String(r||"").trim(), m=/1\.\s*Actions Taken\s*:\s*([^\n]*)/i.exec(t); return (m&&m[1].trim()?m[1]:t.replace(/^(Người gặp|Person met)\s*:[^\n]*\n?/i,"")).replace(/\s+/g," ").trim(); }
+function dd(s){ return String(s||"").slice(0,10).split("-").reverse().join("/"); }
+function visits(w){ var k=nm(w.acc.name), p=nm(w.pic), seen={}, L=[]; var old=[]; try{ old=window.naOldVisits?naOldVisits(w.pic):[]; }catch(_){}
+  old.concat(((S.cache.weekly||{}).rows)||[]).forEach(function(r){ if(nm(r.accName||parseAcc(r.account).name)!==k||nm(r.pic)!==p||/cancel/i.test(r.status||"")||!r.start||seen[r._row]) return; seen[r._row]=1; L.push(r); });
+  return L.sort(function(a,b){ return String(b.start).localeCompare(String(a.start)); }); }
+function valid(w){ var d=($i("na_date")||{}).value||"", A=visits(w); return d?A.filter(function(r){ return String(r.start).slice(0,10)<=d; }):A; }
+function careHtml(w){
+  var A=visits(w), d=($i("na_date")||{}).value||"", L=valid(w), own=ownCan(w.pic), h="", c={}, ks=[];
+  if(L.length){ L.forEach(function(r){ var k=kindOf(r.typeAction); if(!c[k]) ks.push(k); c[k]=(c[k]||0)+1; }); var n=noteOf(L[0].result);
+    h='<b>'+esc(T("Lịch sử chăm sóc: ","Care history: ")+ks.map(function(k){ return c[k]+" "+k; }).join(", "))+'</b>'; h='<div class="nc-h">'+h+'%B</div><div class="nc-t">'+esc(T("Gần nhất ","Last ")+dd(L[0].start)+(n?": "+n.slice(0,160):""))+'</div>'; }
+  else h='<div class="nc-h"><b>'+esc(T("Chưa có lịch sử chăm sóc","No care history yet"))+'</b>%B</div><div class="nc-t">'+esc(A.length?T("Lượt gần nhất "+dd(A[0].start)+" sau ngày NPP xác nhận "+dd(d)+", nên chưa được tính.","The last one, "+dd(A[0].start)+", is after the distributor confirmation date "+dd(d)+", so it does not count.")
+    :T("Tin nhắn Messenger, Zalo, gọi điện, email và gặp trực tiếp đều được tính.","Messages, calls, e-mails and visits all count."))+'</div>';
+  h=h.replace("%B",own&&!F?'<button type="button" class="btn sm'+(L.length?'':' pri')+'" onclick="NC.open()">'+esc(L.length?T("Thêm lần chăm sóc","Add a contact"):T("Thêm lịch sử chăm sóc","Add care history"))+'</button>':"");
+  return '<div class="nc-b'+(L.length?"":" no")+'" id="nc-box">'+h+(F&&own?form(w):"")+'</div>';
+}
+var F=null;
+function maxDay(){ var t=todayISO(), d=($i("na_date")||{}).value||""; return d&&d<t?d:t; }
+function form(w){
+  var stk=[]; try{ stk=stakeOf(w.acc.name)||[]; }catch(_){}
+  var pics=((naWz()||{}).files||[]).filter(function(f){ return f.kind==="care"; }).length;
+  return '<div class="nc-f"><div><label>'+esc(T("Hình thức","Channel"))+'</label><div class="nc-c" role="group">'+chans().map(function(x,i){ return '<button type="button" aria-pressed="'+(F.c===i)+'" onclick="NC.ch('+i+')">'+esc(x[1])+'</button>'; }).join("")+'</div></div>'+
+    '<div class="nc-2"><div><label for="nc-d">'+esc(T("Ngày","Date"))+'</label><input class="inp" type="date" id="nc-d" max="'+maxDay()+'" value="'+esc(F.d)+'" oninput="NC.k(\'d\',this.value)"></div>'+
+    '<div><label for="nc-w">'+esc(T("Người trao đổi","Contact person"))+'</label><input class="inp" id="nc-w" list="nc-wl" autocomplete="off" value="'+esc(F.w)+'" oninput="NC.k(\'w\',this.value)"><datalist id="nc-wl">'+stk.map(function(b){ return '<option value="'+esc(b.contact)+'">'; }).join("")+'</datalist></div></div>'+
+    '<div><label for="nc-n">'+esc(T("Nội dung trao đổi","What was discussed"))+'</label><textarea class="inp" id="nc-n" style="min-height:64px" oninput="NC.k(\'n\',this.value)">'+esc(F.n)+'</textarea></div>'+
+    '<div class="nc-e"><button type="button" class="btn sm" onclick="NC.pic()">'+esc(pics?T("Đã thêm "+pics+" ảnh tin nhắn",pics+" screenshot(s) added"):T("Thêm ảnh chụp tin nhắn","Add a screenshot of the chat"))+'</button>'+
+    '<button type="button" class="btn sm" onclick="NC.close()">'+esc(T("Huỷ","Cancel"))+'</button><button type="button" class="btn sm pri" id="nc-ok" onclick="NC.save()">'+esc(T("Lưu","Save"))+'</button></div>'+
+    '<input type="file" id="nc-f" accept="image/*" multiple style="display:none"></div>';
+}
+function paint(){
+  var el=$i("naAccInfo"), w=naWz(); if(!el||!w) return; var old=$i("nc-box"), first=el.querySelector(".na8-chk"), h=w.acc?careHtml(w):"";
+  if(!old&&first&&/Báo cáo tuần|weekly report/i.test(first.textContent)) first.remove();
+  if(old){ if(!h) old.remove(); else old.outerHTML=h; } else if(h) el.insertAdjacentHTML("afterbegin",h);
+  var f=$i("nc-f"); if(f) f.onchange=function(){ KIND="care"; try{ naAddFiles(f.files); }finally{ KIND=""; } f.value=""; paint(); };
+}
+var KIND="", _gk=window.naGuessKind; if(typeof _gk==="function") window.naGuessKind=naGuessKind=function(){ return KIND||_gk.apply(this,arguments); };
+var LAST="";
+wrap("naAccInfo",function(){ var w=naWz(), k=w&&w.acc?w.id+"|"+w.pic+"|"+w.acc.name:""; if(k!==LAST){ LAST=k; F=null; } paint(); });
+var LD=""; wrap("naChk",function(){ var d=($i("na_date")||{}).value||"", w=naWz(), s=$i("naS2");
+  if(w&&w.acc&&s&&!naNeedOrder()&&S.cache.weekly&&S.cache.weekly.rows&&!valid(w).length){ s.innerHTML='<span class="need">'+T("còn thiếu","missing")+'</span>'; }   /* nhóm bắt buộc có lịch sử chăm sóc */
+  if(d===LD) return; LD=d; if($i("nc-box")&&!F) paint(); });
+window.NC={
+  open:function(){ F={ c:0, d:maxDay(), w:"", n:"" }; paint(); var e=$i("nc-w"); if(e){ e.scrollIntoView({ block:"center", behavior:"smooth" }); setTimeout(function(){ e.focus({ preventScroll:true }); },250); } },
+  close:function(){ F=null; paint(); }, ch:function(i){ F.c=i; paint(); }, k:function(k,v){ if(F) F[k]=v; }, pic:function(){ var f=$i("nc-f"); if(f) f.click(); },
+  save:function(){
+    var w=naWz(); if(!w||!w.acc||!F||F.busy) return; var x=chans()[F.c], miss=[], who=F.w.trim(), note=F.n.trim(), acc=w.acc;
+    if(!F.d) miss.push(T("ngày","the date")); if(!who) miss.push(T("người trao đổi","the contact person")); if(!note) miss.push(T("nội dung","what was discussed"));
+    if(miss.length) return toast(T("Cần nhập ","Please add ")+miss.join(", "),"warn",5000);
+    if(F.d>todayISO()) return toast(T("Ngày chăm sóc không được sau hôm nay","The date cannot be in the future"),"warn",5000);
+    var types=(S.master&&S.master.typeAction)||[], ta=types.filter(function(t){ return x[2].test(t); })[0]||x[3], cu=(S.custIndex||[]).filter(function(c){ return (acc.code&&c.code===acc.code)||nm(c.name)===nm(acc.name); })[0]||{};
+    var d={ _row:0, account:mkAcc({ name:acc.name, type:acc.type||cu.type, province:acc.province||cu.province, area:acc.area||cu.area }), start:F.d, finish:F.d, finKeep:1, pic:w.pic, typeAction:ta,
+      typeTask:(typeof typeTaskForAcc==="function"&&typeTaskForAcc(acc.type||cu.type))||"", process:"", product:"", plan:"",
+      result:(en()?"Person met: ":"Người gặp: ")+who+"\n1. Actions Taken: "+x[0]+": "+note+"\n2. Current Situation:\n3. Customer Feedback:\n4. Opportunities / Next Steps:", status:stDone(), feedback:"", nextAction:"", stopReason:"" };
+    var b=$i("nc-ok"); F.busy=1; if(b){ b.disabled=true; b.textContent=T("Đang lưu","Saving"); }
+    apiPost({ action:"saveWeekly", data:d }).then(function(r){
+      if(r&&r.ok===false) throw new Error(r.error||T("Chưa lưu được","Not saved"));
+      afterWrite("weekly",(r&&r.row)||0,d); F=null;
+      var has=false; try{ has=(stakeOf(acc.name)||[]).some(function(s){ return nm(s.contact)===nm(who); }); }catch(_){}
+      if(!has) apiPost({ action:"cbcEnsure", cbc:{ code:acc.code||cu.code||"", name:acc.name, contact:who, pic:d.pic, logSource:"App — phiếu mở mới" } }).then(function(q){ if(q&&q.cbc&&window.v343AddCbc) v343AddCbc(Object.assign({ _row:q.row },q.cbc)); }).catch(function(){});
+      toast(T("Đã ghi vào Báo cáo tuần","Saved to the weekly report"),"ok",4000); if(naWz()){ naAccInfo(); naChk(); }
+    }).catch(function(e){ if(F) F.busy=0; if(b){ b.disabled=false; b.textContent=T("Lưu","Save"); } toast(String(e&&e.message||e),"err",7000); });
+  } };
 })();
 </script>
 <script src="hopdk/hopdk.js?v=1.4"></script>
