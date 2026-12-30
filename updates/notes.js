@@ -7,6 +7,17 @@
 function E(u){ u.en={ title:u.title, items:u.items.map(function(i){ return { title:i.title, text:i.text }; }) }; return u; }
 window.MMH_UPDATES = [
   E({
+    id:"2026-12-30-v43.0", version:"v43.0", date:"2026-12-30",
+    title:"Tender follow-up inside the CRM",
+    summary:"Dental and Surgical Vietnam: open Tender Map from the CRM and update each hospital in one shared list.",
+    items:[
+      { type:"new", icon:"✓", title:"Tender Map opens in the CRM", text:"Click <b>Follow up thầu</b> in the menu, or <b>Tender Map</b> on the Priorities page of Sales home. The <b>CRM</b> button at the top left brings you back." },
+      { type:"new", icon:"✓", title:"Update expected sales", text:"Enter the quantity per year, the month the next contract starts and the plan. The expected sales value is calculated for you, and the last visits from the CRM are shown next to the form." },
+      { type:"new", icon:"✓", title:"One list for everyone", text:"The CRM, Tender Map and the Google Sheet <b>Follow up thầu MMH</b> use the same data. An update made in one place shows in the others." },
+      { type:"imp", icon:"✓", title:"MANI fit for each tender", text:"Each tender shows matching MANI codes and compares the planned price with the average awarded price of MANI." }
+    ]
+  }),
+  E({
     id:"2026-12-30-v42.8", version:"v42.8", date:"2026-12-30",
     title:"Everyone edits only their own work, and chat counts as customer care",
     summary:"All teams: a teammate's work opens in view mode. New account cases can log a Messenger, Zalo, LINE, phone or e-mail contact on the spot.",
