@@ -118,7 +118,7 @@ function build(pic,today){
   const H=new Map();mkRows(team,pic).forEach(r=>{const k=r.id||nk(r.name)+"|"+nk(r.prov);(H.get(k)||H.set(k,[]).get(k)).push(r)});const got=new Set();
   H.forEach((R,k)=>{const nm=R[0].name,pv=R[0].prov;let c=org(nm)?null:(by.get(core(nm))||[]).find(x=>!got.has(x.id)&&kindH(x.raw)===kindH(nm)&&(provN(x.prov)===pv||!x.prov));
     if(!c){c=add({name:nm,type:kindH(nm)==="th"?"University":"Hospital",province:pv,area:"",code:""},0);c.nw=!c.h.length&&!c.by;c.mkOnly=1}
-    got.add(c.id);c.pv=pv;const mk=[],td=new Map(),tg=[];
+    got.add(c.id);c.pv=pv;c.mkn=nm;const mk=[],td=new Map(),tg=[];
     R.forEach(r=>{const g=KM[r.grp],q=num(r.need),u=num(r.needV),e=d10(r.end),ac=num(r.qAct),ma=num(r.qMani),ty=String(r.ty||"");let sh=0;
       if(ac>0)sh=ma/ac;else{const b=r.brands||[],t=b.reduce((s,x)=>s+x[1],0);sh=t?(b.find(x=>x[0]==="MANI")||[0,0])[1]/t:/MANI/i.test(r.holder||"")?1:0}
       if(q&&u&&e)mk.push([g,Math.round(q),Math.round(u),Math.min(100,Math.round(sh*100)),e,brOf(r)]);
