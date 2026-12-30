@@ -34,7 +34,7 @@ Kiến trúc & quy ước giống MMH Report Hub (repo `ManiMedicalHanoi/MMH-Rep
   Điện thoại: thanh dưới Lịch · Khách hàng · **Hôm nay** (`V31.today()`: việc hôm nay, quá hạn, sắp đến hạn, dùng `calCard`) · Mở mới · Thêm;
   nút ＋ Ghi nhanh nổi góc phải dưới; danh sách Khách hàng dạng thẻ (CSS `tr[onclick^="openCust"]`). Quản lý đổi nhóm ở menu bên hoặc Thêm ▸ Nhóm đang xem.
 - **Quyền xem**: Management đổi nhóm (Dental / Surgical / Eyeless / Thái); Team Leader (`title` có "Leader") xem cả nhóm mình (`S.user.lead`);
-  PIC chỉ thấy việc của mình.
+  PIC chỉ thấy việc của mình. XEM được không có nghĩa là SỬA được: từ v42.8 việc của ai người đó sửa (`ownCan`).
 - **Đề xuất công tác (v30.1)**: form mở ngay — danh mục `tripMaster` lưu `localStorage.mmh_tripm_<nhóm>_<pic>`, tải trước sau đăng nhập, làm mới nền
   (>15 phút); chưa có bản lưu ⇒ danh sách tỉnh dự phòng `TP_FB_DEST`.
 - **Popup nhắc hạn** (giống Report Hub): hạn chứng từ kế toán `DL` (ngày 14, 15, 28, 29 + đúng ngày hạn), KPI tháng ngày 02, tự đánh giá quý ngày 09
@@ -506,6 +506,14 @@ Kiến trúc & quy ước giống MMH Report Hub (repo `ManiMedicalHanoi/MMH-Rep
 - **v42.5 (29/12/2026, `hopdk/hopdk.js` v1.2 GIỐNG HỆT MMH-Report v25.4)**: việc cần follow sau họp — gõ tên việc rồi tích một hoặc nhiều người (mỗi người 1 việc riêng), người phụ trách chia đầu việc nhỏ trong hộp Cập nhật. Ở Report Hub việc đó là Key task riêng; CRM giữ là đầu việc dưới cuộc họp (không đặt `HOPDK_CFG.actKey`, vì Sales chỉ có Key task cố định). Thử: `t423.js`.
 - **v42.6 (29/12/2026, người dùng: đổi ảnh MMG trong CRM sang bao bì mới, ảnh tượng trưng theo nhóm sản phẩm; thay yêu cầu 25/12 "để bao bì cũ")**: `hom/img/p-micro` · `p-flow` · `p-bond` · `p-bleach` (360×360, nền trong) dựng bằng MMH-Report ▸ `tools/anh/nhom.py` (cảnh `composite_v` · `flow_v` · `bond_v` · `bleach_v`).
   Tên hiện trên Trang Sales theo nhóm (`PRD` trong hom-data.js), không ghi tên một sản phẩm cụ thể; tên sản phẩm trong đơn hàng không đổi. Ảnh sản phẩm có `?v=HV`: đổi ảnh ⇒ tăng `HV` trong hom.js + `?v=` trong index.html.
+- **v42.8 (30/12/2026, khối `v428-css` + `v428-js`, `hom/hom.js` HV 1.4; máy chủ mmh-backend ▸ `MMH_Own.gs` ở 5 CRM) — người dùng yêu cầu áp dụng luật của Report Hub v26.1 cho CRM**:
+  ① **MỖI NGƯỜI CHỈ SỬA ĐƯỢC VIỆC CỦA MÌNH**, kể cả trưởng nhóm, HOD, Giám đốc, Admin: `ownCan(pic)` (`canEditOther` = `ownCan`). Áp dụng: đi địa bàn + ảnh, công việc khác, thuyết trình, kế hoạch tháng, ADP, đơn hàng, T&E, phiếu mở mới, đơn Dental Thái.
+  Mở việc của người khác ⇒ form chỉ xem (`lock()` chèn dòng `.own-n`, CSS `:has(.own-n)` khoá ô + ẩn nút; nút nào vẫn cần thì thêm lớp `own-k`); `apiPost` chặn lệnh ghi vào dòng của người khác, máy chủ trả `NOT_OWNER`.
+  Vẫn được: xem, thêm lịch / việc mới cho người khác, nhắc việc, duyệt, yêu cầu chỉnh sửa. Đơn đã duyệt chỉ người duyệt xoá được. Như cũ: khách hàng, người liên hệ, cơ hội thầu, công tác, nghỉ phép nhập thay, họp nhóm. PIC đã nghỉ (không có trong `ROLES`) ⇒ quản lý sửa được.
+  Chỗ mới có nút sửa / xoá theo PIC ⇒ hỏi `ownCan(pic)`, KHÔNG hỏi `isMgrView()` / `role==="manager"`; lệnh ảnh gửi kèm `by` = người bấm.
+  ② **Phiếu mở mới, chăm sóc qua tin nhắn (Viet Ha đề nghị)**: loại Message trên Báo cáo tuần vốn đã được tính, phiếu báo thiếu vì chưa ghi lượt nào. Nay khung `#nc-box` (`window.NC`) ghi ngay trong phiếu: Messenger · Zalo (Thái: LINE) · gọi điện · email ⇒ 1 lượt Completed trên Báo cáo tuần
+  (không ghi được ngày sau ngày NPP xác nhận); ảnh chụp tin nhắn = chứng từ loại `care`, không thay cho "Xác nhận NPP". Người duyệt thấy "2 lượt trên báo cáo tuần (1 tin nhắn, 1 gặp trực tiếp). Gần nhất …" (`naWeeklyText_`). Khách thêm từ form Khách hàng nay có sẵn ngày mở = hôm nay.
+  Kiểm thử: `NODE_PATH=$(npm root -g) node tools/t428.js [--mobile] [--case phieu|quyen|sales|thai]`.
 - **v42.7 (29/12/2026, `hopdk/hopdk.js` v1.4 + `giaoviec/giaoviec.js` v1.1 GIỐNG HỆT MMH-Report v26.1, v26.2; người dùng yêu cầu)**: họp định kỳ áp dụng từ 01/2027 (`HOPDK.FROM`), meeting note không tính hạn. Note = một ô ghi rộng chia TAB theo hạng mục công việc của nhóm (`CAT` trong hopdk.js), việc cần làm ngay bên cạnh.
   Lưu xong ⇒ **Gửi meeting note**: To mọi người tham dự, CC trưởng phòng + Giám đốc; cuộc họp lần 2 trong tháng nối vào email lần 1 (mmh-backend `RH_MeetFollow.gs` v1.2). Trang Họp nhóm xem ngày trước 01/2027 thì khung meeting note trỏ tới cuộc họp giữa tháng 01/2027.
-  Thử: `tools/t423.js` (ngày giả 25/01/2027). Luật "mỗi người chỉ sửa việc của mình" của Report Hub v26.1 CHƯA áp dụng cho CRM.
+  Thử: `tools/t423.js` (ngày giả 25/01/2027). Luật "mỗi người chỉ sửa việc của mình": áp dụng cho CRM từ v42.8.

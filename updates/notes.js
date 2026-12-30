@@ -7,6 +7,16 @@
 function E(u){ u.en={ title:u.title, items:u.items.map(function(i){ return { title:i.title, text:i.text }; }) }; return u; }
 window.MMH_UPDATES = [
   E({
+    id:"2026-12-30-v42.8", version:"v42.8", date:"2026-12-30",
+    title:"Everyone edits only their own work, and chat counts as customer care",
+    summary:"All teams: a teammate's work opens in view mode. New account cases can log a Messenger, Zalo, LINE, phone or e-mail contact on the spot.",
+    items:[
+      { type:"imp", icon:"✓", title:"Your own work only", text:"Field visits, other tasks, presentations, monthly plans, ADP, orders, customer training and new account cases can be edited or deleted only by their PIC. Team leaders and managers can still view everything, assign work, send reminders and approve.", img:"updates/v42.8/chi-xem.jpg" },
+      { type:"new", icon:"✓", title:"Care history in a new account case", text:"No contact in the weekly report yet? Click <b>Thêm lịch sử chăm sóc</b> (Add care history), pick the channel and write what was discussed. It is saved to the weekly report and the case is ready to send.", img:"updates/v42.8/cham-soc.jpg" },
+      { type:"imp", icon:"✓", title:"Approvers see how the customer was contacted", text:"The approval e-mail lists visits, messages and calls, with the date and content of the last one. A screenshot of the chat can be attached as its own type of evidence." }
+    ]
+  }),
+  E({
     id:"2026-12-29-v42.7", version:"v42.7", date:"2026-12-29",
     title:"Meeting note in tabs, one email thread per team and month",
     summary:"Vietnam teams, from January 2027: write the note by work area, then send it to everyone who attended.",
