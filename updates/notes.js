@@ -7,6 +7,17 @@
 function E(u){ u.en={ title:u.title, items:u.items.map(function(i){ return { title:i.title, text:i.text }; }) }; return u; }
 window.MMH_UPDATES = [
   E({
+    id:"2026-12-31-v43.1", version:"v43.1", date:"2026-12-31",
+    title:"Weekly report: any task counts, and unsaved tasks are easy to fix",
+    summary:"Each working day needs just one task of any kind. One task with a problem no longer holds back the others.",
+    items:[
+      { type:"imp", icon:"✓", title:"Any task counts for a working day", text:"A visit is not required. Other tasks such as writing the weekly report, calls, messages, presentations and business trips all count. The extra question about next week's visit plan is gone.", img:"updates/v43.1/gui-bao-cao.jpg" },
+      { type:"fix", icon:"✓", title:"One problem no longer stops the rest", text:"Before, one rejected item in <b>Other tasks</b> held back everything entered after it, while the screen looked saved. Now only that item waits. Tap the red bar to see the reason, then choose <b>Thử lại</b> (Try again) or <b>Bỏ</b> (Discard).", img:"updates/v43.1/chua-luu.jpg" },
+      { type:"fix", icon:"✓", title:"First task of a new month", text:"A task typed right after the month's key task is created is now saved in that key task." },
+      { type:"imp", icon:"✓", title:"Older tasks listed on their own", text:"In the weekly report check, unfinished tasks from previous weeks are listed apart from this week's tasks, with the full date." }
+    ]
+  }),
+  E({
     id:"2026-12-30-v43.0", version:"v43.0", date:"2026-12-30",
     title:"Tender follow-up inside the CRM",
     summary:"Dental and Surgical Vietnam: open Tender Map from the CRM and update each hospital in one shared list.",

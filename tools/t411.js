@@ -73,7 +73,7 @@ async function run(b, o){
     ok(await p.locator("#v408-dg button[data-lv]").count()===2 && !t.CALLS.some(x=>x.action==="weeklyReport"),"Lưu xong tự kiểm lại: còn 2 ngày, chưa gửi",await p.locator("#v408-dg").innerText().catch(()=>""));
     t.DB.task.add("2026-12-28"); await p.locator('#v408-dg button[data-lv="2026-12-31"]').click(); await p.waitForTimeout(500); await p.click("#lv-save"); await p.waitForTimeout(3500);
     ok(await p.locator("#v408-go").count()===1 && !t.CALLS.some(x=>x.action==="weeklyReport"),"Đủ ngày ⇒ hỏi gửi, chưa tự gửi"); await t.shot("du-ngay");
-    await p.evaluate(()=>{ S._tbdOk=S.rpFrom+"|"+S.user.pic; }); await p.click("#v408-go"); await p.waitForTimeout(2500); ok(t.CALLS.filter(x=>x.action==="weeklyReport").length===1,"Bấm Gửi báo cáo tuần ⇒ gửi đúng 1 lần");
+    await p.click("#v408-go"); await p.waitForTimeout(2500); ok(t.CALLS.filter(x=>x.action==="weeklyReport").length===1,"Bấm Gửi báo cáo tuần ⇒ gửi đúng 1 lần");
   }
   /* ⑤ trang Gửi báo cáo */
   await p.evaluate(()=>{ try{ closeAllModals(); }catch(_){} S.rpKind="week"; S.rpFrom="2026-12-21"; S.rpTo="2026-12-27"; S.rpPreview=1; go("report"); renderReport(); }); await p.waitForTimeout(900);

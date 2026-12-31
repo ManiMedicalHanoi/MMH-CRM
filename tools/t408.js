@@ -24,14 +24,14 @@ const TEAM=A.includes("--team")?A[A.indexOf("--team")+1]:"dental", PIC={surgical
     if(a==="weeklyReport") o={ok:true,message:"Đã gửi báo cáo tuần",otherCount:0};
     r.fulfill({contentType:cb?"application/javascript":"application/json",headers:{"access-control-allow-origin":"*"},body:cb?cb+"("+JSON.stringify(o)+");":JSON.stringify(o)}); });
   await p.goto("file://"+path.resolve(__dirname,"../index.html")); await p.waitForTimeout(7000);
-  await p.evaluate(()=>{ S.rpKind="week"; S.rpFrom="2026-12-21"; S.rpTo="2026-12-27"; S._tbdOk=S.rpFrom+"|"+S.user.pic; S._tbdFin=S.rpFrom+"|"+S.user.pic; S.tab="report"; S.other={keys:[{no:"1",keyTask:"Báo cáo",type:"Sales",pic:S.user.pic,subs:[{no:"1.1",subTask:"Việc Y",name:"Việc Y",pic:S.user.pic,start:"2026-12-01",planned:"2026-12-31",status:"In Progress",progress:30,result:"a"}]}]}; window.SELFMAIL&&(SELFMAIL.warm=function(){}); sendReport("team",true); });
+  await p.evaluate(()=>{ S.rpKind="week"; S.rpFrom="2026-12-21"; S.rpTo="2026-12-27"; S._tbdFin=S.rpFrom+"|"+S.user.pic; S.tab="report"; S.other={keys:[{no:"1",keyTask:"Báo cáo",type:"Sales",pic:S.user.pic,subs:[{no:"1.1",subTask:"Việc Y",name:"Việc Y",pic:S.user.pic,start:"2026-12-01",planned:"2026-12-31",status:"In Progress",progress:30,result:"a"}]}]}; window.SELFMAIL&&(SELFMAIL.warm=function(){}); sendReport("team",true); });
   await p.waitForTimeout(2500);
   const m1=await p.evaluate(()=>{ const b=document.getElementById("v408-dg"); return b?b.innerText:"KHÔNG THẤY"; });
   console.log("Hộp cảnh báo:\n"+m1);
   console.log("Đã gọi:", CALLS.filter(x=>/dayGaps|weeklyReport/.test(x)));
   if(SH){ await p.screenshot({path:SH+"/408-gaps"+(MOB?"-m":"")+".png"}); }
   let bad=0; const ok=(c,t)=>{ console.log((c?"✓ ":"✗ ")+t); if(!c) bad++; };
-  ok(TH?/2 tasks of this week/.test(m1)&&/Please add a plan for: Tue 29\/12/.test(m1)&&!/[àáảãạăâđêôơưếềệốộớờợứừựịỉủ]/i.test(m1.replace(/BV Thử|Việc Y|Báo cáo/g,"")):/2 việc của tuần này chưa cập nhật/.test(m1)&&/Thứ Ba 29\/12/.test(m1),"hộp nêu đủ 2 loại thiếu, đúng ngôn ngữ");
+  ok(TH?/2 tasks need an update/.test(m1)&&/Please add a plan for: Tue 29\/12/.test(m1)&&!/[àáảãạăâđêôơưếềệốộớờợứừựịỉủ]/i.test(m1.replace(/BV Thử|Việc Y|Báo cáo/g,"")):/2 việc chưa cập nhật kết quả/.test(m1)&&/không bắt buộc đi địa bàn/.test(m1)&&/Thứ Ba 01\/12\/2026/.test(m1)&&/Thứ Ba 29\/12/.test(m1),"hộp nêu đủ 2 loại thiếu, đúng ngôn ngữ");
   await p.evaluate(()=>document.querySelector('#v408-dg button[data-u="0"]').click()); await p.waitForTimeout(900);
   ok(await p.evaluate(()=>{ const d=document.querySelector("#drw.on"); return !!d&&/BV Thử/.test(d.innerText); }),"Cập nhật lượt đi địa bàn ⇒ mở đúng việc"); await p.evaluate(()=>closeDrw(true)); await p.waitForTimeout(1800);
   ok(await p.evaluate(()=>document.querySelectorAll("#v408-dg button[data-u]").length)===1,"đóng ⇒ quay lại danh sách, còn 1 việc");
@@ -55,7 +55,7 @@ const TEAM=A.includes("--team")?A[A.indexOf("--team")+1]:"dental", PIC={surgical
   await p.evaluate(()=>sendReport("download",true)); await p.waitForTimeout(2500);
   GAPS={cur:[],next:[]}; await p.evaluate(()=>document.getElementById("v408-re").click()); await p.waitForTimeout(3000);
   ok(CALLS.filter(x=>x==="weeklyReport").length===1&&!(await p.evaluate(()=>{ const x=document.querySelector("#ov.on"); return !!x&&!!x.querySelector("#v408-dg"); })),"đủ ⇒ tải PDF được"); CALLS.length=0;
-  await p.evaluate(()=>{ S.rpFrom="2026-12-28"; S.rpTo="2027-01-03"; S._tbdOk=S._tbdFin=S.rpFrom+"|"+S.user.pic; });
+  await p.evaluate(()=>{ S.rpFrom="2026-12-28"; S.rpTo="2027-01-03"; S._tbdFin=S.rpFrom+"|"+S.user.pic; });
   if(TEAM==="thai") ok(await p.evaluate(()=>/copy to your own/.test(mailTargets().cc.join())),"người gửi thấy mình trong danh sách nhận");
   /* đã nhập đủ ⇒ gửi */
   await p.evaluate(()=>sendReport("team",true)); await p.waitForTimeout(3500);
